@@ -1,0 +1,56 @@
+name: Spacing probe (LibreOffice)
+
+# Diagnostic, not a gate. Renders a synthetic DOCX with LibreOffice headless and
+# prints the vertical rhythm (line pitches and paragraph gaps), so we can tell how
+# an engine combines `w:after` with the next paragraph's `w:before`.
+#
+# Why it exists: WPS renders the client's `template-618.docx` heading gaps ~5pt
+# tighter than we do, which only changes page 3's break (total page count is the
+# same). Word isn't available anywhere in this project, but LibreOffice is already
+# the reference renderer for the visual-fidelity job — this probe records what LO
+# does with the same spacing pattern, with no client content in the repo.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'docx-editor/e2e/fixtures/spacing-probe.docx'
+      - 'docx-editor/scripts/spacing-probe.py'
+      - 'docx-editor/scripts/make-spacing-probe-fixture.mjs'
+      - '.github/workflows/spacing-probe.yml'
+  pull_request:
+    paths:
+      - 'docx-editor/e2e/fixtures/spacing-probe.docx'
+      - 'docx-editor/scripts/spacing-probe.py'
+      - 'docx-editor/scripts/make-spacing-probe-fixture.mjs'
+      - '.github/workflows/spacing-probe.yml'
+
+jobs:
+  probe:
+    name: LibreOffice vertical rhythm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install LibreOffice + PyMuPDF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libreoffice-writer fonts-noto-cjk poppler-utils python3-pip
+          python3 -m pip install --break-system-packages --quiet pymupdf
+
+      - name: Render the probe and print its rhythm
+        working-directory: docx-editor
+        run: |
+          python3 scripts/spacing-probe.py e2e/fixtures/spacing-probe.docx --outdir /tmp/spacing-probe | tee /tmp/spacing-probe.txt
+
+      - name: Upload the PDF + log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacing-probe
+          path: |
+            /tmp/spacing-probe.txt
+            /tmp/spacing-probe/spacing-probe.pdf
+          if-no-files-found: warn
