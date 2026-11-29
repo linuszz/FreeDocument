@@ -281,6 +281,10 @@
     "customHexColorAriaLabel": null,
     "pickerSuffix": null
   },
+  "tools": {
+    "spellCheck": null,
+    "grammarCheck": null
+  },
   "dialogs": {
     "findReplace": {
       "titleFind": "חפש",

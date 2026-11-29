@@ -6281,7 +6281,7 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
       if (targetLabel) {
         items.push({
           action: 'translateQuickReplace',
-          label: `Translate to ${targetLabel}`,
+          label: t('dialogs.translateDocument.translateToButton', { language: targetLabel }),
         });
       }
       items.push({

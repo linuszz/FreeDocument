@@ -330,11 +330,29 @@ export function createPaginator(options: PaginatorOptions) {
     // 10pt heading-before), accumulating ~1 line of drift per page.
     // Contextual-spacing suppression (same-style paragraphs) is applied
     // upstream by zeroing the relevant side, so it still works under summing.
-    const effectiveSpaceBefore = spaceBefore + getCurrentState().trailingSpacing;
-    const totalHeight = effectiveSpaceBefore + height;
+    const stateBefore = getCurrentState();
+    let effectiveSpaceBefore = spaceBefore + stateBefore.trailingSpacing;
+
+    // …but the gap COLLAPSES when the page/column breaks inside it: Word lets
+    // the fragment's lines use the space that the previous paragraph's
+    // space-after was holding, instead of pushing the block to the next page.
+    // template-618: a 2-line body paragraph (39pt) fits the remaining 41.5pt
+    // together with its own space-before (0) but not with the previous
+    // paragraph's 6pt after — Word keeps both lines and the whole document
+    // ends at 4 pages; breaking there cost us a whole page.
+    if (!fits(effectiveSpaceBefore + height) && fits(spaceBefore + height)) {
+      effectiveSpaceBefore = spaceBefore;
+    }
 
     // Ensure we have space
-    const state = ensureFits(totalHeight);
+    const state = ensureFits(effectiveSpaceBefore + height);
+
+    // A break that still happened lands inside the gap: the space-after of the
+    // last paragraph on the old page is bottom-of-page whitespace, so it must
+    // not be re-applied above the fragment on the new page/column.
+    if (state !== stateBefore || state.columnIndex !== stateBefore.columnIndex) {
+      effectiveSpaceBefore = spaceBefore;
+    }
 
     // Word 2013+ (compatibilityMode ≥ 15) honors an explicit w:before on the
     // first paragraph of a page/column — it's not auto-suppressed. trailingSpacing

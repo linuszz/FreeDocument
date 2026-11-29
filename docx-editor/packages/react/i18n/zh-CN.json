@@ -282,6 +282,10 @@
     "customHexColorAriaLabel": "自定义十六进制颜色",
     "pickerSuffix": "选择器"
   },
+  "tools": {
+    "spellCheck": "拼写检查",
+    "grammarCheck": "语法检查"
+  },
   "dialogs": {
     "about": {
       "title": "关于 {app}",
