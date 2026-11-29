@@ -91,9 +91,10 @@
     "shapeEllipse": "椭圆",
     "shapeLine": "直线",
     "shapeRectangle": "矩形",
+    "showRuler": "显示标尺",
     "showOutline": "显示文档大纲",
     "versionHistory": "版本历史记录",
-    "aboutCasualEditor": "关于 Casual Editor",
+    "about": "关于 FreeDocument",
     "callout": "标注",
     "clearFormatting": "清除格式",
     "copy": "复制",
@@ -282,6 +283,18 @@
     "pickerSuffix": "选择器"
   },
   "dialogs": {
+    "about": {
+      "title": "关于 {app}",
+      "tagline": "开源的实时协作 .docx 文档编辑器。",
+      "tryLiveDemo": "打开在线演示",
+      "version": "版本",
+      "source": "源码",
+      "engine": "引擎",
+      "builtOn": "基于",
+      "license": "许可证",
+      "close": "关闭",
+      "copyright": "\u00a9 {year} FreeDocument，以 Apache-2.0 许可证发布。"
+    },
     "findReplace": {
       "titleFind": "查找",
       "titleFindReplace": "查找和替换",
@@ -1641,7 +1654,7 @@
     "forgotPasswordInfo2": "管理员将为你设置新密码以便登录。",
     "password": "密码",
     "signIn": "登录",
-    "signInHeading": "登录 Casual Editor",
+    "signInHeading": "登录 FreeDocument",
     "signingIn": "正在登录…",
     "username": "用户名"
   },

@@ -93,7 +93,7 @@
     "shapeRectangle": "Retângulo",
     "showOutline": "Mostrar estrutura do documento",
     "versionHistory": "Histórico de versões",
-    "aboutCasualEditor": "Sobre o Casual Editor",
+    "about": "Sobre o FreeDocument",
     "callout": "Texto explicativo",
     "clearFormatting": "Limpar formatação",
     "copy": "Copiar",
@@ -1695,7 +1695,7 @@
     "selectSize": "Selecione o tamanho"
   },
   "auth": {
-    "signInHeading": "Entrar no Casual Editor",
+    "signInHeading": "Entrar no FreeDocument",
     "username": "Usuário",
     "password": "Senha",
     "signingIn": "Entrando…",

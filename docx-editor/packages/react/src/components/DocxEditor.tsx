@@ -11896,7 +11896,7 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
                       },
                       {
                         id: 'help.about',
-                        label: t('toolbar.aboutCasualEditor'),
+                        label: t('toolbar.about'),
                         path: t('toolbar.help'),
                         run: handleShowAbout,
                       },
