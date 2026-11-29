@@ -281,6 +281,10 @@
     "customHexColorAriaLabel": "Cor hexadecimal personalizada",
     "pickerSuffix": "seletor"
   },
+  "tools": {
+    "spellCheck": null,
+    "grammarCheck": null
+  },
   "dialogs": {
     "findReplace": {
       "titleFind": "Localizar",

@@ -1036,7 +1036,7 @@ export function MenuBar() {
       ? [
           {
             icon: 'spellcheck',
-            label: spellcheckEnabled ? '✓ Spell check' : 'Spell check',
+            label: spellcheckEnabled ? `✓ ${t('tools.spellCheck')}` : t('tools.spellCheck'),
             onClick: onToggleSpellcheck,
           } as MenuEntry,
         ]
@@ -1045,7 +1045,7 @@ export function MenuBar() {
       ? [
           {
             icon: 'edit_note',
-            label: grammarEnabled ? '✓ Grammar check' : 'Grammar check',
+            label: grammarEnabled ? `✓ ${t('tools.grammarCheck')}` : t('tools.grammarCheck'),
             onClick: onToggleGrammar,
           } as MenuEntry,
         ]

@@ -287,6 +287,10 @@
     "customHexColorAriaLabel": "Custom hex color",
     "pickerSuffix": "picker"
   },
+  "tools": {
+    "spellCheck": "Spell check",
+    "grammarCheck": "Grammar check"
+  },
   "dialogs": {
     "about": {
       "title": "About {app}",
