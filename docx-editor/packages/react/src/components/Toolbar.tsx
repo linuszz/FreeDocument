@@ -1141,7 +1141,7 @@ export function Toolbar({
               ? [
                   {
                     icon: 'info',
-                    label: t('toolbar.aboutCasualEditor'),
+                    label: t('toolbar.about'),
                     onClick: onShowAbout,
                   } as MenuEntry,
                 ]

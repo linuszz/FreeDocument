@@ -12,15 +12,23 @@
 
 import type { CSSProperties } from 'react';
 import { Dialog } from '../ui/Dialog';
+import { useTranslation } from '../../i18n';
 import { openExternal } from '../../utils/openExternal';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const APP_VERSION: string = (globalThis as any).__APP_VERSION__ ?? 'dev';
 
+/** Product identity — the fork ships as FreeDocument. */
+export const ABOUT_DEFAULTS = {
+  appName: 'FreeDocument',
+  sourceUrl: 'https://github.com/linuszz/FreeDocument',
+  homepageUrl: 'https://linuszz.github.io/FreeDocument/',
+} as const;
+
 export interface AboutDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  /** Optional override — defaults to "Casual Editor". */
+  /** Optional override — defaults to "FreeDocument". */
   appName?: string;
   /** Optional override — defaults to the project GitHub repo. */
   sourceUrl?: string;
@@ -106,14 +114,14 @@ const linkStyle: CSSProperties = {
 };
 
 /**
- * Canonical Casual Editor mark — identical artwork to
+ * Canonical product mark — identical artwork to
  * examples/vite/public/logo.svg + favicon.svg so the title-bar logo,
  * favicon, About dialog, and README header all render the same
  * recognisable square. Blue rounded background carries through both
  * light and dark mode without a harsh white wrapper that disappears
  * (light) or glares (dark).
  */
-function CasualEditorLogo({ size = 56 }: { size?: number }) {
+function FreeDocumentLogo({ size = 56, label }: { size?: number; label: string }) {
   return (
     <svg
       width={size}
@@ -122,7 +130,7 @@ function CasualEditorLogo({ size = 56 }: { size?: number }) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="Casual Editor"
+      aria-label={label}
     >
       <rect width="64" height="64" rx="14" fill="#1a73e8" />
       <path d="M18 14 H42 L48 20 V50 H18 Z" fill="#ffffff" />
@@ -138,33 +146,33 @@ function CasualEditorLogo({ size = 56 }: { size?: number }) {
 export function AboutDialog({
   isOpen,
   onClose,
-  appName = 'Casual Editor',
-  sourceUrl = 'https://github.com/CasualOffice/docs',
-  homepageUrl = 'https://docs.casualoffice.org/',
+  appName = ABOUT_DEFAULTS.appName,
+  sourceUrl = ABOUT_DEFAULTS.sourceUrl,
+  homepageUrl = ABOUT_DEFAULTS.homepageUrl,
 }: AboutDialogProps) {
+  const { t } = useTranslation();
   const year = new Date().getFullYear();
   return (
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      title={`About ${appName}`}
+      title={t('dialogs.about.title', { app: appName })}
       testId="about-dialog"
       width={520}
       footer={
         <button type="button" style={primaryBtnStyle} onClick={onClose} data-testid="about-close">
-          Close
+          {t('dialogs.about.close')}
         </button>
       }
     >
       <div style={bodyStyle}>
         <div style={logoWrap}>
-          <CasualEditorLogo />
+          <FreeDocumentLogo label={appName} />
         </div>
         <h3 style={productTitleStyle}>{appName}</h3>
         <p style={taglineStyle}>
-          A casual, real-time collaborative <code>.docx</code> editor.
+          {t('dialogs.about.tagline')}
           <br />
-          Open it.{' '}
           <a
             href={homepageUrl}
             onClick={(e) => {
@@ -173,16 +181,15 @@ export function AboutDialog({
             }}
             style={linkStyle}
           >
-            Try the live demo
+            {t('dialogs.about.tryLiveDemo')}
           </a>
-          .
         </p>
         <dl style={factsStyle}>
-          <dt style={dtStyle}>Version</dt>
+          <dt style={dtStyle}>{t('dialogs.about.version')}</dt>
           <dd style={ddStyle} data-testid="about-version">
             {APP_VERSION}
           </dd>
-          <dt style={dtStyle}>Source</dt>
+          <dt style={dtStyle}>{t('dialogs.about.source')}</dt>
           <dd style={ddStyle}>
             <a
               href={sourceUrl}
@@ -195,9 +202,9 @@ export function AboutDialog({
               {sourceUrl.replace(/^https?:\/\//, '')}
             </a>
           </dd>
-          <dt style={dtStyle}>Engine</dt>
+          <dt style={dtStyle}>{t('dialogs.about.engine')}</dt>
           <dd style={ddStyle}>
-            Built on{' '}
+            {t('dialogs.about.builtOn')}{' '}
             <a
               href="https://github.com/eigenpal/docx-editor"
               onClick={(e) => {
@@ -210,10 +217,10 @@ export function AboutDialog({
             </a>{' '}
             (MIT)
           </dd>
-          <dt style={dtStyle}>License</dt>
+          <dt style={dtStyle}>{t('dialogs.about.license')}</dt>
           <dd style={ddStyle}>Apache-2.0</dd>
         </dl>
-        <p style={copyrightStyle}>© {year} Casual Office. Released under the Apache-2.0 license.</p>
+        <p style={copyrightStyle}>{t('dialogs.about.copyright', { year })}</p>
       </div>
     </Dialog>
   );

@@ -78,6 +78,7 @@
     "accessibility": "Accessibility…",
     "buildingBlocks": "Building blocks…",
     "showFormattingMarks": "Show non-printing characters",
+    "showRuler": "Show ruler",
     "showOutline": "Show document outline",
     "wordCount": "Word count",
     "convertToTable": "Convert selection to table",
@@ -116,7 +117,7 @@
     "callout": "Callout",
     "translateDocument": "Translate document…",
     "writingAssistant": "Writing assistant…",
-    "aboutCasualEditor": "About Casual Editor",
+    "about": "About FreeDocument",
     "edit": "Edit",
     "view": "View",
     "spelling": "Spelling",
@@ -287,6 +288,18 @@
     "pickerSuffix": "picker"
   },
   "dialogs": {
+    "about": {
+      "title": "About {app}",
+      "tagline": "An open-source, real-time collaborative .docx editor.",
+      "tryLiveDemo": "Try the live demo",
+      "version": "Version",
+      "source": "Source",
+      "engine": "Engine",
+      "builtOn": "Built on",
+      "license": "License",
+      "close": "Close",
+      "copyright": "\u00a9 {year} FreeDocument. Released under the Apache-2.0 license."
+    },
     "findReplace": {
       "titleFind": "Find",
       "titleFindReplace": "Find and Replace",
@@ -1695,7 +1708,7 @@
     "selectSize": "Select size"
   },
   "auth": {
-    "signInHeading": "Sign in to Casual Editor",
+    "signInHeading": "Sign in to FreeDocument",
     "username": "Username",
     "password": "Password",
     "signingIn": "Signing in…",
