@@ -129,7 +129,8 @@
     "spelling": null,
     "textEffects": null,
     "textOutline": null,
-    "textShadow": null
+    "textShadow": null,
+    "showRuler": null
   },
   "formattingBar": {
     "groups": {
@@ -912,6 +913,18 @@
       "textLabel": null,
       "textPlaceholder": null,
       "title": null
+    },
+    "about": {
+      "builtOn": null,
+      "close": null,
+      "copyright": null,
+      "engine": null,
+      "license": null,
+      "source": null,
+      "tagline": null,
+      "title": null,
+      "tryLiveDemo": null,
+      "version": null
     }
   },
   "comments": {
@@ -1280,7 +1293,12 @@
     "openDiscardConfirm": null
   },
   "loading": {
-    "label": "טוען"
+    "label": "טוען",
+    "buildingLayout": null,
+    "elapsed": null,
+    "largeDocument": null,
+    "parsing": null,
+    "reading": null
   },
   "agentPanel": {
     "defaultTitle": "עוזר",

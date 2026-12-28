@@ -25,7 +25,7 @@ import {
   Suspense,
 } from 'react';
 import { createPortal } from 'react-dom';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ForwardedRef, ReactNode } from 'react';
 import type {
   Document,
   Theme,
@@ -1023,7 +1023,7 @@ export interface DocxEditorRef {
    * `scrollToParaId` instead.
    * @example ref.current?.scrollToPosition(42)
    */
-  scrollToPosition: (pmPos: number) => void;
+  scrollToPosition: (pmPos: number, instant?: boolean) => void;
   /** Open print preview */
   openPrintPreview: () => void;
   /** Print the document directly */
@@ -1746,100 +1746,116 @@ function findTextInPmParagraph(
   return { from: fromPos, to: toPos };
 }
 
+type DocxEditorInnerProps = DocxEditorProps & {
+  forwardedRef: ForwardedRef<DocxEditorRef>;
+};
+
 /**
  * DocxEditor - Complete DOCX editor component
  */
-export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function DocxEditor(
-  {
-    documentBuffer,
-    document: initialDocument,
-    onSave,
-    onExport,
-    onNew,
-    onFileOpened,
-    onRequestOpen,
-    onOpenSourceFile,
-    onExportPdf,
-    author = 'User',
-    mentionableUsers,
-    onChange,
-    onSelectionChange,
-    onError,
-    versionBackend,
-    onFontsLoaded: onFontsLoadedCallback,
-    theme,
-    chrome,
-    features,
-    onReady,
-    // `chrome` sets the default UI level; an explicit show* prop still wins
-    // (destructuring defaults only apply when the prop is undefined). No
-    // chrome → "full" defaults, so existing consumers are unaffected.
-    showToolbar = chrome === 'none' ? false : true,
-    showPanelRail = chrome === 'none' || chrome === 'minimal' ? false : true,
-    showStatusBar = chrome === 'none' || chrome === 'minimal' ? false : true,
-    showZoomControl = chrome === 'none' ? false : true,
-    showMarginGuides: _showMarginGuides = false,
-    marginGuideColor: _marginGuideColor,
-    showRuler = false,
-    showVerticalRuler = false,
-    rulerUnit = 'inch',
-    initialZoom = 1.0,
-    readOnly: readOnlyProp = false,
-    disableFindReplaceShortcuts = false,
-    toolbarExtra,
-    className = '',
-    style,
-    placeholder,
-    loadingIndicator,
-    showOutline: showOutlineProp = false,
-    // showOutlineButton is a vestigial prop (the outline now lives in the
-    // right-edge PanelRail); kept on the props type for API compatibility but no
-    // longer consumed here.
-    fontFamilies,
-    showPrintButton = true,
-    printOptions: _printOptions,
-    onPrint,
-    onCopy: _onCopy,
-    onCut: _onCut,
-    onPaste: _onPaste,
-    documentMode,
-    mode: modeProp,
-    onModeChange,
-    onDocumentModeChange,
-    onDirtyChange,
-    onCommentAdd,
-    onCommentResolve,
-    onCommentDelete,
-    onCommentReply,
-    comments: commentsProp,
-    onCommentsChange,
-    externalPlugins,
-    editorExtensions,
-    externalContent = false,
-    footnoteSync,
-    endnoteSync,
-    propsSync,
-    commentIdBase,
-    onEditorViewReady,
-    onRenderedDomContextReady,
-    pluginOverlays,
-    pluginSidebarItems,
-    pluginRenderedDomContext,
-    renderLogo,
-    documentName,
-    onDocumentNameChange,
-    documentNameEditable = true,
-    renderTitleBarRight,
-    i18n,
-    documentLang,
-    agentPanel,
-    wordCompat = false,
-    docopsTransport,
-    docopsMaxToolRounds,
-    ai,
-  },
-  ref
-) {
+export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(
+  function DocxEditor(props, ref) {
+    // Wrap the whole editor (including the early loading / parseError / empty
+    // returns and the top-level useTranslation() calls) in the locale provider.
+    // Previously those early returns rendered outside the provider and fell back
+    // to English strings even when the host passed a translated `i18n` object.
+    return (
+      <LocaleProvider i18n={props.i18n}>
+        <DocxEditorInner {...props} forwardedRef={ref} />
+      </LocaleProvider>
+    );
+  }
+);
+
+const DocxEditorInner = function DocxEditorInner({
+  documentBuffer,
+  document: initialDocument,
+  onSave,
+  onExport,
+  onNew,
+  onFileOpened,
+  onRequestOpen,
+  onOpenSourceFile,
+  onExportPdf,
+  author = 'User',
+  mentionableUsers,
+  onChange,
+  onSelectionChange,
+  onError,
+  versionBackend,
+  onFontsLoaded: onFontsLoadedCallback,
+  theme,
+  chrome,
+  features,
+  onReady,
+  // `chrome` sets the default UI level; an explicit show* prop still wins
+  // (destructuring defaults only apply when the prop is undefined). No
+  // chrome → "full" defaults, so existing consumers are unaffected.
+  showToolbar = chrome === 'none' ? false : true,
+  showPanelRail = chrome === 'none' || chrome === 'minimal' ? false : true,
+  showStatusBar = chrome === 'none' || chrome === 'minimal' ? false : true,
+  showZoomControl = chrome === 'none' ? false : true,
+  showMarginGuides: _showMarginGuides = false,
+  marginGuideColor: _marginGuideColor,
+  showRuler = false,
+  showVerticalRuler = false,
+  rulerUnit = 'inch',
+  initialZoom = 1.0,
+  readOnly: readOnlyProp = false,
+  disableFindReplaceShortcuts = false,
+  toolbarExtra,
+  className = '',
+  style,
+  placeholder,
+  loadingIndicator,
+  showOutline: showOutlineProp = false,
+  // showOutlineButton is a vestigial prop (the outline now lives in the
+  // right-edge PanelRail); kept on the props type for API compatibility but no
+  // longer consumed here.
+  fontFamilies,
+  showPrintButton = true,
+  printOptions: _printOptions,
+  onPrint,
+  onCopy: _onCopy,
+  onCut: _onCut,
+  onPaste: _onPaste,
+  documentMode,
+  mode: modeProp,
+  onModeChange,
+  onDocumentModeChange,
+  onDirtyChange,
+  onCommentAdd,
+  onCommentResolve,
+  onCommentDelete,
+  onCommentReply,
+  comments: commentsProp,
+  onCommentsChange,
+  externalPlugins,
+  editorExtensions,
+  externalContent = false,
+  footnoteSync,
+  endnoteSync,
+  propsSync,
+  commentIdBase,
+  onEditorViewReady,
+  onRenderedDomContextReady,
+  pluginOverlays,
+  pluginSidebarItems,
+  pluginRenderedDomContext,
+  renderLogo,
+  documentName,
+  onDocumentNameChange,
+  documentNameEditable = true,
+  renderTitleBarRight,
+  i18n,
+  documentLang,
+  agentPanel,
+  wordCompat = false,
+  docopsTransport,
+  docopsMaxToolRounds,
+  ai,
+  forwardedRef,
+}: DocxEditorInnerProps) {
   const { t } = useTranslation();
 
   // Unified event emitter (doc 38 §3). Backs the ref's on()/off() surface; every
@@ -7837,9 +7853,30 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
     [findHighlightKey, getActiveEditorView]
   );
 
+  // Scroll the visible paginated layer to a PM position. The hidden PM's own
+  // scrollIntoView is suppressed (the paginated layer owns scroll), so we
+  // scroll the painted DOM element containing the position; if it isn't
+  // painted yet (virtualized / later page), fall back to PagedEditor's manual
+  // instant container scroll.
+  const scrollToPmPosition = useCallback((pmPos: number): void => {
+    const container = containerRef.current;
+    if (container) {
+      for (const el of Array.from(
+        container.querySelectorAll<HTMLElement>('.paged-editor__pages [data-pm-start]')
+      )) {
+        const s = Number(el.dataset.pmStart);
+        const e = Number(el.dataset.pmEnd);
+        if (Number.isFinite(s) && Number.isFinite(e) && pmPos >= s && pmPos <= e) {
+          el.scrollIntoView({ block: 'center', inline: 'nearest' });
+          return;
+        }
+      }
+    }
+    pagedEditorRef.current?.scrollToPosition(pmPos, true);
+  }, []);
+
   // Select a PM-position match in the editor and scroll its painted span into
-  // view. The hidden PM's own scrollIntoView is suppressed (the paginated layer
-  // owns scroll), so we scroll the painted DOM directly. Works in table cells.
+  // view. Works in table cells.
   const navigateToMatch = useCallback(
     (match: FindMatch | null): void => {
       if (!match || match.pmFrom == null || match.pmTo == null) return;
@@ -7857,20 +7894,9 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
       // decoration natively — the painted-page scroll below only applies to body
       // matches, whose positions live in the main doc, not the HF doc.
       if (hfEditPosition) return;
-      const container = containerRef.current;
-      if (!container) return;
-      for (const el of Array.from(
-        container.querySelectorAll<HTMLElement>('.paged-editor__pages [data-pm-start]')
-      )) {
-        const s = Number(el.dataset.pmStart);
-        const e = Number(el.dataset.pmEnd);
-        if (from >= s && from <= e) {
-          el.scrollIntoView({ block: 'center' });
-          return;
-        }
-      }
+      scrollToPmPosition(from);
     },
-    [getActiveEditorView, hfEditPosition]
+    [getActiveEditorView, hfEditPosition, scrollToPmPosition]
   );
 
   // Handle find operation (PM-native — searches table cells too)
@@ -7984,7 +8010,7 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
   // Captured imperative handle + once-guard for the onReady handshake.
   const exposedApiRef = useRef<DocxEditorRef | null>(null);
   const onReadyFiredRef = useRef(false);
-  useImperativeHandle(ref, () => {
+  useImperativeHandle(forwardedRef, () => {
     const api: DocxEditorRef = {
       getAgent: () => agentRef.current,
       getDocument: () => history.state,
@@ -8000,8 +8026,8 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
       scrollToPage: (pageNumber: number) => {
         pagedEditorRef.current?.scrollToPage(pageNumber);
       },
-      scrollToPosition: (pmPos: number) => {
-        pagedEditorRef.current?.scrollToPosition(pmPos);
+      scrollToPosition: (pmPos: number, instant?: boolean) => {
+        pagedEditorRef.current?.scrollToPosition(pmPos, instant);
       },
       openPrintPreview: handleDirectPrint,
       print: handleDirectPrint,
@@ -9319,7 +9345,11 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
   const handleNextChange = useCallback(() => {
     const view = pagedEditorRef.current?.getView();
     if (!view) return;
-    const cursor = view.state.selection.from;
+    // Advance from the END of the current selection: once a change is selected
+    // as [from, to], searching from `selection.from` returns that same change
+    // again and the next button appears stuck (findNextChange skips nodes
+    // ending at/before startPos). A collapsed caret has to == from.
+    const cursor = view.state.selection.to;
     const next = findNextChange(view.state, cursor);
     if (next) {
       view.dispatch(
@@ -9328,8 +9358,9 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
           .scrollIntoView()
       );
       view.focus();
+      scrollToPmPosition(next.from);
     }
-  }, []);
+  }, [scrollToPmPosition]);
   const handlePreviousChange = useCallback(() => {
     const view = pagedEditorRef.current?.getView();
     if (!view) return;
@@ -9342,8 +9373,9 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
           .scrollIntoView()
       );
       view.focus();
+      scrollToPmPosition(prev.from);
     }
-  }, []);
+  }, [scrollToPmPosition]);
 
   // Stable callbacks wrapper that delegates to ref (avoids recreating items on every render)
   const stableCallbacks = useMemo<CommentCallbacks>(
@@ -11927,7 +11959,7 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
       </ErrorProvider>
     </LocaleProvider>
   );
-});
+};
 
 // ============================================================================
 // EXPORTS

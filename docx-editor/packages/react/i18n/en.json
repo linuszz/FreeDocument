@@ -1344,7 +1344,12 @@
     "openDiscardConfirm": "You have unsaved changes that will be lost if you open another document. Open anyway?"
   },
   "loading": {
-    "label": "Loading"
+    "label": "Loading",
+    "reading": "Reading document…",
+    "parsing": "Parsing…",
+    "buildingLayout": "Building layout…",
+    "largeDocument": "Still working — large document…",
+    "elapsed": "{seconds}s elapsed"
   },
   "agentPanel": {
     "defaultTitle": "Assistant",

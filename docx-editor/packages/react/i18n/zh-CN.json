@@ -1293,7 +1293,12 @@
     "openDiscardConfirm": "你有未保存的更改，打开其他文档将丢失这些更改。仍要打开吗？"
   },
   "loading": {
-    "label": "正在加载"
+    "label": "正在加载",
+    "reading": "正在读取文档…",
+    "parsing": "正在解析正文…",
+    "buildingLayout": "正在计算排版…",
+    "largeDocument": "文档较大，仍在处理中…",
+    "elapsed": "已等待 {seconds} 秒"
   },
   "agentPanel": {
     "defaultTitle": "助手",

@@ -129,7 +129,8 @@
     "spelling": null,
     "textEffects": null,
     "textOutline": null,
-    "textShadow": null
+    "textShadow": null,
+    "showRuler": null
   },
   "suggestingBanner": {
     "title": "Режим предложений",
@@ -917,6 +918,18 @@
       "textLabel": null,
       "textPlaceholder": null,
       "title": null
+    },
+    "about": {
+      "builtOn": null,
+      "close": null,
+      "copyright": null,
+      "engine": null,
+      "license": null,
+      "source": null,
+      "tagline": null,
+      "title": null,
+      "tryLiveDemo": null,
+      "version": null
     }
   },
   "voiceTyping": {
@@ -1331,7 +1344,12 @@
     "openDiscardConfirm": "Есть несохранённые изменения, которые будут потеряны при открытии другого документа. Открыть всё равно?"
   },
   "loading": {
-    "label": "Загрузка"
+    "label": "Загрузка",
+    "buildingLayout": null,
+    "elapsed": null,
+    "largeDocument": null,
+    "parsing": null,
+    "reading": null
   },
   "agentPanel": {
     "defaultTitle": null,
