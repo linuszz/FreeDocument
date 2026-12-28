@@ -106,7 +106,11 @@ import {
 } from '@eigenpal/docx-core/layout-bridge';
 import { hitTestFragment, hitTestTableCell, getPageTop } from '@eigenpal/docx-core/layout-bridge';
 import { clickToPosition } from '@eigenpal/docx-core/layout-bridge';
-import { clickToPositionDom } from '@eigenpal/docx-core/layout-bridge';
+import {
+  clickToPositionDom,
+  createRunRange,
+  getRunTextLength,
+} from '@eigenpal/docx-core/layout-bridge';
 import {
   findBodyEmptyRuns,
   findBodyPmAnchor,
@@ -2695,21 +2699,17 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
             continue; // Skip to next span
           }
 
-          // For text runs, use inclusive range
-          if (
-            pmPos >= pmStart &&
-            pmPos <= pmEnd &&
-            spanEl.firstChild?.nodeType === Node.TEXT_NODE
-          ) {
-            const textNode = spanEl.firstChild as Text;
-            const charIndex = Math.min(pmPos - pmStart, textNode.length);
+          // For text runs, use inclusive range. Runs split across multiple
+          // text nodes/elements (compressed punctuation, hyperlinks) still
+          // resolve via their logical text offset.
+          if (pmPos >= pmStart && pmPos <= pmEnd) {
+            const textLength = getRunTextLength(spanEl);
+            if (textLength === 0) continue;
+            const charIndex = Math.min(pmPos - pmStart, textLength);
 
             // Create a range at the exact character position
-            const ownerDoc = spanEl.ownerDocument;
-            if (!ownerDoc) continue;
-            const range = ownerDoc.createRange();
-            range.setStart(textNode, charIndex);
-            range.setEnd(textNode, charIndex);
+            const range = createRunRange(spanEl, charIndex, charIndex);
+            if (!range) continue;
 
             const rangeRect = range.getBoundingClientRect();
 
@@ -3001,29 +3001,18 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
                   continue;
                 }
 
-                // Find the text node — may be a direct child or inside an <a> for hyperlinks
-                let textNode: Text | null = null;
-                if (spanEl.firstChild?.nodeType === Node.TEXT_NODE) {
-                  textNode = spanEl.firstChild as Text;
-                } else if (
-                  spanEl.firstChild?.nodeType === Node.ELEMENT_NODE &&
-                  (spanEl.firstChild as HTMLElement).tagName === 'A' &&
-                  spanEl.firstChild.firstChild?.nodeType === Node.TEXT_NODE
-                ) {
-                  textNode = spanEl.firstChild.firstChild as Text;
-                }
-                if (!textNode) continue;
-                const ownerDoc = spanEl.ownerDocument;
-                if (!ownerDoc) continue;
+                const textLength = getRunTextLength(spanEl);
+                if (textLength === 0) continue;
 
-                // Calculate the character range within this span
+                // Calculate the character range within this span. The run's
+                // text may be split across multiple descendant text nodes
+                // (compressed punctuation, hyperlinks).
                 const startChar = Math.max(0, from - pmStart);
-                const endChar = Math.min(textNode.length, to - pmStart);
+                const endChar = Math.min(textLength, to - pmStart);
 
                 if (startChar < endChar) {
-                  const range = ownerDoc.createRange();
-                  range.setStart(textNode, startChar);
-                  range.setEnd(textNode, endChar);
+                  const range = createRunRange(spanEl, startChar, endChar);
+                  if (!range) continue;
 
                   // Get all client rects for this range (handles line wraps)
                   const clientRects = range.getClientRects();

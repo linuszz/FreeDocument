@@ -18,7 +18,12 @@
 import { useCallback, useRef } from 'react';
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import { findBodyPmSpans } from '@eigenpal/docx-core/layout-bridge';
+import {
+  createRunRange,
+  findBodyPmSpans,
+  getRunCharRect,
+  getRunTextLength,
+} from '@eigenpal/docx-core/layout-bridge';
 import { findVerticalScrollParent } from './findVerticalScrollParent';
 
 /** Only match lines inside page body content, skipping header/footer lines. */
@@ -69,14 +74,12 @@ export function useVisualLineNavigation({ pagesContainerRef }: VisualLineNavigat
           continue;
         }
 
-        if (pmPos >= pmStart && pmPos <= pmEnd && spanEl.firstChild?.nodeType === Node.TEXT_NODE) {
-          const textNode = spanEl.firstChild as Text;
-          const charIndex = Math.min(pmPos - pmStart, textNode.length);
-          const ownerDoc = spanEl.ownerDocument;
-          if (!ownerDoc) continue;
-          const range = ownerDoc.createRange();
-          range.setStart(textNode, charIndex);
-          range.setEnd(textNode, charIndex);
+        if (pmPos >= pmStart && pmPos <= pmEnd) {
+          const textLength = getRunTextLength(spanEl);
+          if (textLength === 0) continue;
+          const charIndex = Math.min(pmPos - pmStart, textLength);
+          const range = createRunRange(spanEl, charIndex, charIndex);
+          if (!range) continue;
           return range.getBoundingClientRect().left;
         }
       }
@@ -174,22 +177,18 @@ export function useVisualLineNavigation({ pagesContainerRef }: VisualLineNavigat
         }
 
         if (clientX >= rect.left && clientX <= rect.right) {
-          const textNode = spanEl.firstChild;
-          if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return pmStart;
+          const textLength = getRunTextLength(spanEl);
+          if (textLength === 0) return pmStart;
 
-          const text = textNode as Text;
-          const ownerDoc = spanEl.ownerDocument;
-          if (!ownerDoc) return pmStart;
-
-          // Binary search for the character at clientX
+          // Binary search for the character at clientX across all descendant
+          // text nodes (the run may be split by compressed punctuation etc.).
           let lo = 0;
-          let hi = text.length;
+          let hi = textLength;
           while (lo < hi) {
             const mid = Math.floor((lo + hi) / 2);
-            const r = ownerDoc.createRange();
-            r.setStart(text, mid);
-            r.setEnd(text, mid);
-            if (clientX < r.getBoundingClientRect().left) {
+            const midRect = getRunCharRect(spanEl, mid);
+            if (!midRect) break;
+            if (clientX < midRect.left) {
               hi = mid;
             } else {
               lo = mid + 1;
@@ -197,16 +196,13 @@ export function useVisualLineNavigation({ pagesContainerRef }: VisualLineNavigat
           }
 
           // Refine: check closer boundary
-          if (lo > 0 && lo <= text.length) {
-            const r = ownerDoc.createRange();
-            r.setStart(text, lo - 1);
-            r.setEnd(text, lo - 1);
-            const leftX = r.getBoundingClientRect().left;
-            r.setStart(text, Math.min(lo, text.length));
-            r.setEnd(text, Math.min(lo, text.length));
-            const rightX = r.getBoundingClientRect().left;
-            if (Math.abs(clientX - leftX) < Math.abs(clientX - rightX)) {
-              return pmStart + (lo - 1);
+          if (lo > 0 && lo <= textLength) {
+            const leftRect = getRunCharRect(spanEl, lo - 1);
+            const rightRect = getRunCharRect(spanEl, Math.min(lo, textLength));
+            if (leftRect && rightRect) {
+              if (Math.abs(clientX - leftRect.left) < Math.abs(clientX - rightRect.left)) {
+                return pmStart + (lo - 1);
+              }
             }
           }
           return pmStart + Math.min(lo, pmEnd - pmStart);

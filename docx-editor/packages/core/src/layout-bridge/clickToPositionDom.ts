@@ -13,6 +13,8 @@
  * enabling binary search to find exact character positions.
  */
 
+import { createRunRange, getRunCharRect, getRunTextLength } from './domTextMapping';
+
 /**
  * Find ProseMirror position from a click using DOM-based detection.
  *
@@ -105,21 +107,15 @@ function findPositionInSpan(spanEl: HTMLElement, clientX: number, _clientY: numb
     return clientX < midpoint ? pmStart : pmEnd;
   }
 
-  const textNode = spanEl.firstChild;
-  if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
+  // A run span may contain several text nodes (compressed punctuation wraps
+  // characters in inner <span>s, hyperlinks wrap text in <a>), so map logical
+  // offsets across all descendant text nodes rather than assuming firstChild
+  // holds the whole run. Otherwise clicks/carets clamp to the first fragment.
+  const textLength = getRunTextLength(spanEl);
+  if (textLength === 0) {
     // No text content - return start position
     return pmStart;
   }
-
-  const text = textNode as Text;
-  const textLength = text.length;
-
-  if (textLength === 0) {
-    return pmStart;
-  }
-
-  const ownerDoc = spanEl.ownerDocument;
-  if (!ownerDoc) return pmStart;
 
   // Binary search for the character boundary
   let left = 0;
@@ -127,11 +123,10 @@ function findPositionInSpan(spanEl: HTMLElement, clientX: number, _clientY: numb
 
   while (left < right) {
     const mid = Math.floor((left + right) / 2);
-    const range = ownerDoc.createRange();
-    range.setStart(text, mid);
-    range.setEnd(text, mid);
-
-    const rect = range.getBoundingClientRect();
+    const rect = getRunCharRect(spanEl, mid);
+    if (!rect) {
+      return pmStart;
+    }
     const charX = rect.left;
 
     if (clientX < charX) {
@@ -143,24 +138,17 @@ function findPositionInSpan(spanEl: HTMLElement, clientX: number, _clientY: numb
 
   // Refine: check if we're closer to left-1 or left
   if (left > 0 && left <= textLength) {
-    const range = ownerDoc.createRange();
+    const leftRect = getRunCharRect(spanEl, left - 1);
+    const rightRect = getRunCharRect(spanEl, Math.min(left, textLength));
 
-    // Get position of character at left-1
-    range.setStart(text, left - 1);
-    range.setEnd(text, left - 1);
-    const leftRect = range.getBoundingClientRect();
+    if (leftRect && rightRect) {
+      // Use the closer boundary
+      const distLeft = Math.abs(clientX - leftRect.left);
+      const distRight = Math.abs(clientX - rightRect.left);
 
-    // Get position of character at left
-    range.setStart(text, Math.min(left, textLength));
-    range.setEnd(text, Math.min(left, textLength));
-    const rightRect = range.getBoundingClientRect();
-
-    // Use the closer boundary
-    const distLeft = Math.abs(clientX - leftRect.left);
-    const distRight = Math.abs(clientX - rightRect.left);
-
-    if (distLeft < distRight) {
-      return pmStart + (left - 1);
+      if (distLeft < distRight) {
+        return pmStart + (left - 1);
+      }
     }
   }
 
@@ -379,23 +367,18 @@ export function getSelectionRectsFromDom(
     // Check if span overlaps with selection
     if (pmEnd <= from || pmStart >= to) continue;
 
-    const textNode = spanEl.firstChild;
-    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) continue;
-
-    const text = textNode as Text;
-    const ownerDoc = spanEl.ownerDocument;
-    if (!ownerDoc) continue;
+    const textLength = getRunTextLength(spanEl);
+    if (textLength === 0) continue;
 
     // Calculate character range within this span
     const startChar = Math.max(0, from - pmStart);
-    const endChar = Math.min(text.length, to - pmStart);
+    const endChar = Math.min(textLength, to - pmStart);
 
     if (startChar >= endChar) continue;
 
-    // Create range for the selected text
-    const range = ownerDoc.createRange();
-    range.setStart(text, startChar);
-    range.setEnd(text, endChar);
+    // Create range for the selected text across all descendant text nodes.
+    const range = createRunRange(spanEl, startChar, endChar);
+    if (!range) continue;
 
     // Get all client rects (handles line wraps)
     const clientRects = range.getClientRects();
@@ -469,8 +452,8 @@ export function getCaretPositionFromDom(
 
     // For text runs, use inclusive range
     if (pmPos >= pmStart && pmPos <= pmEnd) {
-      const textNode = spanEl.firstChild;
-      if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
+      const textLength = getRunTextLength(spanEl);
+      if (textLength === 0) {
         // No text - use span bounds
         const spanRect = spanEl.getBoundingClientRect();
         const pageEl = spanEl.closest('.layout-page') as HTMLElement | null;
@@ -486,15 +469,9 @@ export function getCaretPositionFromDom(
         };
       }
 
-      const text = textNode as Text;
-      const charIndex = Math.min(pmPos - pmStart, text.length);
-
-      const ownerDoc = spanEl.ownerDocument;
-      if (!ownerDoc) continue;
-
-      const range = ownerDoc.createRange();
-      range.setStart(text, charIndex);
-      range.setEnd(text, charIndex);
+      const charIndex = Math.min(pmPos - pmStart, textLength);
+      const range = createRunRange(spanEl, charIndex, charIndex);
+      if (!range) continue;
 
       const rangeRect = range.getBoundingClientRect();
       const pageEl = spanEl.closest('.layout-page') as HTMLElement | null;
