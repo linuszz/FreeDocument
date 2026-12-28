@@ -1023,7 +1023,7 @@ export interface DocxEditorRef {
    * `scrollToParaId` instead.
    * @example ref.current?.scrollToPosition(42)
    */
-  scrollToPosition: (pmPos: number) => void;
+  scrollToPosition: (pmPos: number, instant?: boolean) => void;
   /** Open print preview */
   openPrintPreview: () => void;
   /** Print the document directly */
@@ -7853,9 +7853,30 @@ const DocxEditorInner = function DocxEditorInner({
     [findHighlightKey, getActiveEditorView]
   );
 
+  // Scroll the visible paginated layer to a PM position. The hidden PM's own
+  // scrollIntoView is suppressed (the paginated layer owns scroll), so we
+  // scroll the painted DOM element containing the position; if it isn't
+  // painted yet (virtualized / later page), fall back to PagedEditor's manual
+  // instant container scroll.
+  const scrollToPmPosition = useCallback((pmPos: number): void => {
+    const container = containerRef.current;
+    if (container) {
+      for (const el of Array.from(
+        container.querySelectorAll<HTMLElement>('.paged-editor__pages [data-pm-start]')
+      )) {
+        const s = Number(el.dataset.pmStart);
+        const e = Number(el.dataset.pmEnd);
+        if (Number.isFinite(s) && Number.isFinite(e) && pmPos >= s && pmPos <= e) {
+          el.scrollIntoView({ block: 'center', inline: 'nearest' });
+          return;
+        }
+      }
+    }
+    pagedEditorRef.current?.scrollToPosition(pmPos, true);
+  }, []);
+
   // Select a PM-position match in the editor and scroll its painted span into
-  // view. The hidden PM's own scrollIntoView is suppressed (the paginated layer
-  // owns scroll), so we scroll the painted DOM directly. Works in table cells.
+  // view. Works in table cells.
   const navigateToMatch = useCallback(
     (match: FindMatch | null): void => {
       if (!match || match.pmFrom == null || match.pmTo == null) return;
@@ -7873,20 +7894,9 @@ const DocxEditorInner = function DocxEditorInner({
       // decoration natively — the painted-page scroll below only applies to body
       // matches, whose positions live in the main doc, not the HF doc.
       if (hfEditPosition) return;
-      const container = containerRef.current;
-      if (!container) return;
-      for (const el of Array.from(
-        container.querySelectorAll<HTMLElement>('.paged-editor__pages [data-pm-start]')
-      )) {
-        const s = Number(el.dataset.pmStart);
-        const e = Number(el.dataset.pmEnd);
-        if (from >= s && from <= e) {
-          el.scrollIntoView({ block: 'center' });
-          return;
-        }
-      }
+      scrollToPmPosition(from);
     },
-    [getActiveEditorView, hfEditPosition]
+    [getActiveEditorView, hfEditPosition, scrollToPmPosition]
   );
 
   // Handle find operation (PM-native — searches table cells too)
@@ -8016,8 +8026,8 @@ const DocxEditorInner = function DocxEditorInner({
       scrollToPage: (pageNumber: number) => {
         pagedEditorRef.current?.scrollToPage(pageNumber);
       },
-      scrollToPosition: (pmPos: number) => {
-        pagedEditorRef.current?.scrollToPosition(pmPos);
+      scrollToPosition: (pmPos: number, instant?: boolean) => {
+        pagedEditorRef.current?.scrollToPosition(pmPos, instant);
       },
       openPrintPreview: handleDirectPrint,
       print: handleDirectPrint,
@@ -9335,7 +9345,11 @@ const DocxEditorInner = function DocxEditorInner({
   const handleNextChange = useCallback(() => {
     const view = pagedEditorRef.current?.getView();
     if (!view) return;
-    const cursor = view.state.selection.from;
+    // Advance from the END of the current selection: once a change is selected
+    // as [from, to], searching from `selection.from` returns that same change
+    // again and the next button appears stuck (findNextChange skips nodes
+    // ending at/before startPos). A collapsed caret has to == from.
+    const cursor = view.state.selection.to;
     const next = findNextChange(view.state, cursor);
     if (next) {
       view.dispatch(
@@ -9344,8 +9358,9 @@ const DocxEditorInner = function DocxEditorInner({
           .scrollIntoView()
       );
       view.focus();
+      scrollToPmPosition(next.from);
     }
-  }, []);
+  }, [scrollToPmPosition]);
   const handlePreviousChange = useCallback(() => {
     const view = pagedEditorRef.current?.getView();
     if (!view) return;
@@ -9358,8 +9373,9 @@ const DocxEditorInner = function DocxEditorInner({
           .scrollIntoView()
       );
       view.focus();
+      scrollToPmPosition(prev.from);
     }
-  }, []);
+  }, [scrollToPmPosition]);
 
   // Stable callbacks wrapper that delegates to ref (avoids recreating items on every render)
   const stableCallbacks = useMemo<CommentCallbacks>(

@@ -462,8 +462,12 @@ export interface PagedEditorRef {
   getLayout(): Layout | null;
   /** Force re-layout. */
   relayout(): void;
-  /** Scroll the visible pages to bring a PM position into view. */
-  scrollToPosition(pmPos: number): void;
+  /**
+   * Scroll the visible pages to bring a PM position into view.
+   * Pass `instant=true` for manual container scrolling (reliable under CSS
+   * transforms / zoom) instead of the legacy `scrollIntoView` smooth path.
+   */
+  scrollToPosition(pmPos: number, instant?: boolean): void;
   /**
    * Scroll to the paragraph identified by Word `w14:paraId` / PM `paraId`.
    * @returns whether a matching paragraph was found
@@ -5122,7 +5126,8 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
             runLayoutPipeline(state);
           }
         },
-        scrollToPosition: scrollToPositionImpl,
+        scrollToPosition: (pmPos: number, instant?: boolean) =>
+          scrollToPositionImpl(pmPos, instant === true),
         scrollToParaId: scrollToParaIdImpl,
         scrollToPage: scrollToPageImpl,
       }),
@@ -5168,7 +5173,8 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
               runLayoutPipeline(state);
             }
           },
-          scrollToPosition: scrollToPositionImpl,
+          scrollToPosition: (pmPos: number, instant?: boolean) =>
+            scrollToPositionImpl(pmPos, instant === true),
           scrollToParaId: scrollToParaIdImpl,
           scrollToPage: scrollToPageImpl,
         });
