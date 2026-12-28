@@ -2242,10 +2242,11 @@ const DocxEditorInner = function DocxEditorInner({
   const cleanOrphanedCommentsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commentsRef = useRef(comments);
   commentsRef.current = comments;
+  // Tracks top-level comments created in this editor session so silent orphan
+  // cleanup only drops session-created comments whose anchor disappeared.
+  const sessionCreatedCommentIdsRef = useRef<Set<number>>(new Set());
   const isAddingCommentRef = useRef(isAddingComment);
   isAddingCommentRef.current = isAddingComment;
-  const onCommentDeleteRef = useRef(onCommentDelete);
-  onCommentDeleteRef.current = onCommentDelete;
 
   // Bridge / agent event subscribers — fan-out from the existing onChange and
   // onSelectionChange paths so multiple listeners (host app, MCP server, etc.)
@@ -2304,7 +2305,12 @@ const DocxEditorInner = function DocxEditorInner({
     });
   }, [commentToRevision, setComments]);
 
-  // Remove comments whose marks no longer exist in the document
+  // Remove ONLY comments created in this editing session whose anchor has
+  // disappeared. Loaded comments (from DOCX or a controlled prop) are never
+  // auto-deleted: empty/nested/non-text comment ranges may have no `comment`
+  // mark at all, and any prior silent cleanup here wiped them on the first
+  // unrelated edit 300ms later. Deleting via the card removes marks/anchors
+  // explicitly through its own callback.
   const cleanOrphanedComments = useCallback(() => {
     if (isAddingCommentRef.current) return;
     const view = pagedEditorRef.current?.getView();
@@ -2315,6 +2321,11 @@ const DocxEditorInner = function DocxEditorInner({
 
     const liveIds = new Set<number>();
     doc.descendants((node) => {
+      if (node.type.name === 'commentAnchor') {
+        const id = node.attrs.id as number;
+        if (Number.isFinite(id) && id !== PENDING_COMMENT_ID) liveIds.add(id);
+        return;
+      }
       for (const mark of node.marks) {
         if (mark.type === commentMarkType) {
           const id = mark.attrs.commentId as number;
@@ -2323,18 +2334,18 @@ const DocxEditorInner = function DocxEditorInner({
       }
     });
 
+    const sessionCreated = sessionCreatedCommentIdsRef.current;
     const currentComments = commentsRef.current;
     const orphanedIds = new Set<number>();
     for (const c of currentComments) {
-      if (c.parentId == null && !liveIds.has(c.id)) {
+      if (c.parentId == null && sessionCreated.has(c.id) && !liveIds.has(c.id)) {
         orphanedIds.add(c.id);
       }
     }
     if (orphanedIds.size === 0) return;
 
-    for (const c of currentComments) {
-      if (orphanedIds.has(c.id)) onCommentDeleteRef.current?.(c);
-    }
+    // Silent cleanup is internal only: do NOT invoke the host's onCommentDelete
+    // business callback (it used to fire when unrelated edits triggered this).
     setComments((prev) =>
       prev.filter((c) => !orphanedIds.has(c.id) && !orphanedIds.has(c.parentId!))
     );
@@ -3473,6 +3484,7 @@ const DocxEditorInner = function DocxEditorInner({
   // Reset internal state when loading a new document (clears stale refs, comments, tracked changes, etc.)
   const resetForNewDocument = useCallback(() => {
     commentsLoadedRef.current = false;
+    sessionCreatedCommentIdsRef.current = new Set();
     trackedChangesLoadedRef.current = false;
     setComments([]);
     setHeadingInfos([]);
@@ -8061,6 +8073,7 @@ const DocxEditorInner = function DocxEditorInner({
         }
 
         const comment = createComment(options.text, options.author);
+        sessionCreatedCommentIdsRef.current.add(comment.id);
         const commentMark = schema.marks.comment.create({ commentId: comment.id });
         view.dispatch(view.state.tr.addMark(from, to, commentMark));
         setComments((prev) => [...prev, comment]);
@@ -9269,19 +9282,30 @@ const DocxEditorInner = function DocxEditorInner({
     onCommentDelete: (id) => {
       const target = comments.find((c) => c.id === id);
       setComments((prev) => prev.filter((c) => c.id !== id && c.parentId !== id));
-      // Remove the comment mark from PM to clear the yellow highlight
+      // Remove the comment mark AND explicit range anchor nodes from PM.
       const view = pagedEditorRef.current?.getView();
       if (view) {
         const mark = view.state.schema.marks.comment?.create({ commentId: id });
+        const tr = view.state.tr;
         if (mark) {
-          const tr = view.state.tr.removeMark(0, view.state.doc.content.size, mark);
-          if (tr.docChanged) view.dispatch(tr);
+          tr.removeMark(0, view.state.doc.content.size, mark);
         }
+        const anchorPositions: number[] = [];
+        view.state.doc.descendants((node, pos) => {
+          if (node.type.name === 'commentAnchor' && Number(node.attrs.id) === id) {
+            anchorPositions.push(pos);
+          }
+        });
+        for (const pos of anchorPositions.sort((a, b) => b - a)) {
+          tr.delete(pos, pos + 1);
+        }
+        if (tr.docChanged) view.dispatch(tr);
       }
       if (target) onCommentDelete?.(target);
     },
     onAddComment: (addText) => {
       const comment = createComment(addText, author);
+      sessionCreatedCommentIdsRef.current.add(comment.id);
       const view = pagedEditorRef.current?.getView();
       if (view && commentSelectionRange) {
         const { from, to } = commentSelectionRange;

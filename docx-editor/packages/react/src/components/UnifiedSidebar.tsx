@@ -11,7 +11,12 @@
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import type { ReactSidebarItem, RenderedDomContext } from '../plugin-api/types';
-import { SIDEBAR_WIDTH, SIDEBAR_PAGE_GAP, SIDEBAR_DOCUMENT_SHIFT } from './sidebar/constants';
+import {
+  SIDEBAR_WIDTH,
+  SIDEBAR_PAGE_GAP,
+  SIDEBAR_DOCUMENT_SHIFT,
+  MIN_CARD_GAP,
+} from './sidebar/constants';
 import { resolveItemPositions } from './sidebar/resolveItemPositions';
 import { PanelState } from './ui/PanelState';
 import { useTranslation } from '../i18n';
@@ -90,6 +95,39 @@ export function UnifiedSidebar({
     }
     return map;
   }, [resolved]);
+
+  // Anchorless items (empty point comments, nested/non-text comment ranges)
+  // still need a visible slot instead of being hidden with visibility:hidden /
+  // opacity:0. Find the first free vertical gap (starting from the top of the
+  // document) so fallback cards stay near the visible first page rather than
+  // being pushed past the end of a long document.
+  const fallbackPositions = useMemo(() => {
+    const fallback = new Map<string, number>();
+    const occupied: Array<{ start: number; end: number }> = resolved.map((pos) => {
+      const height = cardHeightsRef.current.get(pos.item.id) ?? pos.item.estimatedHeight ?? 80;
+      return { start: pos.y, end: pos.y + height };
+    });
+    occupied.sort((a, b) => a.start - b.start);
+
+    for (const item of items) {
+      if (positionMap.has(item.id)) continue;
+      const height = cardHeightsRef.current.get(item.id) ?? item.estimatedHeight ?? 80;
+      let candidate = 0;
+      for (const span of occupied) {
+        if (candidate + height + MIN_CARD_GAP <= span.start) break;
+        if (candidate < span.end + MIN_CARD_GAP) {
+          candidate = span.end + MIN_CARD_GAP;
+        }
+      }
+      fallback.set(item.id, candidate);
+      occupied.push({ start: candidate, end: candidate + height });
+      occupied.sort((a, b) => a.start - b.start);
+    }
+    return fallback;
+    // positionVersion/items/positionMap are the reactive inputs; cardHeightsRef
+    // is a ref read intentionally re-run when positionVersion bumps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, positionMap, resolved, positionVersion]);
 
   // Track newly positioned cards in an effect (not during render)
   useEffect(() => {
@@ -245,30 +283,22 @@ export function UnifiedSidebar({
         backgroundColor: 'transparent',
         overflowY: 'visible',
         overflowX: 'visible',
-        opacity: hasPositions ? 1 : 0,
+        opacity: 1,
         transition: 'opacity var(--doc-anim-base)',
       }}
       onMouseDown={(e) => e.stopPropagation()}
     >
       <div style={{ position: 'relative' }}>
         {items.map((item) => {
-          const yPos = positionMap.get(item.id);
+          const anchoredY = positionMap.get(item.id);
+          const yPos = anchoredY ?? fallbackPositions.get(item.id);
           const isExpanded = expandedItem === item.id;
           const isKnown = knownCardsRef.current.has(item.id);
           const isNewCard = !isKnown && yPos !== undefined;
-          const noPosition = hasPositions && !positionMap.has(item.id);
+          const noPosition = anchoredY === undefined;
 
           const style: React.CSSProperties = hasPositions
-            ? yPos !== undefined
-              ? { position: 'absolute', top: yPos, left: 0, right: 0, opacity: 1 }
-              : {
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  opacity: 0,
-                  visibility: 'hidden',
-                }
+            ? { position: 'absolute', top: yPos ?? 0, left: 0, right: 0, opacity: 1 }
             : { marginBottom: 6 };
 
           const transition = noPosition

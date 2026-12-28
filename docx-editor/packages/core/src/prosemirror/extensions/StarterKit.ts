@@ -60,6 +60,7 @@ import { PageBreakExtension } from './nodes/PageBreakExtension';
 import { FieldExtension } from './nodes/FieldExtension';
 import { SdtExtension } from './nodes/SdtExtension';
 import { MathExtension } from './nodes/MathExtension';
+import { CommentAnchorExtension } from './nodes/CommentAnchorExtension';
 import { createTableExtensions } from './nodes/TableExtension';
 
 // Features
@@ -162,6 +163,7 @@ export function createStarterKit(options: StarterKitOptions = {}): AnyExtension[
   add('field', FieldExtension());
   add('sdt', SdtExtension());
   add('math', MathExtension());
+  add('commentAnchor', CommentAnchorExtension());
 
   // Table (5 extensions grouped)
   if (!disabled.has('table')) {

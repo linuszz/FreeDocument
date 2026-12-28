@@ -189,17 +189,31 @@ function convertPMParagraph(node: PMNode, documentCounts?: TrackedChangeCounts):
  * markers in the content array for round-trip serialization.
  */
 function insertCommentRanges(content: ParagraphContent[], paragraph: PMNode): ParagraphContent[] {
-  // Collect which comment IDs appear as marks on child nodes
+  // Explicit `commentAnchor` nodes carry original OOXML range boundaries
+  // (empty ranges, nested ranges, ranges around SDT/fields/math, cross-
+  // paragraph ranges). Their IDs own the marker placement for this paragraph;
+  // mark-derived ranges are only used for comments created in the editor.
+  const preservedIds = new Set<number>();
+  paragraph.forEach((node) => {
+    if (node.type.name === 'commentAnchor') {
+      const id = Number(node.attrs.id);
+      if (Number.isFinite(id)) preservedIds.add(id);
+    }
+  });
+
+  // Collect which comment IDs appear as marks on child nodes (excluding IDs
+  // already represented by explicit anchor markers in this paragraph).
   const commentIds = new Set<number>();
   paragraph.forEach((node) => {
     for (const mark of node.marks) {
       if (mark.type.name === 'comment') {
-        commentIds.add(mark.attrs.commentId as number);
+        const id = mark.attrs.commentId as number;
+        if (!preservedIds.has(id)) commentIds.add(id);
       }
     }
   });
 
-  if (commentIds.size === 0) return content;
+  if (commentIds.size === 0 && preservedIds.size === 0) return content;
 
   // For each comment ID, find the first and last content item that belongs to it
   // and wrap with commentRangeStart/End
@@ -224,6 +238,24 @@ function insertCommentRanges(content: ParagraphContent[], paragraph: PMNode): Pa
   let groupKey = '';
 
   paragraph.forEach((node) => {
+    // Emit explicit comment range boundaries preserved from the source DOCX at
+    // their exact position in the rebuilt paragraph content.
+    if (node.type.name === 'commentAnchor') {
+      const id = Number(node.attrs.id);
+      if (Number.isFinite(id)) {
+        result.push({
+          type: node.attrs.kind === 'end' ? 'commentRangeEnd' : 'commentRangeStart',
+          id,
+        });
+      }
+      // `extractParagraphContent` flushes open hyperlinks at anchors, so the
+      // next link node starts a NEW content item rather than coalescing with
+      // the link before the marker.
+      inHyperlink = false;
+      groupKey = '';
+      return;
+    }
+
     const isTracked = node.marks.some(
       (m) => m.type.name === 'insertion' || m.type.name === 'deletion'
     );
@@ -249,7 +281,8 @@ function insertCommentRanges(content: ParagraphContent[], paragraph: PMNode): Pa
     const nodeCommentIds = new Set<number>();
     for (const mark of node.marks) {
       if (mark.type.name === 'comment') {
-        nodeCommentIds.add(mark.attrs.commentId as number);
+        const id = mark.attrs.commentId as number;
+        if (!preservedIds.has(id)) nodeCommentIds.add(id);
       }
     }
 
@@ -385,6 +418,21 @@ function extractParagraphContent(
   let currentHyperlink: Hyperlink | null = null;
 
   paragraph.forEach((node) => {
+    // Comment range boundary anchors are emitted by `insertCommentRanges`;
+    // flush the current run/link here so markers stay at exact run boundaries.
+    if (node.type.name === 'commentAnchor') {
+      if (currentRun) {
+        content.push(currentRun);
+        currentRun = null;
+        currentMarksKey = null;
+      }
+      if (currentHyperlink) {
+        content.push(currentHyperlink);
+        currentHyperlink = null;
+      }
+      return;
+    }
+
     // Check for footnote/endnote reference mark
     const noteRefMark = node.marks.find((m) => m.type.name === 'footnoteRef');
     if (noteRefMark) {
