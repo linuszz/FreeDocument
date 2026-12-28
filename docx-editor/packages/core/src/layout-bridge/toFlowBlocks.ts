@@ -360,9 +360,7 @@ function toChineseCounting(
   // 10-19 drop the leading 一 in ordinary counting ("十一", "一百一十" kept
   // inside larger numerals) and keep it in the financial forms ("壹拾壹").
   if (n < 20) {
-    return `${legal || explicitTen ? d(1) : ''}${units.ten}${
-      n % 10 === 0 ? '' : d(n % 10)
-    }`;
+    return `${legal || explicitTen ? d(1) : ''}${units.ten}${n % 10 === 0 ? '' : d(n % 10)}`;
   }
   if (n < 100) {
     const tens = Math.floor(n / 10);

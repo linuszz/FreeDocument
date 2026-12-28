@@ -1248,7 +1248,8 @@ export function measureParagraph(
           // `compressPunctuation`: squeeze full-width punctuation when that lets
           // the whole word stay on this line instead of wrapping as a unit.
           if (compressPunctuation && !wordIsWhitespace) {
-            const over = currentLine.width + wordWidth - currentLine.availableWidth - WIDTH_TOLERANCE;
+            const over =
+              currentLine.width + wordWidth - currentLine.availableWidth - WIDTH_TOLERANCE;
             const items = collectPunctItems(word, word.length, runIndex, charIndex, style);
             const budget = items.reduce((s, it) => s + it.budget, 0);
             if (over > 0 && budget + 0.01 >= over) {

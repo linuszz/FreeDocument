@@ -29,10 +29,7 @@ const SETTINGS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
   <w:defaultTabStop w:val="420"/>
 </w:settings>`;
 
-function docWith(settings?: {
-  defaultTabStop?: number;
-  compressPunctuation?: boolean;
-}): Document {
+function docWith(settings?: { defaultTabStop?: number; compressPunctuation?: boolean }): Document {
   const paragraph: Paragraph = {
     type: 'paragraph',
     content: [{ type: 'run', content: [{ type: 'text', text: '正文' }] }],
