@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // Fixture: a long body with a CANARY paragraph deep enough that it's

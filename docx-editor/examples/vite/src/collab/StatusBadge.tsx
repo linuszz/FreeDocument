@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // Small pill rendered in the corner during collab sessions to
 // surface connection state at a glance. Reads from the
 // useCollab() hook's `status` field.
 import type { CSSProperties } from 'react';
-import { useTranslation } from '@casualoffice/docs';
+import { useTranslation } from '@freedocument/docs';
 import type { CollabStatus, CollabPeer } from './useCollab';
 
 const styles: Record<string, CSSProperties> = {

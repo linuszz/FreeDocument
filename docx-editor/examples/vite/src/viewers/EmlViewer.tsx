@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React, { useMemo } from 'react';
 import DOMPurify from 'dompurify';
-import { useTranslation, type TranslationKey } from '@casualoffice/docs';
+import { useTranslation, type TranslationKey } from '@freedocument/docs';
 
 interface EmlViewerProps {
   content: string;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // useCollab was promoted to the library in
@@ -10,11 +10,11 @@
 // in this folder keep working.
 //
 // New code should import from the package directly:
-//   import { useCollab, type CollabState } from '@casualoffice/docs';
+//   import { useCollab, type CollabState } from '@freedocument/docs';
 export {
   useCollab,
   type CollabPeer,
   type CollabState,
   type CollabStatus,
   type UseCollabOptions,
-} from '@casualoffice/docs';
+} from '@freedocument/docs';

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import { useRef, useState, useCallback } from 'react';
@@ -8,7 +8,7 @@ import {
   type DocxEditorRef,
   PluginHost,
   createEmptyDocument,
-} from '@casualoffice/docs';
+} from '@freedocument/docs';
 import { wordCountPlugin } from './wordCountPlugin';
 
 export function App() {

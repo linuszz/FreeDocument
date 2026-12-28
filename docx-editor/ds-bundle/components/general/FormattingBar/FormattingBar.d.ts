@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * FormattingBar — from @casualoffice/docs@1.1.7.
+ * FormattingBar — from @freedocument/docs@1.1.7.
  */
 export interface FormattingBarProps {
   /** Custom toolbar items to render at the end */

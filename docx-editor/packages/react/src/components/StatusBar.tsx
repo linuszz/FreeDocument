@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * StatusBar — bottom strip with page indicator, word count, and zoom
  * controls. Inspired by the bottom bar in Google Docs / Word and the
- * sibling Casual Sheets project's status row.
+ * sibling FreeDocument Sheets project's status row.
  *
  * Renders inside the editor container, below the paginated pages, so
  * it stays visible while the document scrolls.
@@ -295,7 +295,7 @@ export function StatusBar({
       {prefs.readability && docText && docText.length > 0 && <ReadabilityCell docText={docText} />}
 
       {/* Right-click customisation popover — Excel-style checklist for
-          which counter cells to show. Mirrors the sibling Casual Sheets
+          which counter cells to show. Mirrors the sibling FreeDocument Sheets
           `use-statbar-prefs.ts`. */}
       {checklistOpen && (
         <div

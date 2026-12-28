@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * HyperlinkDialog — from @casualoffice/docs@1.1.7.
+ * HyperlinkDialog — from @freedocument/docs@1.1.7.
  */
 export interface HyperlinkDialogProps {
   /** Whether the dialog is open */

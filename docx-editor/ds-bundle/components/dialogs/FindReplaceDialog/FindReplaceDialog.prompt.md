@@ -1,4 +1,4 @@
-FindReplaceDialog from @casualoffice/docs. Use via `window.CasualOfficeDocs.FindReplaceDialog` (bundle loaded from the root `_ds_bundle.js`).
+FindReplaceDialog from @freedocument/docs. Use via `window.FreeDocumentDocs.FindReplaceDialog` (bundle loaded from the root `_ds_bundle.js`).
 
 FindReplaceDialog component - Modal for finding and replacing text
 

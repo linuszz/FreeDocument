@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -28,7 +28,7 @@ import {
   type AgentTask,
   type McpClient,
   type ToolSource,
-} from '@casualoffice/docops';
+} from '@freedocument/docops';
 import {
   createAgentRegistry,
   createMcpClient,
@@ -44,7 +44,7 @@ import {
 import { setWorkspaceDocs } from './workspaceStore';
 
 /** The desktop shell exposes Tauri's invoke on the top-level window; returns it
- *  when running inside Casual Desktop, else null (web / iframe). */
+ *  when running inside FreeDocument Desktop, else null (web / iframe). */
 function desktopInvoke():
   | ((cmd: string, args?: Record<string, unknown>) => Promise<unknown>)
   | null {

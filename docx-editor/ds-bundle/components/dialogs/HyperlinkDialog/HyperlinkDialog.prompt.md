@@ -1,4 +1,4 @@
-HyperlinkDialog from @casualoffice/docs. Use via `window.CasualOfficeDocs.HyperlinkDialog` (bundle loaded from the root `_ds_bundle.js`).
+HyperlinkDialog from @freedocument/docs. Use via `window.FreeDocumentDocs.HyperlinkDialog` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

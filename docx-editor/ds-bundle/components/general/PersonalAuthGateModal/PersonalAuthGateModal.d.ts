@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * PersonalAuthGateModal — from @casualoffice/docs@1.1.7.
+ * PersonalAuthGateModal — from @freedocument/docs@1.1.7.
  */
 export interface PersonalAuthGateModalProps {
   isOpen: boolean;

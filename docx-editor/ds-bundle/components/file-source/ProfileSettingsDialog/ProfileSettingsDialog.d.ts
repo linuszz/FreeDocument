@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ProfileSettingsDialog — from @casualoffice/docs@1.1.7.
+ * ProfileSettingsDialog — from @freedocument/docs@1.1.7.
  */
 export interface ProfileSettingsDialogProps {
   isOpen: boolean;

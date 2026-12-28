@@ -1,4 +1,4 @@
-TableInsertButtons from @casualoffice/docs. Use via `window.CasualOfficeDocs.TableInsertButtons` (bundle loaded from the root `_ds_bundle.js`).
+TableInsertButtons from @freedocument/docs. Use via `window.FreeDocumentDocs.TableInsertButtons` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

@@ -1,6 +1,6 @@
 # Architecture
 
-System design for Casual Editor. For deployment notes, see [`DEPLOYMENT.md`](./DEPLOYMENT.md).
+System design for FreeDocument. For deployment notes, see [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ---
 
@@ -40,7 +40,7 @@ System design for Casual Editor. For deployment notes, see [`DEPLOYMENT.md`](./D
                                    │ WebSocket  /yjs (Hocuspocus)
                                    │ HTTP       /api/rooms, /auth, /files, /wopi
                                    ▼
-┌─── Node collab server (CasualOffice/collab, the ./collab submodule) ──────────┐
+┌─── Node collab server (linuszz/collab, the ./collab submodule) ──────────┐
 │                                                                              │
 │  REST + static                                                               │
 │  ├─ GET  /                            editor SPA bundle                      │
@@ -128,7 +128,7 @@ docx-editor/packages/
         ├── hooks/                 # selection sync, sidebar items, etc.
         └── i18n/                  # locale loader + en.json
 
-collab/                            # Node collab server (CasualOffice/collab submodule)
+collab/                            # Node collab server (linuszz/collab submodule)
 └── src/
     ├── index.ts                  # Fastify app: static SPA + REST + /yjs WS
     ├── yjs.ts                    # Hocuspocus broker, onAuthenticate gate
@@ -147,8 +147,8 @@ collab/                            # Node collab server (CasualOffice/collab sub
 | Layout           | Custom layout-painter, separate from `toDOM`  | Word-style pagination, headers/footers, section breaks                                       |
 | CRDT             | Yjs + `y-prosemirror`                         | Documented integration, mature, fast convergence                                             |
 | Transport        | Hocuspocus (`@hocuspocus/provider`)           | Maintained Yjs WS server/client; room name in the handshake                                  |
-| Backend language | Node / TypeScript                             | Shared CasualOffice/collab server (docs + sheets); one codebase to run                       |
+| Backend language | Node / TypeScript                             | Shared linuszz/collab server (docs + sheets); one codebase to run                       |
 | Backend state    | One authoritative Y.Doc per active room       | `CASUAL_STORAGE` (memory / local / redis) for room state; scale behind sticky-by-room LB      |
 | Persistence      | Storage + host backends                       | Room state via `CASUAL_STORAGE`; file bytes via memory / local / s3 / postgres               |
 | Editor toolchain | Bun                                           | Fast install, fast test, native TS                                                           |
-| Test runner      | Playwright (Chromium)                         | e2e on the editor; the collab server has its own Node test suite in `CasualOffice/collab`     |
+| Test runner      | Playwright (Chromium)                         | e2e on the editor; the collab server has its own Node test suite in `linuszz/collab`     |

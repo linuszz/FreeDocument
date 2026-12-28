@@ -1,9 +1,9 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { DocxEditor, createEmptyDocument } from '@casualoffice/docs';
+import { DocxEditor, createEmptyDocument } from '@freedocument/docs';
 import { GitHubBadge } from '../../shared/GitHubBadge';
 import { AvatarStack } from './AvatarStack';
 import { useCollaboration } from './useCollaboration';

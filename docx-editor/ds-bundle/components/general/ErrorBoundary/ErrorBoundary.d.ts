@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ErrorBoundary — from @casualoffice/docs@1.1.7.
+ * ErrorBoundary — from @freedocument/docs@1.1.7.
  */
 export interface ErrorBoundaryProps {
   /** Child components to render */

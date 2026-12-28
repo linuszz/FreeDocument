@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
@@ -10,7 +10,7 @@ import {
   createEmptyDocument,
   PresenceCluster,
   useTranslation,
-} from '@casualoffice/docs';
+} from '@freedocument/docs';
 import { useCollab } from './collab/useCollab';
 import { StatusBadge } from './collab/StatusBadge';
 import { ShareDialog } from './collab/Share';
@@ -28,7 +28,7 @@ import {
   recordRecentFile,
   type AutoSaveEditorRef,
   type FileSource,
-} from '@casualoffice/docs';
+} from '@freedocument/docs';
 import { Home } from './Home';
 import { MarkdownEditor } from './markdown/MarkdownEditor';
 import { MarkdownCollabApp } from './markdown/MarkdownCollabApp';
@@ -377,7 +377,7 @@ function EmbedRoute() {
       <p style={{ color: '#94a3b8', fontSize: 12, marginTop: 6 }}>
         Full editor wiring lands in the EmbedRoute follow-up; this scaffold proves the route
         responds and the EmbedConfig parser works. The EmbedTransport class (exported from{' '}
-        <code>@casualoffice/docs</code>) is the integration surface.
+        <code>@freedocument/docs</code>) is the integration surface.
       </p>
     </div>
   );
@@ -491,7 +491,7 @@ export function App() {
   // Browser tab title = the open file's name (Google-Docs style), not the
   // app name. On the home screen, fall back to the product name.
   useEffect(() => {
-    const APP_NAME = 'Casual Editor';
+    const APP_NAME = 'FreeDocument';
     if (view === 'editor' && fileName) {
       const base = fileName.replace(/\.docx$/i, '').trim() || 'Untitled';
       document.title = `${base} — ${APP_NAME}`;
@@ -541,7 +541,7 @@ export function App() {
     const params = new URLSearchParams(window.location.search);
     const room = params.get('room');
     if (!room) return null;
-    // Collab WS endpoint on the shared CasualOffice collab server
+    // Collab WS endpoint on the shared FreeDocument collab server
     // (Hocuspocus). Same origin as the `/api/rooms` REST surface
     // (`collabHttp`), just over ws(s). Order:
     //   ?collab=ws(s)://…  →  VITE_COLLAB_BACKEND  →  ?backend=  →  same-origin
@@ -565,7 +565,7 @@ export function App() {
   }, [isDesktop]);
 
   // Collab server endpoints — the share-link + seed flow lives on the
-  // Node CasualOffice/collab server (Hocuspocus + its `/api/rooms` REST
+  // Node linuszz/collab server (Hocuspocus + its `/api/rooms` REST
   // surface), NOT the legacy Go gateway.
   //
   // `collabWs` is the Hocuspocus WS the share URL embeds; `collabHttp`
@@ -1095,7 +1095,7 @@ export function App() {
   }, [fileName, handleSave, clearRecovery, t]);
 
   // Local-user profile shown in the title bar (replaces the Share
-  // button slot when running inside Casual Office). Fetched once on
+  // button slot when running inside FreeDocument). Fetched once on
   // mount via the bridge — read-only here; edits live in the launcher.
   const [deskProfile, setDeskProfile] = useState<{
     name: string;
@@ -1293,7 +1293,7 @@ export function App() {
   // every PM transaction, and a stray click that discards work is
   // worse than one extra modal.
   const handleGoHome = useCallback(() => {
-    // Desktop (Casual Office) mode: the editor has no web home to go back to —
+    // Desktop (FreeDocument) mode: the editor has no web home to go back to —
     // the launcher window IS the home screen. So the title-bar logo acts as
     // "back to launcher": bring that window forward and leave this document
     // window exactly as it is (no confirm, no navigation, no state reset).
@@ -1326,9 +1326,9 @@ export function App() {
   // exact same SVG — no more drift between hand-coded inline icons
   // and the branded asset.
   const renderLogo = useCallback(() => {
-    // In Casual Office the logo brings the launcher window forward rather
+    // In FreeDocument the logo brings the launcher window forward rather
     // than navigating to a (nonexistent) web home, so label it accordingly.
-    const logoLabel = isDesktop ? t('app.backToCasualOffice') : t('app.returnToHome');
+    const logoLabel = isDesktop ? t('app.backToFreeDocument') : t('app.returnToHome');
     return (
       <button
         type="button"
@@ -1382,7 +1382,7 @@ export function App() {
     () => (
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         {/* Collab Share is gated by collabEnabled AND not in desktop
-            mode (Casual Office is single-user). Open / Save / New live in
+            mode (FreeDocument is single-user). Open / Save / New live in
             the File menu, driven by <DocxEditor>'s internal handlers. */}
         {collabEnabled && !isDesktop && (
           <button

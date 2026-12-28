@@ -22,7 +22,7 @@ server that holds one authoritative `Y.Doc` per room. Rather than build a Go CRD
 Hocuspocus server** into a standalone repo and made it product-agnostic, so a single
 codebase serves both Docs and Sheets.
 
-- Repo: **`github.com/CasualOffice/collab`** — Hocuspocus + Yjs + auth + file
+- Repo: **`github.com/linuszz/collab`** — Hocuspocus + Yjs + auth + file
   persistence (memory / local / s3 / postgres) + WOPI + snapshots/versioning.
 - Vendored into this repo as a **git submodule** at `./collab`.
 - **Format-agnostic**: `src/host/format.ts` derives storage keys, download
@@ -51,7 +51,7 @@ prefix. Anonymous `write` works by default (the server reads share tokens from t
 `?share=` query, not the Hocuspocus `token`).
 
 The `examples/vite` demo's `useCollab` is now a thin **re-export shim** to the library
-hook (`export … from '@casualoffice/docs'`), so the example rides the same
+hook (`export … from '@freedocument/docs'`), so the example rides the same
 `HocuspocusProvider` path as every consumer — no separate Go-gateway copy remains.
 
 ## Proven

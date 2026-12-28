@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Casual Office. All rights reserved.
+# Copyright (c) 2026 FreeDocument. All rights reserved.
 
-"""Idempotently prepend a Casual Office copyright header to first-party source files.
+"""Idempotently prepend a FreeDocument copyright header to first-party source files.
 
 Scope: tracked source files only (git ls-files), excluding submodules, vendored
 third-party schemas, generated output, and binary/data files. Re-running is a
@@ -14,8 +14,8 @@ import subprocess
 import sys
 
 YEAR = "2026"
-LINE = f"Copyright (c) {YEAR} Casual Office. All rights reserved."
-MARKER = "Casual Office. All rights reserved."
+LINE = f"Copyright (c) {YEAR} FreeDocument. All rights reserved."
+MARKER = "FreeDocument. All rights reserved."
 
 # Extensions we add headers to, grouped by comment style.
 BLOCK = {"ts", "tsx", "js", "jsx", "mjs", "cjs", "css", "scss"}  # /* ... */

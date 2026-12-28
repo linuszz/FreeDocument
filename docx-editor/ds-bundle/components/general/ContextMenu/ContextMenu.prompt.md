@@ -1,4 +1,4 @@
-ContextMenu from @casualoffice/docs. Use via `window.CasualOfficeDocs.ContextMenu` (bundle loaded from the root `_ds_bundle.js`).
+ContextMenu from @freedocument/docs. Use via `window.FreeDocumentDocs.ContextMenu` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

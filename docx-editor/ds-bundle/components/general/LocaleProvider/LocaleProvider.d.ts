@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * LocaleProvider — from @casualoffice/docs@1.1.7.
+ * LocaleProvider — from @freedocument/docs@1.1.7.
  */
 export interface LocaleProviderProps {
   i18n?: unknown;

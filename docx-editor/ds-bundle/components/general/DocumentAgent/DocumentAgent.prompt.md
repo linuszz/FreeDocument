@@ -1,1 +1,1 @@
-DocumentAgent from @casualoffice/docs. Use via `window.CasualOfficeDocs.DocumentAgent` (bundle loaded from the root `_ds_bundle.js`).
+DocumentAgent from @freedocument/docs. Use via `window.FreeDocumentDocs.DocumentAgent` (bundle loaded from the root `_ds_bundle.js`).

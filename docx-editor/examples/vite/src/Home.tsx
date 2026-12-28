@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -19,7 +19,7 @@ import {
   useTranslation,
   type RecentFile,
   type TranslationKey,
-} from '@casualoffice/docs';
+} from '@freedocument/docs';
 
 /** Track viewport breakpoint. <720 = phone (single-col controls,
  *  2-col card grid, reduced padding, smaller hero). */
@@ -884,12 +884,12 @@ export function Home({
         <div style={styles.brandRow}>
           <img src={assetUrl('/logo.svg')} alt="" style={styles.brandLogo} aria-hidden="true" />
           <div style={styles.brandName}>
-            Casual <span style={{ color: COLORS.brand }}>Editor</span>
+            Free<span style={{ color: COLORS.brand }}>Document</span>
           </div>
         </div>
         <div style={styles.topRight}>
           <a
-            href="https://github.com/schnsrw/docx"
+            href="https://github.com/linuszz/FreeDocument"
             target="_blank"
             rel="noopener noreferrer"
             style={styles.topLink}
@@ -917,7 +917,7 @@ export function Home({
       />
 
       <section style={{ ...styles.hero, ...(isMobile && mobile.hero) }}>
-        <div style={styles.heroEyebrow}>Casual Editor</div>
+        <div style={styles.heroEyebrow}>FreeDocument</div>
         <h1 style={{ ...styles.heroTitle, ...(isMobile && mobile.heroTitle) }}>
           {t('home.heroTitle')}
         </h1>
@@ -1165,7 +1165,7 @@ export function Home({
             {t('home.aiFeaturesDetail')}
           </span>
           <a
-            href="https://github.com/CasualOffice/docs#ai-features-pre-release"
+            href="https://github.com/linuszz/FreeDocument#ai-features-pre-release"
             target="_blank"
             rel="noopener noreferrer"
             style={{
@@ -1188,12 +1188,12 @@ export function Home({
       <footer style={{ ...styles.footer, ...(isMobile && mobile.footer) }}>
         <span>{t('home.footerCredit')}</span>
         <a
-          href="https://github.com/schnsrw/docx"
+          href="https://github.com/linuszz/FreeDocument"
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: COLORS.inkMuted, textDecoration: 'none' }}
         >
-          schnsrw/docx
+          linuszz/FreeDocument
         </a>
       </footer>
     </div>

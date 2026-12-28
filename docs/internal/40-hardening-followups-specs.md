@@ -79,7 +79,7 @@ Platform-dependent tests: override `navigator.platform` via `page.addInitScript`
 **Goal:** A view/comment share link cannot be escalated to edit by deleting the URL param (the client honesty copy shipped in #315).
 
 **Split:**
-- **In `CasualOffice/collab` (the separate, currently-unvendored submodule) — the actual guarantee:** mint role-bound tokens (`POST /files/:id/shares`), validate them on the Hocuspocus `onAuthenticate` join handshake, and persist collaborator/role/revoke state. Not buildable or runnable in this repo.
+- **In `linuszz/collab` (the separate, currently-unvendored submodule) — the actual guarantee:** mint role-bound tokens (`POST /files/:id/shares`), validate them on the Hocuspocus `onAuthenticate` join handshake, and persist collaborator/role/revoke state. Not buildable or runnable in this repo.
 - **In this repo — client scaffolding only:** thread a `?share=<token>` param into the existing `collab.token` pipe (`useCollab.ts:190`); a typed `ShareAccess` contract + `NoopShareAccess` stub; a collaborator-list / per-person-role / revoke UI in `ShareDialog.tsx` behind a real (non-Noop) contract so it degrades gracefully. Run `bun run i18n:fix` for any new strings.
 
 ---

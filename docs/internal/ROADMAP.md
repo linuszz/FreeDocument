@@ -1,4 +1,4 @@
-# Casual Editor — Roadmap & Project Milestones
+# FreeDocument — Roadmap & Project Milestones
 
 **The phase-wise product roadmap** — no longer the *only* forward-looking doc.
 Consolidates the resolved fidelity/editability/collab trackers (now in
@@ -131,7 +131,7 @@ From the competitive matrix — the capabilities desktop suites have that we don
 1. **File System Access folder integration** (Chromium progressive enhancement).
 2. **Accessibility on by default** — screen-reader/braille support without manual enable
    (beats all three competitors on first run).
-3. **Tauri desktop binary** — the desktop shell lives in the separate `CasualOffice/desktop`
+3. **Tauri desktop binary** — the desktop shell lives in the separate `linuszz/FreeDocument`
    repo (Tauri 2). The editor-side web bridge (`window.__deskApp__`) + offline-first flag
    (collab fully off in desktop; history etc. on) are folded into `main` (#93); the desktop
    CI builds the editor from `main`. Active desktop _feature_ dev stays paused by directive —
@@ -145,7 +145,7 @@ From the competitive matrix — the capabilities desktop suites have that we don
 - No change ships with the editor-safety / collab-convergence gate red.
 - Render-metric changes are **revert-by-default** unless they net positive on the VF mean.
 - MIT on the editor side — no AGPL code (OnlyOffice is AGPL; do not borrow editor code).
-- The Node/TypeScript **`CasualOffice/collab`** server (Hocuspocus + Yjs on Fastify,
+- The Node/TypeScript **`linuszz/collab`** server (Hocuspocus + Yjs on Fastify,
   vendored at `./collab`) stays **stateless** (Yjs in, snapshots out); persistence owned
   by the host. _(The in-repo Go y-websocket gateway under `backend/` was removed 2026-06-28.)_
 
@@ -154,7 +154,7 @@ From the competitive matrix — the capabilities desktop suites have that we don
 ## Pointers
 
 - Competitive analysis → `26-competitive-analysis.md`
-- Collab-server migration (Go gateway → Node `CasualOffice/collab`, removed 2026-06-28) →
+- Collab-server migration (Go gateway → Node `linuszz/collab`, removed 2026-06-28) →
   `23-collab-server-migration.md`
 - Live production execution tracker → `27-production-grade-tracker.md`
 - Visual fidelity to ≥90 / editing-UX bar / header-edit positioned layout → `28-visual-fidelity-to-90.md`,

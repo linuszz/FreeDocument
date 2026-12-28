@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * DrawnSignaturePad — from @casualoffice/docs@1.1.7.
+ * DrawnSignaturePad — from @freedocument/docs@1.1.7.
  */
 export interface DrawnSignaturePadProps {
   /** Fired when the user clicks "Use this signature". */

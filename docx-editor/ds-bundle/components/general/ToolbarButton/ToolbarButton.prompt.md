@@ -1,4 +1,4 @@
-ToolbarButton from @casualoffice/docs. Use via `window.CasualOfficeDocs.ToolbarButton` (bundle loaded from the root `_ds_bundle.js`).
+ToolbarButton from @freedocument/docs. Use via `window.FreeDocumentDocs.ToolbarButton` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

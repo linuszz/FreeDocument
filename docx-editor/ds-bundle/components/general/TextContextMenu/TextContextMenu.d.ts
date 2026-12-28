@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TextContextMenu — from @casualoffice/docs@1.1.7.
+ * TextContextMenu — from @freedocument/docs@1.1.7.
  */
 export interface TextContextMenuProps {
   /** Whether the menu is visible */

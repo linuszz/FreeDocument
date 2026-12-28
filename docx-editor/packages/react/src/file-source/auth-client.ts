@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -9,7 +9,7 @@
  * is constructed: the file source is only valid once `/auth/me`
  * returns 200.
  *
- * Wire shape mirrors CasualOffice/collab `auth/personal-routes.ts`:
+ * Wire shape mirrors linuszz/collab `auth/personal-routes.ts`:
  *
  *   POST /auth/signup  → 201 { user }, sets cs_session cookie
  *   POST /auth/login   → 200 { user }, sets cs_session cookie

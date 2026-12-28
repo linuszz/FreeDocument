@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * Persistent preference for which counters appear in the status bar.
  * Mirrors Excel's right-click-on-status-bar checklist (and the sibling
- * Casual Sheets implementation at
+ * FreeDocument Sheets implementation at
  * `services/sheet/apps/web/src/shell/use-statbar-prefs.ts`).
  *
  * Stored via a small module-level store so two consumers (the stats

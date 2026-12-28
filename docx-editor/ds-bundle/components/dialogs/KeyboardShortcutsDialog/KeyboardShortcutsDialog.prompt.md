@@ -1,4 +1,4 @@
-KeyboardShortcutsDialog from @casualoffice/docs. Use via `window.CasualOfficeDocs.KeyboardShortcutsDialog` (bundle loaded from the root `_ds_bundle.js`).
+KeyboardShortcutsDialog from @freedocument/docs. Use via `window.FreeDocumentDocs.KeyboardShortcutsDialog` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

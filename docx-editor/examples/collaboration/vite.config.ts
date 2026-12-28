@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import { defineConfig } from 'vite';
@@ -30,7 +30,7 @@ export default defineConfig(async () => {
         // Resolve package imports to source for live development
         // Order matters: more-specific prefixes before less-specific ones
         {
-          find: '@casualoffice/docs',
+          find: '@freedocument/docs',
           replacement: path.join(monorepoRoot, 'packages/react/src/index.ts'),
         },
         {

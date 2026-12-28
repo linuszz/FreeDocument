@@ -1,7 +1,7 @@
 # 26 — Competitive Analysis: Google Docs · LibreOffice Writer · OnlyOffice
 
 **Date:** 2026-06-23 · **Method:** web research (2024–2026 sources, cited inline), not memory.
-**Driver:** Position Casual Editor's roadmap against the three editors users compare us to,
+**Driver:** Position FreeDocument's roadmap against the three editors users compare us to,
 across **UX**, **usability**, and **features**. Findings are framed against our product
 (React + ProseMirror, OOXML-preserving layout, Node/Yjs CRDT backend — Hocuspocus + Yjs on Fastify; the in-repo Go gateway was removed 2026-06-28) but the competitors
 were researched fresh.

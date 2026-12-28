@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TableInsertButtons — from @casualoffice/docs@1.1.7.
+ * TableInsertButtons — from @freedocument/docs@1.1.7.
  */
 export interface TableInsertButtonsProps {
   onAction: (action: TableAction) => void;

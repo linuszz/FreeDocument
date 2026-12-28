@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // Full-page error state shown when the collab seed fetch fails.
@@ -10,7 +10,7 @@
 // Either way we want a clean recovery option: drop them back to
 // single-user mode on the same origin.
 import type { CSSProperties } from 'react';
-import { useTranslation } from '@casualoffice/docs';
+import { useTranslation } from '@freedocument/docs';
 
 const styles: Record<string, CSSProperties> = {
   shell: {

@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * Lightweight, theme-aware confirm/prompt modals.
  *
  * Replaces window.confirm()/window.prompt(), which render the native OS dialog
- * (jarring in the Casual Office desktop shell, and unstyled everywhere). These
+ * (jarring in the FreeDocument desktop shell, and unstyled everywhere). These
  * paint a small in-app modal and resolve a Promise. Self-contained vanilla DOM
  * so they're callable from anywhere (components or plain handlers).
  */

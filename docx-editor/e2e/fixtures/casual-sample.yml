@@ -1,4 +1,4 @@
-# Casual Office sample config
+# FreeDocument sample config
 server:
   host: 0.0.0.0
   port: 3000

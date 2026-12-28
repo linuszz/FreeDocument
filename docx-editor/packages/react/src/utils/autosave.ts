@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -12,7 +12,7 @@
  * exceed the 5 MB localStorage budget; IDB stores the ArrayBuffer
  * directly via structured clone, no JSON round-trip required.
  *
- * Mirrors the sibling Casual Sheets autosave store
+ * Mirrors the sibling FreeDocument Sheets autosave store
  * (`services/sheet/apps/web/src/autosave/store.ts`) — same single-slot
  * design, same DB / store / key convention. Pulled into its own DB
  * (`casual-docs`) so we don't have to lockstep version numbers with

@@ -1,15 +1,15 @@
 # 35 — Agentic AI + real MCP for DocOps
 
-Status: **shipped, both editors** (updated 2026-07-19). Agentic plan→execute→reflect + real MCP **client** (incl. Streamable-HTTP transport + external-server wiring + cancel) landed and hardened across docs and sheets — completion log + docs↔sheet parity matrix in [34 §6](34-ai-production-rework.md#6-completion-log-updated-2026-07-06); forward objectives in [36 (north star)](36-ai-north-star.md). **Deferred:** the MCP **server** (expose the editor's tools to external agents) → north-star O5, via the collab server. Owner-directed: the DocOps AI must be genuinely **agentic** (autonomous plan → execute → reflect), not just an MCP-shaped tool surface. Builds on the tool catalog in `@casualoffice/docops` and the panel loop in `DocOpsPanel.tsx`.
+Status: **shipped, both editors** (updated 2026-07-19). Agentic plan→execute→reflect + real MCP **client** (incl. Streamable-HTTP transport + external-server wiring + cancel) landed and hardened across docs and sheets — completion log + docs↔sheet parity matrix in [34 §6](34-ai-production-rework.md#6-completion-log-updated-2026-07-06); forward objectives in [36 (north star)](36-ai-north-star.md). **Deferred:** the MCP **server** (expose the editor's tools to external agents) → north-star O5, via the collab server. Owner-directed: the DocOps AI must be genuinely **agentic** (autonomous plan → execute → reflect), not just an MCP-shaped tool surface. Builds on the tool catalog in `@freedocument/docops` and the panel loop in `DocOpsPanel.tsx`.
 
 ## Starting point (what existed)
 
-- **Tools:** `@casualoffice/docops` defines a 17-tool catalog (6 read / 11 write), called in-process via `bridge.callTool`. MCP-*shaped* (Anthropic tool defs) but **not the protocol** — nothing pluggable, no external agent access. (The real MCP server lived in the purged AGPL `packages/agents`.)
+- **Tools:** `@freedocument/docops` defines a 17-tool catalog (6 read / 11 write), called in-process via `bridge.callTool`. MCP-*shaped* (Anthropic tool defs) but **not the protocol** — nothing pluggable, no external agent access. (The real MCP server lived in the purged AGPL `packages/agents`.)
 - **Agentic:** a flat ReAct loop in `DocOpsPanel` (≤12 rounds). No planning, decomposition, reflection, or visible plan.
 
 ## Architecture (built)
 
-All in `@casualoffice/docops` — pure logic, transport- and UI-agnostic, unit-tested.
+All in `@freedocument/docops` — pure logic, transport- and UI-agnostic, unit-tested.
 
 ### 1. ToolRegistry — the pluggability seam (`agent/registry.ts`)
 Unifies tools from any number of `ToolSource`s into one catalog and routes each call to the owning source. The built-in bridge is one source; an MCP client is another. First-registered-wins on name collisions (built-in shadows external), reported via `collisions`. The agent never knows a tool's origin.

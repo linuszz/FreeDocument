@@ -1,1 +1,1 @@
-PersonalFileSourceError from @casualoffice/docs. Use via `window.CasualOfficeDocs.PersonalFileSourceError` (bundle loaded from the root `_ds_bundle.js`).
+PersonalFileSourceError from @freedocument/docs. Use via `window.FreeDocumentDocs.PersonalFileSourceError` (bundle loaded from the root `_ds_bundle.js`).

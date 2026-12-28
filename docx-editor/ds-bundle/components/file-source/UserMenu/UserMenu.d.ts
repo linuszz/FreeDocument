@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * UserMenu — from @casualoffice/docs@1.1.7.
+ * UserMenu — from @freedocument/docs@1.1.7.
  */
 export interface UserMenuProps {
   /** Optional className applied to the trigger button, so a host app can match its own title-bar styling without inlining a s */

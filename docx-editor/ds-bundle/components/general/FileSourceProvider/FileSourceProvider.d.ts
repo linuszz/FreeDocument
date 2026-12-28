@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * FileSourceProvider — from @casualoffice/docs@1.1.7.
+ * FileSourceProvider — from @freedocument/docs@1.1.7.
  */
 export interface FileSourceProviderProps {
   source: FileSource;

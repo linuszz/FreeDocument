@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * Document-edit history hook — captures every committed ProseMirror
  * transaction into a coalesced, human-readable feed. Pairs with
  * `<VersionHistoryPanel>` to surface a side-panel timeline with a
- * revert-to button. Mirrors the shape of Casual Sheets' `useLocalHistory`
+ * revert-to button. Mirrors the shape of FreeDocument Sheets' `useLocalHistory`
  * + `HistoryPanel` so the two products feel cousin.
  *
  * Key behaviour:

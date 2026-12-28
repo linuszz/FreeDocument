@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * AuthClient — from @casualoffice/docs@1.1.7.
+ * AuthClient — from @freedocument/docs@1.1.7.
  */
 export interface AuthClientProps {
   [key: string]: unknown;

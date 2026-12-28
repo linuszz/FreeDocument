@@ -1,6 +1,6 @@
 # 02 — Work Pipeline
 
-Per-gap workflow. Optimized for **TDD**: write the failing test first, fix until it passes, open the PR on the CasualOffice org.
+Per-gap workflow. Optimized for **TDD**: write the failing test first, fix until it passes, open the PR on the FreeDocument org.
 
 ## Per-gap flow
 
@@ -54,7 +54,7 @@ Per-gap workflow. Optimized for **TDD**: write the failing test first, fix until
            ▼
 ┌───────────────────────────┐
 │ 9. PR                      │  the fork is inlined (no separate .git);
-│                            │  open the PR on the CasualOffice org from a
+│                            │  open the PR on the FreeDocument org from a
 │                            │  `fidelity/<gap>` branch. Title: short
 │                            │  factual. Body: minimum a reviewer needs,
 │                            │  screenshots for visual.
@@ -109,7 +109,7 @@ Body: minimum a reviewer needs that they can't get from the diff. One sentence i
 
 ## PR style
 
-For visual fixes, include before/after screenshots in the PR body. For round-trip fixes, include a sample `.docx` fixture or describe the minimal reproducer. PRs land on the CasualOffice org from `fidelity/<gap>` branches (see `git log` — `fidelity/content-drops`, `fidelity/anchor-geometry`, etc.).
+For visual fixes, include before/after screenshots in the PR body. For round-trip fixes, include a sample `.docx` fixture or describe the minimal reproducer. PRs land on the FreeDocument org from `fidelity/<gap>` branches (see `git log` — `fidelity/content-drops`, `fidelity/anchor-geometry`, etc.).
 
 ## Format roadmap (post-docx)
 
@@ -148,7 +148,7 @@ goal of this repo**. The editor exposes its parsers + serializers
 as building blocks; downstream packages can compose them into
 converters if useful.
 
-## Sibling-project cadence — Casual Sheets
+## Sibling-project cadence — FreeDocument Sheets
 
 The spreadsheet half of the product family (`schnsrw/casual-sheets`,
 local path `services/sheet/`) is **3 platform milestones ahead** of
@@ -168,7 +168,7 @@ Practical impact on this pipeline:
   signing convention. If Document ever ships webhooks, match it.
 - **Don't fork the admin panel UI until Document actually needs an
   admin panel.** When that day arrives, decide whether to factor a
-  shared `@casualoffice/admin-shell` package or just stand up a second
+  shared `@freedocument/admin-shell` package or just stand up a second
   copy.
 - **No coupling at the runtime level.** Sheets uses Hocuspocus
   (Node) for collab; Document uses its own Go y-websocket gateway.

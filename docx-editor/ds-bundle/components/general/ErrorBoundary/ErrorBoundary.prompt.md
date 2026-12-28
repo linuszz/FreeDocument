@@ -1,4 +1,4 @@
-ErrorBoundary from @casualoffice/docs. Use via `window.CasualOfficeDocs.ErrorBoundary` (bundle loaded from the root `_ds_bundle.js`).
+ErrorBoundary from @freedocument/docs. Use via `window.FreeDocumentDocs.ErrorBoundary` (bundle loaded from the root `_ds_bundle.js`).
 
 Error Boundary class component
 

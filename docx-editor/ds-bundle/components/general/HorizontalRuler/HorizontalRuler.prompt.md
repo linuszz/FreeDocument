@@ -1,4 +1,4 @@
-HorizontalRuler from @casualoffice/docs. Use via `window.CasualOfficeDocs.HorizontalRuler` (bundle loaded from the root `_ds_bundle.js`).
+HorizontalRuler from @freedocument/docs. Use via `window.FreeDocumentDocs.HorizontalRuler` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

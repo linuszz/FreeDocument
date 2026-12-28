@@ -1,6 +1,6 @@
 # Co-editing
 
-How Casual Editor handles real-time multi-user editing. For the broader system shape, see [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+How FreeDocument handles real-time multi-user editing. For the broader system shape, see [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
 ---
 
@@ -16,7 +16,7 @@ Y.Doc ⇄ ySyncPlugin ⇄ ProseMirror
               │
               ▼
    Node collab server
-   (Hocuspocus + Yjs, CasualOffice/collab)
+   (Hocuspocus + Yjs, linuszz/collab)
    per-docId room
 ```
 
@@ -30,7 +30,7 @@ The collab server holds one authoritative `Y.Doc` per room. It applies each inco
 
 ## Awareness (presence)
 
-Yjs ships with an `Awareness` channel that's separate from the document CRDT. Casual Editor uses it for:
+Yjs ships with an `Awareness` channel that's separate from the document CRDT. FreeDocument uses it for:
 
 - **Live cursors** — each peer's selection range, with a color and name label.
 - **Live-typing ghost** — characters appear in peers' views as you type, before the change commits to Y.Doc.
@@ -78,8 +78,8 @@ This belt-and-suspenders design means a malicious client editing the bundle stil
 ## The collab server: Hocuspocus (Node)
 
 Real-time sync, presence, auth, and snapshots are served by the shared **Node/TypeScript**
-collab server **`CasualOffice/collab`** — [Hocuspocus](https://tiptap.dev/hocuspocus) + Yjs on
-Fastify, a format-agnostic server shared with Casual Sheets. The editor connects to it with
+collab server **`linuszz/collab`** — [Hocuspocus](https://tiptap.dev/hocuspocus) + Yjs on
+Fastify, a format-agnostic server shared with FreeDocument Sheets. The editor connects to it with
 `HocuspocusProvider` (`docx-editor/packages/react/src/collab/useCollab.ts`), still speaking the
 y-websocket protocol on the wire.
 

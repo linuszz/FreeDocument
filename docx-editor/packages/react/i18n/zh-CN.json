@@ -1758,7 +1758,7 @@
   },
   "app": {
     "autosaveFixture": "自动保存测试数据",
-    "backToCasualOffice": "返回 Casual Office",
+    "backToFreeDocument": "返回 FreeDocument",
     "badConfig": "配置错误",
     "confirmLeaveDocument": "离开此文档并返回主页？\n\n未保存的更改将丢失。",
     "couldntOpenFile": "无法打开 {fileName}",

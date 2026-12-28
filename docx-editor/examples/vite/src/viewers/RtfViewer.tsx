@@ -1,9 +1,9 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React, { useMemo } from 'react';
-import { useTranslation } from '@casualoffice/docs';
+import { useTranslation } from '@freedocument/docs';
 
 interface RtfViewerProps {
   content: string;

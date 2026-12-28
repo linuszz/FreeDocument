@@ -1,4 +1,4 @@
-LocaleProvider from @casualoffice/docs. Use via `window.CasualOfficeDocs.LocaleProvider` (bundle loaded from the root `_ds_bundle.js`).
+LocaleProvider from @freedocument/docs. Use via `window.FreeDocumentDocs.LocaleProvider` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

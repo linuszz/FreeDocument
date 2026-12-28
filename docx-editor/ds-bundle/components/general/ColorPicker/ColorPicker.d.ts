@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ColorPicker — from @casualoffice/docs@1.1.7.
+ * ColorPicker — from @freedocument/docs@1.1.7.
  */
 export interface ColorPickerProps {
   mode: "text" | "highlight" | "border";

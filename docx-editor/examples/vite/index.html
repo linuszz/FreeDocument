@@ -11,12 +11,12 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <title>Casual Editor — Word-flavored web document editor · Open source</title>
+    <title>FreeDocument — Word-flavored web document editor · Open source</title>
     <meta
       name="description"
-      content="Open-source web .docx editor with real-time co-editing via a stateless Go gateway. ProseMirror with an OOXML-preserving model. Open a Word document, edit it in the browser, save it back as .docx. Apache-2.0 + MIT."
+      content="FreeDocument — open-source web .docx editor with real-time co-editing via a Node collab server (Hocuspocus + Yjs). ProseMirror with an OOXML-preserving model. Open a Word document, edit it in the browser, save it back as .docx. Apache-2.0 + MIT."
     />
-    <meta name="author" content="Sachin Sarwa" />
+    <meta name="author" content="FreeDocument contributors" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="color-scheme" content="light dark" />
 
@@ -33,32 +33,29 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Casual Editor" />
-    <meta property="og:title" content="Casual Editor — Word-flavored web document editor" />
+    <meta property="og:site_name" content="FreeDocument" />
+    <meta property="og:title" content="FreeDocument — Word-flavored web document editor" />
     <meta
       property="og:description"
-      content="Open .docx in the browser, edit like the web, save back. Real-time co-editing via a stateless Go gateway. ProseMirror + OOXML-preserving model. Open source."
+      content="Open .docx in the browser, edit like the web, save back. Real-time co-editing via a Node collab server (Hocuspocus + Yjs). ProseMirror + OOXML-preserving model. Open source."
     />
-    <meta property="og:url" content="https://docs.casualoffice.org/" />
-    <meta property="og:image" content="https://docs.casualoffice.org/og.png" />
+    <meta property="og:url" content="https://linuszz.github.io/FreeDocument/" />
+    <meta property="og:image" content="https://linuszz.github.io/FreeDocument/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Casual Editor — Word-flavored web document editor by Sachin Sarwa"
-    />
+    <meta property="og:image:alt" content="FreeDocument — Word-flavored web document editor" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Casual Editor — Word-flavored web document editor" />
+    <meta name="twitter:title" content="FreeDocument — Word-flavored web document editor" />
     <meta
       name="twitter:description"
       content="Open .docx in the browser, edit like the web, save back. Real-time co-editing. ProseMirror + OOXML-preserving model. Open source."
     />
-    <meta name="twitter:image" content="https://docs.casualoffice.org/og.png" />
-    <meta name="twitter:image:alt" content="Casual Editor — Word-flavored web document editor" />
+    <meta name="twitter:image" content="https://linuszz.github.io/FreeDocument/og.png" />
+    <meta name="twitter:image:alt" content="FreeDocument — Word-flavored web document editor" />
 
     <!-- Discoverability — explicit AI-crawler opt-in lives in /robots.txt -->
     <meta
@@ -67,10 +64,10 @@
     />
     <meta
       name="keywords"
-      content="web document editor, .docx editor, Word for the web, open-source document editor, real-time document editing, collaborative .docx, ProseMirror, OOXML, Yjs, y-prosemirror, Go gateway, stateless backend, WOPI, eigenpal docx-editor, Apache-2.0, MIT, Casual Editor, Sachin Sarwa"
+      content="web document editor, .docx editor, Word for the web, open-source document editor, real-time document editing, collaborative .docx, ProseMirror, OOXML, Yjs, y-prosemirror, Node collab server, Hocuspocus, stateless backend, WOPI, eigenpal docx-editor, Apache-2.0, MIT, FreeDocument"
     />
 
-    <link rel="canonical" href="https://docs.casualoffice.org/" />
+    <link rel="canonical" href="https://linuszz.github.io/FreeDocument/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
 
@@ -95,55 +92,55 @@
         "@graph": [
           {
             "@type": "SoftwareApplication",
-            "@id": "https://docs.casualoffice.org/#app",
-            "name": "Casual Editor",
-            "alternateName": "casual-editor",
+            "@id": "https://linuszz.github.io/FreeDocument/#app",
+            "name": "FreeDocument",
+            "alternateName": "freedocument",
             "applicationCategory": "BusinessApplication",
             "applicationSubCategory": "WordProcessor",
             "operatingSystem": "Web Browser, Docker (Linux/amd64, Linux/arm64)",
-            "url": "https://docs.casualoffice.org/",
-            "codeRepository": "https://github.com/CasualOffice/docs",
+            "url": "https://linuszz.github.io/FreeDocument/",
+            "codeRepository": "https://github.com/linuszz/FreeDocument",
             "license": "https://www.apache.org/licenses/LICENSE-2.0",
-            "description": "Open-source, real-time collaborative .docx editor. ProseMirror with an OOXML-preserving model; React + Bun on the frontend; Go for the stateless WebSocket gateway implementing the y-websocket protocol. Document persistence is delegated to a pluggable host integration (inline for v0; WOPI / JWT-API later).",
-            "image": "https://docs.casualoffice.org/og.png",
-            "screenshot": "https://docs.casualoffice.org/og.png",
+            "description": "Open-source, real-time collaborative .docx editor. ProseMirror with an OOXML-preserving model; React + Bun on the frontend; Node collab server (Hocuspocus + Yjs on Fastify) for real-time sync. Document persistence is delegated to a pluggable host integration (inline share-link rooms; WOPI / JWT-API).",
+            "image": "https://linuszz.github.io/FreeDocument/og.png",
+            "screenshot": "https://linuszz.github.io/FreeDocument/og.png",
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "USD",
               "availability": "https://schema.org/InStock"
             },
-            "author": { "@id": "https://casualoffice.org/#person" },
-            "creator": { "@id": "https://casualoffice.org/#person" },
-            "publisher": { "@id": "https://casualoffice.org/#person" },
+            "author": { "@id": "https://github.com/linuszz/FreeDocument/#person" },
+            "creator": { "@id": "https://github.com/linuszz/FreeDocument/#person" },
+            "publisher": { "@id": "https://github.com/linuszz/FreeDocument/#person" },
             "featureList": [
               "Open and save native .docx files",
               "Real-time multi-user co-editing via Yjs and y-prosemirror",
-              "Stateless Go gateway — no DB, no on-disk update log",
+              "Node collab server (Hocuspocus + Yjs on Fastify) — in-memory rooms, no DB required",
               "ProseMirror with an OOXML-preserving model (forked from eigenpal/docx-editor, MIT)",
               "14-template home gallery with real first-page PNG previews",
               "Word-compat heuristics behind an opt-in flag (e.g. last-row closing border)",
               "Three-way fidelity harness vs LibreOffice and OnlyOffice DocumentBuilder",
               "Per-tag round-trip audit in CI",
-              "Pluggable host integration (inline / WOPI / JWT-API behind a single Go interface)"
+              "Pluggable host integration (share-link rooms / WOPI / JWT-API)"
             ],
             "softwareRequirements": "Modern desktop browser. Docker 20+ for self-hosting the collab image.",
             "isAccessibleForFree": true,
-            "keywords": "docx editor, word processor, open source, real-time, collaborative, ProseMirror, Yjs, Go, OOXML"
+            "keywords": "docx editor, word processor, open source, real-time, collaborative, ProseMirror, Yjs, Hocuspocus, OOXML"
           },
           {
-            "@type": "Person",
-            "@id": "https://casualoffice.org/#person",
-            "name": "Sachin Sarwa",
-            "url": "https://casualoffice.org/",
-            "sameAs": ["https://github.com/CasualOffice", "https://hub.docker.com/u/casualoffice"]
+            "@type": "Organization",
+            "@id": "https://github.com/linuszz/FreeDocument/#person",
+            "name": "FreeDocument",
+            "url": "https://github.com/linuszz/FreeDocument/",
+            "sameAs": ["https://github.com/linuszz", "https://hub.docker.com/u/freedocument"]
           },
           {
             "@type": "WebSite",
-            "@id": "https://docs.casualoffice.org/#website",
-            "url": "https://docs.casualoffice.org/",
-            "name": "Casual Editor",
-            "publisher": { "@id": "https://casualoffice.org/#person" }
+            "@id": "https://linuszz.github.io/FreeDocument/#website",
+            "url": "https://linuszz.github.io/FreeDocument/",
+            "name": "FreeDocument",
+            "publisher": { "@id": "https://github.com/linuszz/FreeDocument/#person" }
           }
         ]
       }

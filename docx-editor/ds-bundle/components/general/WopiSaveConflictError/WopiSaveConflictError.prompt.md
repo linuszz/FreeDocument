@@ -1,1 +1,1 @@
-WopiSaveConflictError from @casualoffice/docs. Use via `window.CasualOfficeDocs.WopiSaveConflictError` (bundle loaded from the root `_ds_bundle.js`).
+WopiSaveConflictError from @freedocument/docs. Use via `window.FreeDocumentDocs.WopiSaveConflictError` (bundle loaded from the root `_ds_bundle.js`).

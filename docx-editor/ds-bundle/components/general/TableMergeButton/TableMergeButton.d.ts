@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TableMergeButton — from @casualoffice/docs@1.1.7.
+ * TableMergeButton — from @freedocument/docs@1.1.7.
  */
 export interface TableMergeButtonProps {
   onAction: (action: TableAction) => void;

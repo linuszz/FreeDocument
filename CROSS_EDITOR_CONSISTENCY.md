@@ -12,7 +12,7 @@ system*, *SDK contract shape*, and *cross-cutting UX* should match sheet.
 ## 1. Design system — adopt `@schnsrw/design-system` verbatim
 
 - **Single source of truth:** `@schnsrw/design-system`, distributed as a **git
-  submodule** → `git@github.com:CasualOffice/design-book.git` (public; built
+  submodule** → `https://github.com/linuszz/design-book.git` (public; built
   `dist/` is committed, so consumers need no build step). Sheet wires it via
   `pnpm.overrides` `"@schnsrw/design-system": "link:vendor/design-system"`. The
   doc editor should consume the **same package** (same submodule), not re-invent
@@ -74,7 +74,7 @@ system*, *SDK contract shape*, and *cross-cutting UX* should match sheet.
 > `docs/internal/37-sdk-and-collab-plan.md`). The Excalidraw-shaped sketch below
 > is kept as background; where it and doc 38 differ, **doc 38 wins**.
 
-Sheet's SDK is `@casualoffice/sheets` (published npm). The doc editor's SDK
+Sheet's SDK is `@freedocument/sheets` (published npm). The doc editor's SDK
 should follow the **same shape** (adapted to its stack), so hosts integrate both
 the same way:
 
@@ -107,7 +107,7 @@ the same way:
   react, yjs) so the host resolves a single copy (duplicate engine/redi/yjs
   copies break DI / Y.Doc identity). For lazy features that must stay separate
   chunks under a no-code-split build, import them via the **externalized package
-  subpath** (e.g. `@casualoffice/sheets/xlsx`), not a relative import (which gets
+  subpath** (e.g. `@freedocument/sheets/xlsx`), not a relative import (which gets
   inlined). Keeps the editor entry small.
 
 ---
@@ -157,6 +157,6 @@ the same way:
 
 ---
 
-_Source: casual-sheets repo as of 2026-06-21. SDK published `@casualoffice/sheets@0.11.1`.
+_Source: casual-sheets repo as of 2026-06-21. SDK published `@freedocument/sheets@0.11.1`.
 The §3 contract convergence between the two editors is now formalized in
 `docs/internal/38-unified-sdk-contract.md` (canonical)._

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * FindReplaceDialog — from @casualoffice/docs@1.1.7.
+ * FindReplaceDialog — from @freedocument/docs@1.1.7.
  */
 export interface FindReplaceDialogProps {
   /** Whether the dialog is open */

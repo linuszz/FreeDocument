@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ToolbarGroup — from @casualoffice/docs@1.1.7.
+ * ToolbarGroup — from @freedocument/docs@1.1.7.
  */
 export interface ToolbarGroupProps {
   /** Group items */

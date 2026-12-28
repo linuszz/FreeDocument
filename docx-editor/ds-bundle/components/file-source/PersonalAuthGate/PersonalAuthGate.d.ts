@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * PersonalAuthGate — from @casualoffice/docs@1.1.7.
+ * PersonalAuthGate — from @freedocument/docs@1.1.7.
  */
 export interface PersonalAuthGateProps {
   /** Children render once the user is authenticated. */
@@ -12,7 +12,7 @@ export interface PersonalAuthGateProps {
   baseUrl?: string;
   /** Fired once after a successful login / signup so the host app can construct PersonalFileSource and any downstream state.  */
   onAuthenticated?: (user: UserWire) => void;
-  /** Heading shown above the form. Override per-deploy to brand the login surface ("Sign in to Acme Casual Editor"). Default  */
+  /** Heading shown above the form. Override per-deploy to brand the login surface ("Sign in to Acme FreeDocument"). Default  */
   heading?: string;
   /** Initial mode when first rendered. Defaults to 'login' — users returning to a signed-out tab expect to log in, not sign u */
   initialMode?: "login" | "signup";

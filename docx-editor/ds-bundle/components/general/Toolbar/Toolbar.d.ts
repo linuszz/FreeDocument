@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * Toolbar — from @casualoffice/docs@1.1.7.
+ * Toolbar — from @freedocument/docs@1.1.7.
  */
 export interface ToolbarProps {
   /** Current formatting of the selection */

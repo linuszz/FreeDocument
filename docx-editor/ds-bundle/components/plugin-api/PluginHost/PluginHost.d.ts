@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * PluginHost — from @casualoffice/docs@1.1.7.
+ * PluginHost — from @freedocument/docs@1.1.7.
  */
 export interface PluginHostProps {
   /** Plugins to enable */

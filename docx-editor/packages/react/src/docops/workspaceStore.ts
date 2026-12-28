@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -13,7 +13,7 @@
  * from local files and pushes it here; nothing leaves the device.
  */
 
-import { WorkspaceIndex, type WorkspaceDoc } from '@casualoffice/docops';
+import { WorkspaceIndex, type WorkspaceDoc } from '@freedocument/docops';
 
 let shared: WorkspaceIndex | null = null;
 

@@ -1,2 +1,2 @@
-// Re-export of @casualoffice/docs@1.1.7 PasteSpecialDialog. Implementation is in the root _ds_bundle.js (window.CasualOfficeDocs).
-Object.assign(window, { PasteSpecialDialog: window.CasualOfficeDocs.PasteSpecialDialog });
+// Re-export of @freedocument/docs@1.1.7 PasteSpecialDialog. Implementation is in the root _ds_bundle.js (window.FreeDocumentDocs).
+Object.assign(window, { PasteSpecialDialog: window.FreeDocumentDocs.PasteSpecialDialog });

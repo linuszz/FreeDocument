@@ -1,34 +1,34 @@
 <div align="center">
 
-<a href="https://docs.casualoffice.org/">
-  <img src="https://raw.githubusercontent.com/CasualOffice/docs/main/assets/logo.svg" alt="Casual Docs" width="96" height="96" />
+<a href="https://linuszz.github.io/FreeDocument/">
+  <img src="https://raw.githubusercontent.com/linuszz/FreeDocument/main/assets/logo.svg" alt="FreeDocument" width="96" height="96" />
 </a>
 
-# Casual Docs
+# FreeDocument
 
 **Open-source, self-hosted web `.docx` editor with real-time co-editing — a Google Docs / Word Online / OnlyOffice alternative you run on your own server.**
 
-[![CI](https://github.com/CasualOffice/docs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CasualOffice/docs/actions/workflows/ci.yml)
-[![Deploy](https://github.com/CasualOffice/docs/actions/workflows/deploy-demo.yml/badge.svg?branch=main)](https://github.com/CasualOffice/docs/actions/workflows/deploy-demo.yml)
-[![Docker Pulls](https://img.shields.io/docker/pulls/casualoffice/docs?logo=docker)](https://hub.docker.com/r/casualoffice/docs)
-[![Image Size](https://img.shields.io/docker/image-size/casualoffice/docs/latest?logo=docker&label=image)](https://hub.docker.com/r/casualoffice/docs)
+[![CI](https://github.com/linuszz/FreeDocument/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/linuszz/FreeDocument/actions/workflows/ci.yml)
+[![Deploy](https://github.com/linuszz/FreeDocument/actions/workflows/deploy-demo.yml/badge.svg?branch=main)](https://github.com/linuszz/FreeDocument/actions/workflows/deploy-demo.yml)
+[![Docker Pulls](https://img.shields.io/docker/pulls/freedocument/docs?logo=docker)](https://hub.docker.com/r/freedocument/docs)
+[![Image Size](https://img.shields.io/docker/image-size/freedocument/docs/latest?logo=docker&label=image)](https://hub.docker.com/r/freedocument/docs)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](./LICENSE)
 
-[**Live Demo →**](https://docs.casualoffice.org/) &nbsp;·&nbsp; [Docker Hub →](https://hub.docker.com/r/casualoffice/docs) &nbsp;·&nbsp; [Architecture →](./docs/ARCHITECTURE.md)
+[**Live Demo →**](https://linuszz.github.io/FreeDocument/) &nbsp;·&nbsp; [Docker Hub →](https://hub.docker.com/r/freedocument/docs) &nbsp;·&nbsp; [Architecture →](./docs/ARCHITECTURE.md)
 
 <sub>The hosted demo is **single-user** (try the editor). **Real-time co-editing** runs in the [Docker image](#-self-host-with-docker) — one container, share a link, edit together.</sub>
 
 <br />
 
-<img src="https://raw.githubusercontent.com/CasualOffice/docs/main/assets/screenshot.png" alt="Casual Docs editing a resume — ribbon toolbar, ruler, paginated WYSIWYG page" width="860" />
+<img src="https://raw.githubusercontent.com/linuszz/FreeDocument/main/assets/screenshot.png" alt="FreeDocument editing a resume — ribbon toolbar, ruler, paginated WYSIWYG page" width="860" />
 
 </div>
 
 ---
 
-Casual Docs is a **self-hostable, browser-based `.docx` editor** that looks and behaves like Microsoft Word — ribbon-style toolbar, paginated WYSIWYG layout, file-centric workflow — with **real-time multi-user co-editing** built in. Upload a `.docx`, share a link, edit together instantly. **No accounts, no Microsoft / Google login, no lock-in.** One Docker container running the **Node collab server** (Hocuspocus + Yjs), in-memory rooms.
+FreeDocument is a **self-hostable, browser-based `.docx` editor** that looks and behaves like Microsoft Word — ribbon-style toolbar, paginated WYSIWYG layout, file-centric workflow — with **real-time multi-user co-editing** built in. Upload a `.docx`, share a link, edit together instantly. **No accounts, no Microsoft / Google login, no lock-in.** One Docker container running the **Node collab server** (Hocuspocus + Yjs), in-memory rooms.
 
-Sister projects: [Casual Sheets](https://github.com/CasualOffice/sheets) (`.xlsx`) and [Casual Slides](https://github.com/CasualOffice/slides) (`.pptx`).
+The wider FreeDocument family also includes FreeDocument Sheets (`.xlsx`) and FreeDocument Slides (`.pptx`).
 
 ---
 
@@ -69,9 +69,9 @@ Sister projects: [Casual Sheets](https://github.com/CasualOffice/sheets) (`.xlsx
 | Format | Open | Save / Export | Path |
 | --- | :---: | :---: | --- |
 | `.docx` | ✅ | ✅ | native parser + serializer |
-| `.odt` | ✅ | ✅ | [`@casualoffice/core`](https://www.npmjs.com/package/@casualoffice/core) WASM worker (lazy) |
-| `.md` | ✅ | ✅ | `@casualoffice/core` WASM worker (lazy) |
-| `.txt` | ✅ | ✅ | `@casualoffice/core` WASM worker (lazy) |
+| `.odt` | ✅ | ✅ | [`@freedocument/core`](https://www.npmjs.com/package/@freedocument/core) WASM worker (lazy) |
+| `.md` | ✅ | ✅ | `@freedocument/core` WASM worker (lazy) |
+| `.txt` | ✅ | ✅ | `@freedocument/core` WASM worker (lazy) |
 | PDF | — | ✅ | browser print pipeline (Save as PDF) |
 
 Non-DOCX formats convert to/from DOCX bytes in a Web Worker (Rust + WASM); the ~3.3 MB artifact is lazy-loaded so the initial bundle stays slim.
@@ -80,7 +80,7 @@ Non-DOCX formats convert to/from DOCX bytes in a Web Worker (Rust + WASM); the ~
 <details>
 <summary><b>Developer & self-hosting</b> — embeddable, extensible, one container</summary>
 
-- **`<DocxEditor>`** React component ([`@casualoffice/docs`](https://www.npmjs.com/package/@casualoffice/docs)) + an extension system for custom nodes/marks/menus
+- **`<DocxEditor>`** React component ([`@freedocument/docs`](https://www.npmjs.com/package/@freedocument/docs)) + an extension system for custom nodes/marks/menus
 - **i18n** — translatable toolbar/dialog strings with a CI-enforced, auto-derived `LocaleStrings` type
 - **Single multi-arch Docker image** (`linux/amd64` + `linux/arm64`): editor SPA + Node collab server (Hocuspocus + Yjs) in one container behind one port
 - Material-Symbols icons bundled as SVGs (no font fetch)
@@ -97,7 +97,7 @@ These features are gated on model availability and are off by default until a mo
 
 **Inline ask pill**
 
-Select text in the document and an ask pill appears above the selection. Type a prompt and press Enter to send. On desktop (Casual Desktop app), the pill is available when a local model is loaded. On the web, it requires an Anthropic API key configured in the collab server. The keyboard shortcut `Cmd+J` (Mac) / `Ctrl+J` (Windows/Linux) opens the pill from the keyboard when AI is available.
+Select text in the document and an ask pill appears above the selection. Type a prompt and press Enter to send. On desktop (FreeDocument Desktop app), the pill is available when a local model is loaded. On the web, it requires an Anthropic API key configured in the collab server. The keyboard shortcut `Cmd+J` (Mac) / `Ctrl+J` (Windows/Linux) opens the pill from the keyboard when AI is available.
 
 **AI Suggestion Panel**
 
@@ -118,7 +118,7 @@ A separate panel for document-level operations: restructure, insert boilerplate,
 
 | Context | Model path |
 | --- | --- |
-| Casual Desktop (macOS) | Local llama.cpp model via the ai-worker sidecar; Metal GPU acceleration; fully offline |
+| FreeDocument Desktop (macOS) | Local llama.cpp model via the ai-worker sidecar; Metal GPU acceleration; fully offline |
 | Web / Docker | Anthropic API key set on the collab server (`CASUAL_AI_API_KEY`); no local model required |
 
 If neither condition is met, all AI UI is hidden. There is no degraded or stubbed state.
@@ -131,7 +131,7 @@ Both the DocOps panel and the AI Suggestion Panel receive responses as SSE strea
 
 - Full mutation set: insert/delete/move/replace at paragraph and section granularity, applied as ProseMirror transactions so undo works normally
 - Accept/reject in-document: suggested changes rendered as tracked-change overlays, accepted or rejected inline without leaving the document
-- Casual Sheets AI: the same DocOps IR and model-gating infrastructure extended to the spreadsheet surface
+- FreeDocument Sheets AI: the same DocOps IR and model-gating infrastructure extended to the spreadsheet surface
 
 These are tracked in [`docs/internal/31-docops-architecture.md`](./docs/internal/31-docops-architecture.md).
 
@@ -146,7 +146,7 @@ A single multi-arch image. The editor SPA and the Node collab server (Hocuspocus
 ### Quick start
 
 ```sh
-docker run --rm -p 8080:8080 casualoffice/docs:latest
+docker run --rm -p 8080:8080 freedocument/docs:latest
 ```
 
 Open `http://localhost:8080`. Upload a `.docx`, click Share, send the link.
@@ -156,7 +156,7 @@ Open `http://localhost:8080`. Upload a `.docx`, click Share, send the link.
 ```yaml
 services:
   app:
-    image: casualoffice/docs:latest
+    image: freedocument/docs:latest
     restart: unless-stopped
     ports: ['8080:8080']
     environment:
@@ -226,10 +226,10 @@ dev server, upload a doc, and click Share.
 .
 ├── docx-editor/                  # Editor (browser side)
 │   ├── packages/core/            # DOCX parser, serializer, layout engine, ProseMirror schema
-│   ├── packages/react/           # React <DocxEditor> component (@casualoffice/docs)
-│   ├── examples/vite/            # Demo app deployed at docs.casualoffice.org
+│   ├── packages/react/           # React <DocxEditor> component (@freedocument/docs)
+│   ├── examples/vite/            # Demo app deployed at linuszz.github.io/FreeDocument
 │   └── e2e/                      # Playwright suite
-├── collab/                       # Node collab server (CasualOffice/collab submodule)
+├── collab/                       # Node collab server (linuszz/collab submodule)
 │   └── src/                      # Hocuspocus + Yjs, REST (/api/rooms, /auth, /files, /wopi)
 ├── docs/                         # Architecture, co-editing, deployment, round-trip
 ├── Dockerfile                    # Multi-stage build (web → collab server + SPA)
@@ -246,7 +246,7 @@ dev server, upload a doc, and click Share.
 | Layout | Custom paginated layout-painter (Word-fidelity output) |
 | Frontend | React 18 + Vite + TypeScript (strict) |
 | Collab transport | Yjs (CRDT) + `y-prosemirror` via `HocuspocusProvider` |
-| Backend | Node CasualOffice/collab — Hocuspocus + Yjs on Fastify, one Y.Doc per room |
+| Backend | Node linuszz/collab — Hocuspocus + Yjs on Fastify, one Y.Doc per room |
 | Persistence | Room state via `CASUAL_STORAGE` (memory / local / redis); file bytes via host (memory / local / s3 / postgres) |
 | E2E tests | Playwright (Chromium) |
 | Editor toolchain | Bun |
@@ -267,6 +267,6 @@ The editor under [`docx-editor/`](./docx-editor/) is a fork of [eigenpal/docx-ed
 
 ## 📄 License
 
-Apache-2.0 for this repository — the Dockerfile, docker-compose, CI workflows, and project docs. The collab server is the `collab/` submodule (CasualOffice/collab, Apache-2.0). See [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).
+Apache-2.0 for this repository — the Dockerfile, docker-compose, CI workflows, and project docs. The collab server is the `collab/` submodule (linuszz/collab, Apache-2.0). See [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).
 
 The editor under [`docx-editor/`](./docx-editor/) is based on [eigenpal/docx-editor](https://github.com/eigenpal/docx-editor) and remains under its original **MIT** terms — see [`docx-editor/LICENSE`](./docx-editor/LICENSE). Apache-2.0 + MIT are compatible; the combined work is distributed under Apache-2.0 with MIT attribution preserved.

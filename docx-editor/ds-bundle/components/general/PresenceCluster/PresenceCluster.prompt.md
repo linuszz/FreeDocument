@@ -1,4 +1,4 @@
-PresenceCluster from @casualoffice/docs. Use via `window.CasualOfficeDocs.PresenceCluster` (bundle loaded from the root `_ds_bundle.js`).
+PresenceCluster from @freedocument/docs. Use via `window.FreeDocumentDocs.PresenceCluster` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

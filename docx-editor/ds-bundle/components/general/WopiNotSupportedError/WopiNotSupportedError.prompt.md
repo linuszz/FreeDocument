@@ -1,1 +1,1 @@
-WopiNotSupportedError from @casualoffice/docs. Use via `window.CasualOfficeDocs.WopiNotSupportedError` (bundle loaded from the root `_ds_bundle.js`).
+WopiNotSupportedError from @freedocument/docs. Use via `window.FreeDocumentDocs.WopiNotSupportedError` (bundle loaded from the root `_ds_bundle.js`).

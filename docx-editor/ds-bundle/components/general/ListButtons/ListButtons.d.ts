@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ListButtons — from @casualoffice/docs@1.1.7.
+ * ListButtons — from @freedocument/docs@1.1.7.
  */
 export interface ListButtonsProps {
   /** Current list state of the selection */

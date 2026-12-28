@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * InsertSymbolDialog — from @casualoffice/docs@1.1.7.
+ * InsertSymbolDialog — from @freedocument/docs@1.1.7.
  */
 export interface InsertSymbolDialogProps {
   /** Whether the dialog is open */

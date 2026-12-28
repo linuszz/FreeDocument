@@ -2,7 +2,7 @@
 
 > **Legacy / historical.** This document describes the in-repo **Go**
 > y-websocket gateway under `backend/`. That gateway is **superseded** by the
-> shared **Node/TypeScript** `@casualoffice/collab` server (Hocuspocus + Yjs on
+> shared **Node/TypeScript** `@freedocument/collab` server (Hocuspocus + Yjs on
 > Fastify), which now owns real-time sync, presence, and snapshots. The Go
 > gateway still builds in CI but receives no new sync/persistence work. For the
 > current backend see [23-collab-server-migration](23-collab-server-migration.md)
@@ -73,7 +73,7 @@ includes the Go backend at all:
 | Distribution | Mode | Backend |
 |---|---|---|
 | **GitHub Pages** — `doc.schnsrw.live` | single-user demo | none |
-| **Docker Hub** — `casualoffice/` scope (shipping) | collab on | the Go gateway in this repo |
+| **Docker Hub** — `freedocument/` scope (shipping) | collab on | the Go gateway in this repo |
 | **Tauri desktop app** (paused) | single-user | none |
 
 Mode 1 (Pages) already ships. Mode 3 (Tauri) reuses the same
@@ -82,7 +82,7 @@ no gateway, the user owns the file locally. Mode 2 (Docker) is the
 only place collab + the Go gateway live.
 
 This matches what sheet does: GitHub Pages demo at
-`sheet.schnsrw.live` is single-user, the `casualoffice/casual-sheets`
+`sheet.schnsrw.live` is single-user, the `freedocument/casual-sheets`
 Docker image bundles the Hocuspocus server for collab.
 
 It shapes everything else:

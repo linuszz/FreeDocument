@@ -14,7 +14,7 @@ Status: **Shipped.** Last updated 2026-07-19.
 > (grammar / tone / summarize-basic).
 
 Browser-only, on-device writing aid (grammar / tone / summarize) bolted
-onto Casual Editor without compromising existing UX. All inference runs
+onto FreeDocument without compromising existing UX. All inference runs
 in a Web Worker against transformers.js. Models load on user opt-in and
 are cached in the browser. No telemetry.
 

@@ -1,6 +1,6 @@
 'use client';
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 
@@ -10,7 +10,7 @@ import {
   type DocxEditorRef,
   createEmptyDocument,
   type Document,
-} from '@casualoffice/docs';
+} from '@freedocument/docs';
 import { ExampleSwitcher } from '../../../shared/ExampleSwitcher';
 import { GitHubBadge } from '../../../shared/GitHubBadge';
 

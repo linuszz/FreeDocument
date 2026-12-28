@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * LoadingIndicator — from @casualoffice/docs@1.1.7.
+ * LoadingIndicator — from @freedocument/docs@1.1.7.
  */
 export interface LoadingIndicatorProps {
   /** Whether loading is active */

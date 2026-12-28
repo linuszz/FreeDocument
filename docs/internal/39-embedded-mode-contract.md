@@ -55,7 +55,7 @@ Same-origin React ⇒ **props/callbacks, not postMessage** (drop the iframe tax;
 These remove the biggest offenders immediately; the editing-only chrome level + sheets gates are the SDK release that finishes it.
 
 ## Single collab server (all apps)
-One app-agnostic `@casualoffice/collab` deployment (Hocuspocus+Yjs, `room=fileId`, format-agnostic) brokers docs + sheets + future apps. Today the compose points at the docs-bundled image as the gateway — move to a **dedicated collab image** any app points at. Zoho/OnlyOffice both prove one session model serves both doc types.
+One app-agnostic `@freedocument/collab` deployment (Hocuspocus+Yjs, `room=fileId`, format-agnostic) brokers docs + sheets + future apps. Today the compose points at the docs-bundled image as the gateway — move to a **dedicated collab image** any app points at. Zoho/OnlyOffice both prove one session model serves both doc types.
 
 ## Depth decision (for sign-off)
 - **A — Recommended: SDK toolbar, app-shell hidden.** `mode:"embedded"` hides logo/menu/About/shell; the SDK's formatting toolbar stays, themed to dochub tokens. This is what OnlyOffice/Zoho/WOPI/Collabora all do — the toolbar is "editing," not "chrome." Fastest, proven native.

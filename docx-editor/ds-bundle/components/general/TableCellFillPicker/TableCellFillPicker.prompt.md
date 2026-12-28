@@ -1,4 +1,4 @@
-TableCellFillPicker from @casualoffice/docs. Use via `window.CasualOfficeDocs.TableCellFillPicker` (bundle loaded from the root `_ds_bundle.js`).
+TableCellFillPicker from @freedocument/docs. Use via `window.FreeDocumentDocs.TableCellFillPicker` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

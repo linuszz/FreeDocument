@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * SigningProvider — from @casualoffice/docs@1.1.7.
+ * SigningProvider — from @freedocument/docs@1.1.7.
  */
 export interface SigningProviderProps {
   /** Active signing session config. When null, signing is off and children render unchanged. */

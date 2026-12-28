@@ -1,4 +1,4 @@
-VersionHistoryPanel from @casualoffice/docs. Use via `window.CasualOfficeDocs.VersionHistoryPanel` (bundle loaded from the root `_ds_bundle.js`).
+VersionHistoryPanel from @freedocument/docs. Use via `window.FreeDocumentDocs.VersionHistoryPanel` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

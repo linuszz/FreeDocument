@@ -1,6 +1,6 @@
 {
-  "namespace": "CasualOfficeDocs",
-  "source": "@casualoffice/docs@1.1.7",
+  "namespace": "FreeDocumentDocs",
+  "source": "@freedocument/docs@1.1.7",
   "shape": "package",
   "provider": null,
   "componentCount": 73,

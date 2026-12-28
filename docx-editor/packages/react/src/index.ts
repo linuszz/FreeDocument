@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -21,7 +21,7 @@
  * The editor ships a stylesheet you MUST import once for cursor, selection,
  * and toolbar styling (it is not auto-injected):
  * ```
- * import '@casualoffice/docs/styles.css';
+ * import '@freedocument/docs/styles.css';
  * ```
  */
 
@@ -1007,7 +1007,7 @@ export { FocusTrap, type FocusTrapProps } from './components/ui/FocusTrap';
 // ============================================================================
 //
 // Captures every committed transaction into a coalesced, human-readable
-// timeline with revert-to support. Mirrors Casual Sheets' HistoryPanel.
+// timeline with revert-to support. Mirrors FreeDocument Sheets' HistoryPanel.
 // See docs/internal/08-improvement-tracker.md § F1.
 
 export {

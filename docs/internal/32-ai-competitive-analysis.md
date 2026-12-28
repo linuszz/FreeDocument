@@ -6,7 +6,7 @@
 
 > Lens: we care less about "can it write text" and more about **can it manipulate/reconstruct the
 > document** — generate whole docs, harmonize formatting, build a TOC, convert selections to
-> tables, turn data into a report. That is the bar Casual Docs is aiming at.
+> tables, turn data into a report. That is the bar FreeDocument is aiming at.
 
 ---
 
@@ -54,7 +54,7 @@ Two philosophies: Excel's `=COPILOT()` is a **live formula** (recalc/spill/nest 
 | **Restructures the artifact** (build/reformat/generate elements) | Word Copilot (Visualize-as-Table, Draft, agents create files), Notion Agent (builds pages/DBs), Gamma (decks/docs), Craft Execute mode | Sourcetable, Shortcut, Excel Agent Mode, Bricks, Airtable Cobuilder, Notion Agent, Rows AI Analyst, Equals Sidekick |
 | **Only answers / fills** | most prose tools (Lex, Sudowrite, Mem) | Numerous.ai, the cell-functions themselves, Notion/Airtable AI fields |
 
-**Key takeaway:** the frontier is **"agent that builds/restructures the artifact," not "assistant that drafts text."** That is precisely the goal for Casual Docs (§ doc 31): generate a resume, harmonize formatting, build a TOC, convert text↔table, turn data into a report — all **applied as reviewable edits to the live model**.
+**Key takeaway:** the frontier is **"agent that builds/restructures the artifact," not "assistant that drafts text."** That is precisely the goal for FreeDocument (§ doc 31): generate a resume, harmonize formatting, build a TOC, convert text↔table, turn data into a report — all **applied as reviewable edits to the live model**.
 
 ---
 

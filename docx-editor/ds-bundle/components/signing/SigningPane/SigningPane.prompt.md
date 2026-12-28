@@ -1,4 +1,4 @@
-SigningPane from @casualoffice/docs. Use via `window.CasualOfficeDocs.SigningPane` (bundle loaded from the root `_ds_bundle.js`).
+SigningPane from @freedocument/docs. Use via `window.FreeDocumentDocs.SigningPane` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

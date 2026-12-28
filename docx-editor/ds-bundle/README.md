@@ -1,11 +1,11 @@
-# CasualOfficeDocs (@casualoffice/docs@1.1.7)
+# FreeDocumentDocs (@freedocument/docs@1.1.7)
 
-This design system is the published @casualoffice/docs React library, bundled as a single
+This design system is the published @freedocument/docs React library, bundled as a single
 browser global. All 73 components are the real upstream code.
 
 ## Where things are
 
-- `_ds_bundle.js` — the whole-DS bundle at the project root; loads every component to `window.CasualOfficeDocs`. First line is a `/* @ds-bundle: … */` metadata header.
+- `_ds_bundle.js` — the whole-DS bundle at the project root; loads every component to `window.FreeDocumentDocs`. First line is a `/* @ds-bundle: … */` metadata header.
 - `styles.css` — the single stylesheet entry: it `@import`s the tokens, fonts, and component styles (`_ds_bundle.css`). Link this one file.
 - `components/<group>/<Name>/<Name>.prompt.md` (example JSX + variants), `<Name>.d.ts` (types), `<Name>.html` (variant grid).
 - `tokens/*.css` — CSS custom properties, names verbatim from upstream.
@@ -22,16 +22,16 @@ Add these two lines to your page once (React must be on the page first):
 <script src="_ds_bundle.js"></script>
 ```
 
-Components are then available at `window.CasualOfficeDocs.*`. Mount into a dedicated child node (e.g. `<div id="ds-root">`), not the host page's own React root, so the two trees don't collide:
+Components are then available at `window.FreeDocumentDocs.*`. Mount into a dedicated child node (e.g. `<div id="ds-root">`), not the host page's own React root, so the two trees don't collide:
 
 ```jsx
-const { AgentPanel } = window.CasualOfficeDocs;
+const { AgentPanel } = window.FreeDocumentDocs;
 ReactDOM.createRoot(document.getElementById('ds-root')).render(<AgentPanel />);
 ```
 
 ## Tokens
 
-0 CSS custom properties from @casualoffice/docs. Names are
+0 CSS custom properties from @freedocument/docs. Names are
 preserved verbatim from upstream. None detected — this DS may compute styles at runtime (CSS-in-JS).
 
 

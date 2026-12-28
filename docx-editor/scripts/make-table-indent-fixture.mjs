@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // Fixture: two tables — one with explicit `<w:tblInd w:w="720" w:type="dxa"/>`

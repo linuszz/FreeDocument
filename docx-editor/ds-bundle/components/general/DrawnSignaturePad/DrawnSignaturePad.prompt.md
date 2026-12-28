@@ -1,4 +1,4 @@
-DrawnSignaturePad from @casualoffice/docs. Use via `window.CasualOfficeDocs.DrawnSignaturePad` (bundle loaded from the root `_ds_bundle.js`).
+DrawnSignaturePad from @freedocument/docs. Use via `window.FreeDocumentDocs.DrawnSignaturePad` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

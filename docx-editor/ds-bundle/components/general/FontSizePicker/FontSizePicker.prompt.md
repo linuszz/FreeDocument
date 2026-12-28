@@ -1,4 +1,4 @@
-FontSizePicker from @casualoffice/docs. Use via `window.CasualOfficeDocs.FontSizePicker` (bundle loaded from the root `_ds_bundle.js`).
+FontSizePicker from @freedocument/docs. Use via `window.FreeDocumentDocs.FontSizePicker` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

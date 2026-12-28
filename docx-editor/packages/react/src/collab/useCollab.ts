@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -11,7 +11,7 @@
  * peer dependencies so SDK consumers who don't enable collab don't
  * pay the bundle weight.
  *
- * Wire shape: the shared CasualOffice `collab` server (Hocuspocus +
+ * Wire shape: the shared FreeDocument `collab` server (Hocuspocus +
  * Yjs) holds one authoritative Y.Doc per room — so a fresh peer syncs
  * from server state and the server can snapshot/version on its own.
  * `ySyncPlugin` populates ProseMirror from the shared Y state;

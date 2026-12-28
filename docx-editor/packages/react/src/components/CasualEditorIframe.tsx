@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -213,7 +213,7 @@ export const CasualEditorIframe = forwardRef<CasualEditorIframeRef, CasualEditor
         ref={iframeRef}
         src={url}
         onLoad={onIframeLoad}
-        title="Casual Editor"
+        title="FreeDocument"
         sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"
         style={{ ...DEFAULT_STYLE, ...style }}
         className={className}

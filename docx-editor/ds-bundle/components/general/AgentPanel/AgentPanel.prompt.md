@@ -1,4 +1,4 @@
-AgentPanel from @casualoffice/docs. Use via `window.CasualOfficeDocs.AgentPanel` (bundle loaded from the root `_ds_bundle.js`).
+AgentPanel from @freedocument/docs. Use via `window.FreeDocumentDocs.AgentPanel` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * UnsavedIndicator — from @casualoffice/docs@1.1.7.
+ * UnsavedIndicator — from @freedocument/docs@1.1.7.
  */
 export interface UnsavedIndicatorProps {
   /** Whether there are unsaved changes */

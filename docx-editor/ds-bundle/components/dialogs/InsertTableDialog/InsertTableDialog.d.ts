@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * InsertTableDialog — from @casualoffice/docs@1.1.7.
+ * InsertTableDialog — from @freedocument/docs@1.1.7.
  */
 export interface InsertTableDialogProps {
   /** Whether the dialog is open */

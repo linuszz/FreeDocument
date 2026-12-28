@@ -1,1 +1,1 @@
-WopiFileSource from @casualoffice/docs. Use via `window.CasualOfficeDocs.WopiFileSource` (bundle loaded from the root `_ds_bundle.js`).
+WopiFileSource from @freedocument/docs. Use via `window.FreeDocumentDocs.WopiFileSource` (bundle loaded from the root `_ds_bundle.js`).

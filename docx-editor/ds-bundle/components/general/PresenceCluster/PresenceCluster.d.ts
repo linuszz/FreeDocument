@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * PresenceCluster — from @casualoffice/docs@1.1.7.
+ * PresenceCluster — from @freedocument/docs@1.1.7.
  */
 export interface PresenceClusterProps {
   /** Live co-editing peers. Empty → the avatar stack is omitted. */

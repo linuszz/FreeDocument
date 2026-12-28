@@ -1,4 +1,4 @@
-TableMoreDropdown from @casualoffice/docs. Use via `window.CasualOfficeDocs.TableMoreDropdown` (bundle loaded from the root `_ds_bundle.js`).
+TableMoreDropdown from @freedocument/docs. Use via `window.FreeDocumentDocs.TableMoreDropdown` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

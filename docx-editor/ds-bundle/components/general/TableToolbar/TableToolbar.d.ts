@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TableToolbar — from @casualoffice/docs@1.1.7.
+ * TableToolbar — from @freedocument/docs@1.1.7.
  */
 export interface TableToolbarProps {
   /** Current table context (null if cursor not in table) */

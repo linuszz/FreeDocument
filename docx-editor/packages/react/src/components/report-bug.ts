@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -10,7 +10,7 @@
  */
 import { openExternal } from '../utils/openExternal';
 
-export function openBugReport(repoUrl = 'https://github.com/CasualOffice/docs'): void {
+export function openBugReport(repoUrl = 'https://github.com/linuszz/FreeDocument'): void {
   const url = new URL(`${repoUrl.replace(/\/$/, '')}/issues/new`);
   url.searchParams.set('template', 'bug.yml');
   url.searchParams.set('labels', 'bug');

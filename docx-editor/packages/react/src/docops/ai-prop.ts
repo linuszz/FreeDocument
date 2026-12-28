@@ -1,8 +1,8 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
-import type { DocOpsResult } from '@casualoffice/docops';
+import type { DocOpsResult } from '@freedocument/docops';
 import type { DocsBridge } from './bridge';
 import type { DocOpsTransport } from './transport';
 

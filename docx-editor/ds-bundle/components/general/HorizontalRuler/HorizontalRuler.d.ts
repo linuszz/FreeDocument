@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * HorizontalRuler — from @casualoffice/docs@1.1.7.
+ * HorizontalRuler — from @freedocument/docs@1.1.7.
  */
 export interface HorizontalRulerProps {
   sectionProps?: SectionProperties;

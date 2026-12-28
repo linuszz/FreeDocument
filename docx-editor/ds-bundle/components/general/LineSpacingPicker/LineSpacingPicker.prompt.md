@@ -1,4 +1,4 @@
-LineSpacingPicker from @casualoffice/docs. Use via `window.CasualOfficeDocs.LineSpacingPicker` (bundle loaded from the root `_ds_bundle.js`).
+LineSpacingPicker from @freedocument/docs. Use via `window.FreeDocumentDocs.LineSpacingPicker` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

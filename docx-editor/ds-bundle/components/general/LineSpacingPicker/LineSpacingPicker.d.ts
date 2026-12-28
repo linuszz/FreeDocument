@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * LineSpacingPicker — from @casualoffice/docs@1.1.7.
+ * LineSpacingPicker — from @freedocument/docs@1.1.7.
  */
 export interface LineSpacingPickerProps {
   value?: number;

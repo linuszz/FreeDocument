@@ -1,4 +1,4 @@
-CasualEditor from @casualoffice/docs. Use via `window.CasualOfficeDocs.CasualEditor` (bundle loaded from the root `_ds_bundle.js`).
+CasualEditor from @freedocument/docs. Use via `window.FreeDocumentDocs.CasualEditor` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ZoomControl — from @casualoffice/docs@1.1.7.
+ * ZoomControl — from @freedocument/docs@1.1.7.
  */
 export interface ZoomControlProps {
   value?: number;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // Thin amber/red strip across the top of the viewport whenever
@@ -8,7 +8,7 @@
 // flush on reconnect) but the user sees that their changes aren't
 // being broadcast right now.
 import type { CSSProperties } from 'react';
-import { useTranslation } from '@casualoffice/docs';
+import { useTranslation } from '@freedocument/docs';
 import type { CollabStatus } from './useCollab';
 
 const styles: Record<CollabStatus | 'base', CSSProperties> = {

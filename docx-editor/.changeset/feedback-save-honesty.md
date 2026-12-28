@@ -1,5 +1,5 @@
 ---
-'@casualoffice/docs': patch
+'@freedocument/docs': patch
 ---
 
 Feedback fixes so a failed save can't look like a successful one:

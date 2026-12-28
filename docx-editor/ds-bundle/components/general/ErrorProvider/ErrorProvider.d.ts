@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ErrorProvider — from @casualoffice/docs@1.1.7.
+ * ErrorProvider — from @freedocument/docs@1.1.7.
  */
 export interface ErrorProviderProps {
   children: React.ReactNode;

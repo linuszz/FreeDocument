@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import type { NextConfig } from 'next';
@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: monorepoRoot,
   webpack: (config, { webpack }) => {
     if (isMonorepo) {
-      config.resolve.alias['@casualoffice/docs'] = path.join(monorepoRoot, 'src/index.ts');
+      config.resolve.alias['@freedocument/docs'] = path.join(monorepoRoot, 'src/index.ts');
     }
     config.plugins.push(
       new webpack.DefinePlugin({

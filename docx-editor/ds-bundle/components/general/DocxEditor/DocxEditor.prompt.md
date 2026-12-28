@@ -1,4 +1,4 @@
-DocxEditor from @casualoffice/docs. Use via `window.CasualOfficeDocs.DocxEditor` (bundle loaded from the root `_ds_bundle.js`).
+DocxEditor from @freedocument/docs. Use via `window.FreeDocumentDocs.DocxEditor` (bundle loaded from the root `_ds_bundle.js`).
 
 DocxEditor - Complete DOCX editor component
 

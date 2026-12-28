@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * FocusTrap — from @casualoffice/docs@1.1.7.
+ * FocusTrap — from @freedocument/docs@1.1.7.
  */
 export interface FocusTrapProps {
   /** Subtree to scope focus to. */

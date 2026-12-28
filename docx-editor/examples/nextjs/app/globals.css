@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 @tailwind base;
@@ -7,5 +7,5 @@
 @tailwind utilities;
 
 /* Import editor styles (CSS variables, custom properties, etc.)
-   In standalone usage: @import '@casualoffice/docs/styles.css'; */
+   In standalone usage: @import '@freedocument/docs/styles.css'; */
 @import '../../../packages/react/src/styles/editor.css';

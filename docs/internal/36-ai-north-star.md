@@ -1,6 +1,6 @@
 # 36 — AI North Star & Goal
 
-_Derived from the 2026-07-06 competitive analysis of Casual Docs/Sheets AI vs Google (Gemini), Microsoft (Copilot), Notion, Coda, Airtable, Rows, Sourcetable, SuperDoc._
+_Derived from the 2026-07-06 competitive analysis of FreeDocument/Sheets AI vs Google (Gemini), Microsoft (Copilot), Notion, Coda, Airtable, Rows, Sourcetable, SuperDoc._
 
 ## The one-line goal
 

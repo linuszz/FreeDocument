@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * PasteSpecialDialog — from @casualoffice/docs@1.1.7.
+ * PasteSpecialDialog — from @freedocument/docs@1.1.7.
  */
 export interface PasteSpecialDialogProps {
   /** Whether the dialog is open */

@@ -1,4 +1,4 @@
-AlignmentButtons from @casualoffice/docs. Use via `window.CasualOfficeDocs.AlignmentButtons` (bundle loaded from the root `_ds_bundle.js`).
+AlignmentButtons from @freedocument/docs. Use via `window.FreeDocumentDocs.AlignmentButtons` (bundle loaded from the root `_ds_bundle.js`).
 
 Alignment dropdown component — single button with popover panel
 

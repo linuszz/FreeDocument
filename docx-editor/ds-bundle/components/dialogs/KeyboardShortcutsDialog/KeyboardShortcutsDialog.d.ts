@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * KeyboardShortcutsDialog — from @casualoffice/docs@1.1.7.
+ * KeyboardShortcutsDialog — from @freedocument/docs@1.1.7.
  */
 export interface KeyboardShortcutsDialogProps {
   /** Whether the dialog is open */
