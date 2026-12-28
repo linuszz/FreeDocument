@@ -10,6 +10,8 @@
  * instead of O(n) DOM traversal.
  */
 
+import { getRunCharRect, getRunTextLength } from '@eigenpal/docx-core/layout-bridge';
+
 /**
  * Cached page information for fast Y-coordinate lookup.
  */
@@ -281,21 +283,12 @@ export class ClickPositionResolver {
       return clientX < midpoint ? run.pmStart : run.pmEnd;
     }
 
-    // For text runs, do binary search on character positions
-    const textNode = run.element.firstChild;
-    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
-      return run.pmStart;
-    }
-
-    const text = textNode as Text;
-    const textLength = text.length;
-
+    // For text runs, do binary search on character positions across all
+    // descendant text nodes (compressed punctuation may split a run span).
+    const textLength = getRunTextLength(run.element);
     if (textLength === 0) {
       return run.pmStart;
     }
-
-    const ownerDoc = run.element.ownerDocument;
-    if (!ownerDoc) return run.pmStart;
 
     // Binary search for character boundary
     let left = 0;
@@ -303,11 +296,8 @@ export class ClickPositionResolver {
 
     while (left < right) {
       const mid = Math.floor((left + right) / 2);
-      const range = ownerDoc.createRange();
-      range.setStart(text, mid);
-      range.setEnd(text, mid);
-
-      const rect = range.getBoundingClientRect();
+      const rect = getRunCharRect(run.element, mid);
+      if (!rect) break;
       if (clientX < rect.left) {
         right = mid;
       } else {

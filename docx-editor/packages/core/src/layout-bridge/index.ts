@@ -67,6 +67,14 @@ export {
   getCaretPositionFromDom,
 } from './clickToPositionDom';
 export type { DomSelectionRect, DomCaretPosition } from './clickToPositionDom';
+export {
+  getRunTextSegments,
+  getRunTextLength,
+  resolveRunTextPoint,
+  createRunRange,
+  getRunCharRect,
+} from './domTextMapping';
+export type { RunTextSegment } from './domTextMapping';
 
 // Selection rectangles
 export {

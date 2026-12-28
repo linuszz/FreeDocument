@@ -10,7 +10,12 @@
  * selection overlay in PagedEditor.
  */
 
-import { findBodyEmptyRuns, findBodyPmSpans } from '@eigenpal/docx-core/layout-bridge';
+import {
+  createRunRange,
+  findBodyEmptyRuns,
+  findBodyPmSpans,
+  getRunTextLength,
+} from '@eigenpal/docx-core/layout-bridge';
 
 import type { RenderedDomContext, PositionCoordinates } from './types';
 
@@ -61,17 +66,14 @@ export class RenderedDomContextImpl implements RenderedDomContext {
       }
 
       // For text runs, use inclusive range
-      if (pmPos >= pmStart && pmPos <= pmEnd && spanEl.firstChild?.nodeType === Node.TEXT_NODE) {
-        const textNode = spanEl.firstChild as Text;
-        const charIndex = Math.min(pmPos - pmStart, textNode.length);
+      if (pmPos >= pmStart && pmPos <= pmEnd) {
+        const textLength = getRunTextLength(spanEl);
+        if (textLength === 0) continue;
+        const charIndex = Math.min(pmPos - pmStart, textLength);
 
         // Create a range at the exact character position
-        const ownerDoc = spanEl.ownerDocument;
-        if (!ownerDoc) continue;
-
-        const range = ownerDoc.createRange();
-        range.setStart(textNode, charIndex);
-        range.setEnd(textNode, charIndex);
+        const range = createRunRange(spanEl, charIndex, charIndex);
+        if (!range) continue;
 
         const rangeRect = range.getBoundingClientRect();
         const lineEl = spanEl.closest('.layout-line');
@@ -161,20 +163,16 @@ export class RenderedDomContextImpl implements RenderedDomContext {
           continue;
         }
 
-        if (spanEl.firstChild?.nodeType !== Node.TEXT_NODE) continue;
-
-        const textNode = spanEl.firstChild as Text;
-        const ownerDoc = spanEl.ownerDocument;
-        if (!ownerDoc) continue;
+        const textLength = getRunTextLength(spanEl);
+        if (textLength === 0) continue;
 
         // Calculate character range within this span
         const startChar = Math.max(0, from - pmStart);
-        const endChar = Math.min(textNode.length, to - pmStart);
+        const endChar = Math.min(textLength, to - pmStart);
 
         if (startChar < endChar) {
-          const range = ownerDoc.createRange();
-          range.setStart(textNode, startChar);
-          range.setEnd(textNode, endChar);
+          const range = createRunRange(spanEl, startChar, endChar);
+          if (!range) continue;
 
           // Get all client rects (handles line wraps)
           const clientRects = range.getClientRects();
