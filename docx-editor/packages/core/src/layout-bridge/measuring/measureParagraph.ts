@@ -210,6 +210,14 @@ interface LineState {
   leftOffset: number;
   /** Right offset from floating images (pixels from content right edge) */
   rightOffset: number;
+  /**
+   * Full-width CJK punctuation already placed on this line that may still be
+   * squeezed to half advance (`w:characterSpacingControl=compressPunctuation`).
+   * Positions are `{ run, char }` in the paragraph's run space.
+   */
+  punct?: Array<{ run: number; char: number; width: number; budget: number; ch: string }>;
+  /** The subset of `punct` already squeezed (recorded on the line for paint). */
+  compressed?: Array<{ run: number; char: number; width?: number; squeeze?: number }>;
 }
 
 /**
@@ -426,6 +434,45 @@ function containsBreakableCjk(text: string): boolean {
 }
 
 /**
+ * Full-width CJK punctuation that `w:characterSpacingControl =
+ * "compressPunctuation"` may squeeze to half advance (ECMA-376 §17.3.1.10).
+ * Word and WPS shrink these marks when a line is about to wrap — e.g.
+ * template-234's rent clause fits one line only after "（", "：" and "）" give
+ * up half of their advance each.
+ */
+const COMPRESSIBLE_PUNCTUATION = new Set([
+  '，',
+  '。',
+  '、',
+  '；',
+  '：',
+  '？',
+  '！',
+  '（',
+  '）',
+  '【',
+  '】',
+  '《',
+  '》',
+  '〈',
+  '〉',
+  '「',
+  '」',
+  '『',
+  '』',
+  '“',
+  '”',
+  '‘',
+  '’',
+  '…',
+  '—',
+]);
+
+export function isCompressiblePunctuation(ch: string): boolean {
+  return COMPRESSIBLE_PUNCTUATION.has(ch);
+}
+
+/**
  * Default tab width in pixels (0.5 inch at 96 DPI)
  */
 const DEFAULT_TAB_WIDTH = 48;
@@ -481,6 +528,10 @@ export function measureParagraph(
   const docGridLinePitchPx = attrs?.docGridLinePitch
     ? twipsToPx(attrs.docGridLinePitch)
     : undefined;
+  // `w:characterSpacingControl=compressPunctuation` (doc-wide, copied onto every
+  // paragraph by toFlowBlocks): let full-width CJK punctuation squeeze to half
+  // advance when a line is about to wrap (Word/WPS behaviour).
+  const compressPunctuation = attrs?.compressPunctuation === true;
 
   // Floating image support
   const floatingZones = options?.floatingZones;
@@ -628,6 +679,174 @@ export function measureParagraph(
     availableWidth: firstLineWidth,
     leftOffset: firstLineFloatingMargins.leftMargin,
     rightOffset: firstLineFloatingMargins.rightMargin,
+    punct: [],
+    compressed: [],
+  };
+
+  interface PunctItem {
+    run: number;
+    char: number;
+    width: number;
+    budget: number;
+    ch: string;
+    lineIndex?: number;
+    candOffset?: number;
+  }
+
+  /**
+   * How much advance a punctuation mark may give up when a line is tight.
+   *
+   * WPS/Word (`compressPunctuation`) give a lone comma/period/dunhao a small
+   * trim (~0.15 em) and squeeze punctuation that sits next to another mark
+   * harder (half advance).
+   */
+  const OPENING_PUNCTUATION = new Set(['（', '《', '【', '「', '『', '〈', '“', '‘']);
+  const punctBudget = (ch: string, text: string, i: number, style: FontStyle): number => {
+    const width = measureTextWidth(ch, style);
+    // Opening brackets and the colon give up half their advance when a line is
+    // tight (template-234's rent line needs "（" and "：" half-width to fit).
+    if (OPENING_PUNCTUATION.has(ch) || ch === '：') return width * 0.5;
+    // Closing brackets and mid punctuation squeezing against another mark can
+    // give up half (WPS/Word pair compression); a lone comma/dunhao/period is
+    // only trimmed slightly.
+    const adj =
+      (i > 0 && isCompressiblePunctuation(text[i - 1])) ||
+      (i + 1 < text.length && isCompressiblePunctuation(text[i + 1]));
+    if (adj && ch !== '。') return width * 0.5;
+    return width * 0.15;
+  };
+
+  /**
+   * Record full-width punctuation placed on the current line so a later squeeze
+   * (`compressPunctuation`) can reclaim part of its advance.
+   */
+  const notePunctuation = (
+    runIndex: number,
+    text: string,
+    baseChar: number,
+    style: FontStyle,
+    skip?: Set<number>
+  ): void => {
+    if (!compressPunctuation) return;
+    for (let i = 0; i < text.length; i++) {
+      if (!isCompressiblePunctuation(text[i]) || skip?.has(i)) continue;
+      currentLine.punct ??= [];
+      currentLine.punct.push({
+        run: runIndex,
+        char: baseChar + i,
+        width: measureTextWidth(text[i], style),
+        budget: punctBudget(text[i], text, i, style),
+        ch: text[i],
+      });
+    }
+  };
+
+  const collectPunctItems = (
+    remaining: string,
+    k: number,
+    runIndex: number,
+    baseChar: number,
+    style: FontStyle
+  ): PunctItem[] => {
+    const items: PunctItem[] = [];
+    const linePunct = currentLine.punct ?? [];
+    for (let i = 0; i < linePunct.length; i++) {
+      const p = linePunct[i];
+      if (p.budget > 0.01) items.push({ ...p, lineIndex: i });
+    }
+    const prefix = remaining.slice(0, k);
+    for (let i = 0; i < prefix.length; i++) {
+      if (!isCompressiblePunctuation(prefix[i])) continue;
+      // Adjacency uses the full `remaining` text so a mark at the candidate
+      // boundary still sees the punctuation that follows it.
+      const budget = punctBudget(prefix[i], remaining, i, style);
+      if (budget > 0.01) {
+        items.push({
+          run: runIndex,
+          char: baseChar + i,
+          width: measureTextWidth(prefix[i], style),
+          budget,
+          ch: prefix[i],
+          candOffset: i,
+        });
+      }
+    }
+    return items;
+  };
+
+  /**
+   * Find the longest prefix of `remaining` that fits the current line with
+   * punctuation squeeze, starting from `baseBest` (the no-squeeze fit).
+   */
+  const planCompression = (
+    remaining: string,
+    baseBest: number,
+    runIndex: number,
+    baseChar: number,
+    style: FontStyle
+  ): { end: number; deficit: number; items: PunctItem[] } | null => {
+    if (!compressPunctuation || baseBest >= remaining.length) return null;
+    let best: { end: number; deficit: number; items: PunctItem[] } | null = null;
+    for (let k = baseBest + 1; k <= remaining.length; k++) {
+      const width = measureTextWidth(remaining.slice(0, k), style);
+      const deficit = currentLine.width + width - currentLine.availableWidth - WIDTH_TOLERANCE;
+      const items = collectPunctItems(remaining, k, runIndex, baseChar, style);
+      const budget = items.reduce((s, it) => s + it.budget, 0);
+      if (budget + 0.01 >= deficit) {
+        best = { end: k, deficit, items };
+      } else {
+        break;
+      }
+    }
+    return best;
+  };
+
+  /**
+   * Squeeze selected marks right-to-left, just enough to cover `deficit` (the
+   * last mark may be only partially squeezed). Returns the offsets of candidate
+   * marks already squeezed so `notePunctuation` doesn't re-add them.
+   */
+  const applyCompression = (plan: {
+    end: number;
+    deficit: number;
+    items: PunctItem[];
+  }): Set<number> => {
+    const skip = new Set<number>();
+    const removed = new Set<number>();
+    let rem = plan.deficit;
+    let saved = 0;
+    // Prefer closing/mid punctuation over opening brackets, right-to-left
+    // within each group. Squeezing an opening bracket in the middle of a
+    // punctuation run (`》、《`) while its neighbours are already squeezed
+    // makes the glyphs collide; Word/WPS squeeze the closing/mid marks first.
+    const isOpening = (it: PunctItem) => OPENING_PUNCTUATION.has(it.ch);
+    const order: number[] = [];
+    for (let i = plan.items.length - 1; i >= 0; i--) {
+      if (!isOpening(plan.items[i])) order.push(i);
+    }
+    for (let i = plan.items.length - 1; i >= 0; i--) {
+      if (isOpening(plan.items[i])) order.push(i);
+    }
+    for (const i of order) {
+      if (rem <= 0.01) break;
+      const it = plan.items[i];
+      const take = Math.min(it.budget, rem);
+      if (take <= 0.01) continue;
+      rem -= take;
+      saved += take;
+      if (it.lineIndex !== undefined) {
+        removed.add(it.lineIndex);
+      } else if (it.candOffset !== undefined) {
+        skip.add(it.candOffset);
+      }
+      currentLine.compressed ??= [];
+      currentLine.compressed.push({ run: it.run, char: it.char, squeeze: take });
+    }
+    if (removed.size > 0 && currentLine.punct) {
+      currentLine.punct = currentLine.punct.filter((_, idx) => !removed.has(idx));
+    }
+    currentLine.width -= saved;
+    return skip;
   };
 
   /**
@@ -678,6 +897,11 @@ export function measureParagraph(
     if (currentLine.rightOffset > 0) {
       line.rightOffset = currentLine.rightOffset;
     }
+    // Punctuation squeezed by `compressPunctuation` — the painter draws these
+    // chars at half advance.
+    if (currentLine.compressed && currentLine.compressed.length > 0) {
+      line.compressed = currentLine.compressed.slice();
+    }
 
     lines.push(line);
 
@@ -727,6 +951,8 @@ export function measureParagraph(
       availableWidth: adjustedWidth,
       leftOffset: floatingMargins.leftMargin,
       rightOffset: floatingMargins.rightMargin,
+      punct: [],
+      compressed: [],
     };
   };
 
@@ -928,20 +1154,49 @@ export function measureParagraph(
           let chunkStart = 0;
 
           while (chunkStart < word.length) {
-            const spaceLeft = currentLine.availableWidth - currentLine.width + WIDTH_TOLERANCE;
+            let spaceLeft = currentLine.availableWidth - currentLine.width + WIDTH_TOLERANCE;
             const remaining = word.slice(chunkStart);
             let bestEnd = findMaxFittingLength(remaining, style, spaceLeft);
+
+            // CJK punctuation compression (`w:characterSpacingControl =
+            // compressPunctuation`): squeeze full-width punctuation (already on
+            // the line and inside the candidate chunk) so the line holds a few
+            // more characters, matching Word/WPS line filling.
+            let skippedPunct: Set<number> | undefined;
+            if (compressPunctuation && bestEnd < remaining.length) {
+              const plan = planCompression(
+                remaining,
+                bestEnd,
+                runIndex,
+                charIndex + chunkStart,
+                style
+              );
+              if (plan) {
+                skippedPunct = applyCompression(plan);
+                bestEnd = plan.end;
+                spaceLeft = currentLine.availableWidth - currentLine.width + WIDTH_TOLERANCE;
+              }
+            }
 
             // Nothing fits → start a new line and retry (or force 1 char on empty line)
             let forcedMinimum = false;
             if (bestEnd === 0) {
               if (currentLine.width > 0) {
-                startNewLine(runIndex, charIndex + chunkStart);
-                updateMaxFont(style);
-                continue;
+                // `w:overflowPunct`: a punctuation mark that may not start a
+                // line (。，、）…) hangs past the right margin instead of
+                // wrapping alone or dragging the previous character down.
+                if (compressPunctuation && isLineStartForbidden(remaining[0])) {
+                  bestEnd = 1;
+                  forcedMinimum = true;
+                } else {
+                  startNewLine(runIndex, charIndex + chunkStart);
+                  updateMaxFont(style);
+                  continue;
+                }
+              } else {
+                bestEnd = 1;
+                forcedMinimum = true;
               }
-              bestEnd = 1;
-              forcedMinimum = true;
             }
 
             // Kinsoku shori (§17.3.1.16): this is the ONLY break path CJK text
@@ -963,12 +1218,12 @@ export function measureParagraph(
             currentLine.toRun = runIndex;
             currentLine.toChar = charIndex + chunkEnd;
             currentLine.hasText = true;
+            notePunctuation(runIndex, chunk, charIndex + chunkStart, style, skippedPunct);
 
             chunkStart = chunkEnd;
-            if (chunkStart < word.length) {
-              startNewLine(runIndex, charIndex + chunkStart);
-              updateMaxFont(style);
-            }
+            // Loop again on the same line: if more characters fit they join it;
+            // if the next character is forbidden at line start (e.g. "。") it
+            // may hang past the margin before the line finally breaks.
           }
 
           charIndex = nextBreak;
@@ -990,6 +1245,24 @@ export function measureParagraph(
           !(wordIsWhitespace && currentLine.hasText) &&
           currentLine.width + wordWidth > currentLine.availableWidth + WIDTH_TOLERANCE
         ) {
+          // `compressPunctuation`: squeeze full-width punctuation when that lets
+          // the whole word stay on this line instead of wrapping as a unit.
+          if (compressPunctuation && !wordIsWhitespace) {
+            const over =
+              currentLine.width + wordWidth - currentLine.availableWidth - WIDTH_TOLERANCE;
+            const items = collectPunctItems(word, word.length, runIndex, charIndex, style);
+            const budget = items.reduce((s, it) => s + it.budget, 0);
+            if (over > 0 && budget + 0.01 >= over) {
+              const skipped = applyCompression({ end: word.length, deficit: over, items });
+              currentLine.width += wordWidth;
+              currentLine.toRun = runIndex;
+              currentLine.toChar = nextBreak;
+              currentLine.hasText = true;
+              notePunctuation(runIndex, word, charIndex, style, skipped);
+              charIndex = nextBreak;
+              continue;
+            }
+          }
           // Kinsoku shori (§17.3.1.16): the word about to move to a new line
           // may itself start with a forbidden character — e.g. mixed
           // Latin/CJK text like "L50 (Daphnia magna" wrapping right before
@@ -1008,6 +1281,7 @@ export function measureParagraph(
             currentLine.toRun = runIndex;
             currentLine.toChar = charIndex + peelEnd;
             currentLine.hasText = true;
+            notePunctuation(runIndex, peeled, charIndex, style);
           }
           const remainderStart = charIndex + peelEnd;
           if (remainderStart < nextBreak) {
@@ -1018,6 +1292,7 @@ export function measureParagraph(
             currentLine.width += measureTextWidth(remainder, style);
             currentLine.toRun = runIndex;
             currentLine.toChar = nextBreak;
+            notePunctuation(runIndex, remainder, remainderStart, style);
           }
           charIndex = nextBreak;
           continue;
@@ -1028,6 +1303,7 @@ export function measureParagraph(
         currentLine.toRun = runIndex;
         currentLine.toChar = nextBreak;
         if (!wordIsWhitespace) currentLine.hasText = true;
+        notePunctuation(runIndex, word, charIndex, style);
 
         charIndex = nextBreak;
       }

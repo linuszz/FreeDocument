@@ -24,7 +24,11 @@ const PAGE = { w: 816, h: 1056 };
 const MARGINS: PageMargins = { top: 96, right: 96, bottom: 96, left: 96 };
 const LH = 24; // content height = 1056-192 = 864 → 36 lines/page
 
-function para(id: number, nLines: number): { block: ParagraphBlock; measure: ParagraphMeasure } {
+function para(
+  id: number,
+  nLines: number,
+  attrs: ParagraphBlock['attrs'] = {}
+): { block: ParagraphBlock; measure: ParagraphMeasure } {
   const lines: MeasuredLine[] = Array.from({ length: nLines }, () => ({
     fromRun: 0,
     fromChar: 0,
@@ -40,7 +44,7 @@ function para(id: number, nLines: number): { block: ParagraphBlock; measure: Par
       kind: 'paragraph',
       id,
       runs: [{ kind: 'text', text: 'x', pmStart: id, pmEnd: id + 1 }],
-      attrs: {},
+      attrs,
       pmStart: id,
       pmEnd: id + 1,
     },
@@ -104,5 +108,21 @@ describe('Widow/orphan control', () => {
     expect(frags.length).toBe(2);
     expect(frags[0].to - frags[0].from).toBeGreaterThanOrEqual(2);
     expect(frags[1].to - frags[1].from).toBeGreaterThanOrEqual(2);
+  });
+
+  test('w:widowControl w:val="0" lets a single orphan line stay on page 1', () => {
+    // Same geometry as the orphan test above (35 filler lines leave one line
+    // of room), but the paragraph explicitly disables widow/orphan control.
+    const filler = para(0, 35);
+    const target = para(1, 3, { widowControl: false });
+    const blocks: FlowBlock[] = [filler.block, target.block];
+    const measures: Measure[] = [filler.measure, target.measure];
+    const opts: LayoutOptions = { pageSize: PAGE, margins: MARGINS, pageGap: 20 };
+    const layout = layoutDocument(blocks, measures, opts);
+    const frags = fragmentsOf(layout, 1);
+    expect(frags).toEqual([
+      { page: 0, from: 0, to: 1 },
+      { page: 1, from: 1, to: 3 },
+    ]);
   });
 });

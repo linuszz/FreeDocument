@@ -581,9 +581,10 @@ function layoutParagraph(
 
     // Widow/orphan control (OOXML §17.3.1.44 `w:widowControl`, Word default ON):
     // keep at least two lines of a paragraph together on each side of a
-    // page/column break. Applied by default — the rare explicit `w:widowControl
-    // w:val="0"` opt-out isn't yet plumbed to the layout block.
-    if (lines.length >= 2 && fittingLines > 0) {
+    // page/column break. An explicit `w:widowControl w:val="0"` turns the guard
+    // off — Word/WPS then let a lone line sit at the foot of a page (or start
+    // one on the next page).
+    if (lines.length >= 2 && fittingLines > 0 && block.attrs?.widowControl !== false) {
       const remainingAfter = lines.length - currentLineIndex - fittingLines;
       const st = paginator.getCurrentState();
       const atRegionTop = st.cursorY <= st.topMargin + 0.5;

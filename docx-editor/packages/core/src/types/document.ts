@@ -177,6 +177,12 @@ export interface DocumentSettings {
    * defined, Word uses it as the base of `lineRule="auto"` line spacing.
    */
   docGridLinePitch?: number;
+  /**
+   * `w:characterSpacingControl` = `compressPunctuation` /
+   * `compressPunctuationAndJapaneseKana`: East Asian punctuation may be
+   * squeezed to half advance when a line is about to wrap.
+   */
+  compressPunctuation?: boolean;
 }
 
 /**

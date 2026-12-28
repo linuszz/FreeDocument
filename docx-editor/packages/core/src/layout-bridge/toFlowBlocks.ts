@@ -112,6 +112,12 @@ export type ToFlowBlocksOptions = {
    * defined, Word uses it as the base of `lineRule="auto"` line spacing.
    */
   docGridLinePitch?: number;
+  /**
+   * `w:characterSpacingControl` = `compressPunctuation` (or
+   * `compressPunctuationAndJapaneseKana`): East Asian punctuation may be
+   * squeezed to half advance when a line is about to wrap.
+   */
+  compressPunctuation?: boolean;
 };
 
 const DEFAULT_FONT = 'Calibri';
@@ -331,6 +337,54 @@ function toChicago(n: number): string {
   return CHICAGO_GLYPHS[idx].repeat(repeat);
 }
 
+// Simplified-Chinese counting numerals ("chineseCounting" /
+// "chineseCountingThousand", ECMA-376 §17.18.59): 一 二 三 … 十 十一 … 二十 …
+// 一百 一百零一 一百一十 一千零一 … Standard omit-one rules: 10-19 drop the
+// leading 一 ("十一"), 100-109 keep 零 ("一百零一"), 110 keeps 一 ("一百一十").
+const CHINESE_DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const CHINESE_LEGAL_DIGITS = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+const CHINESE_UNITS = { ten: '十', hundred: '百', thousand: '千' };
+const CHINESE_LEGAL_UNITS = { ten: '拾', hundred: '佰', thousand: '仟' };
+
+function toChineseCounting(
+  n: number,
+  digits: string[] = CHINESE_DIGITS,
+  legal = false,
+  explicitTen = false
+): string {
+  if (n <= 0) return '';
+  if (n >= 10000) return String(n);
+  const d = (v: number) => digits[v];
+  const units = legal ? CHINESE_LEGAL_UNITS : CHINESE_UNITS;
+  if (n < 10) return d(n);
+  // 10-19 drop the leading 一 in ordinary counting ("十一", "一百一十" kept
+  // inside larger numerals) and keep it in the financial forms ("壹拾壹").
+  if (n < 20) {
+    return `${legal || explicitTen ? d(1) : ''}${units.ten}${n % 10 === 0 ? '' : d(n % 10)}`;
+  }
+  if (n < 100) {
+    const tens = Math.floor(n / 10);
+    const ones = n % 10;
+    return `${d(tens)}${units.ten}${ones === 0 ? '' : d(ones)}`;
+  }
+  if (n < 1000) {
+    const hundreds = Math.floor(n / 100);
+    const rest = n % 100;
+    let tail = '';
+    if (rest === 0) tail = '';
+    else if (rest < 10) tail = `零${d(rest)}`;
+    else tail = toChineseCounting(rest, digits, legal, true);
+    return `${d(hundreds)}${units.hundred}${tail}`;
+  }
+  const thousands = Math.floor(n / 1000);
+  const rest = n % 1000;
+  let tail = '';
+  if (rest === 0) tail = '';
+  else if (rest < 100) tail = `零${toChineseCounting(rest, digits, legal, true)}`;
+  else tail = toChineseCounting(rest, digits, legal, true);
+  return `${d(thousands)}${units.thousand}${tail}`;
+}
+
 // Unicode circled digits ① ② ③ … ⑳ at U+2460..U+2473, then ㉑..㊿ at
 // U+3251..U+325F + U+32B1..U+32BF. Past 50 fall back to "(N)".
 function toDecimalEnclosedCircle(n: number): string {
@@ -377,6 +431,12 @@ function formatCounter(value: number, fmt: NumberFormat | undefined): string {
       return toDecimalEnclosedCircle(value);
     case 'decimalEnclosedParen':
       return toDecimalEnclosedParen(value);
+    case 'chineseCounting':
+      return toChineseCounting(value);
+    case 'chineseCountingThousand':
+      return toChineseCounting(value);
+    case 'chineseLegalSimplified':
+      return toChineseCounting(value, CHINESE_LEGAL_DIGITS, true);
     case 'none':
       return '';
     default:
@@ -1089,6 +1149,11 @@ function convertParagraphAttrs(
   if (pmAttrs.keepLines) {
     attrs.keepLines = true;
   }
+  // Word default is ON; only an explicit `w:widowControl w:val="0"` turns the
+  // widow/orphan guard off (template-234 sets it on every paragraph).
+  if (pmAttrs.widowControl === false) {
+    attrs.widowControl = false;
+  }
   if (pmAttrs.contextualSpacing) {
     attrs.contextualSpacing = true;
   }
@@ -1213,6 +1278,9 @@ function convertParagraph(
   }
   if (options.docGridLinePitch && options.docGridLinePitch > 0) {
     attrs.docGridLinePitch = options.docGridLinePitch;
+  }
+  if (options.compressPunctuation) {
+    attrs.compressPunctuation = true;
   }
 
   return {
@@ -1688,6 +1756,13 @@ export function toFlowBlocks(doc: PMNode, options: ToFlowBlocksOptions = {}): Fl
       ?.docGridLinePitch;
     if (typeof fromDoc === 'number' && fromDoc > 0) {
       opts.docGridLinePitch = fromDoc;
+    }
+  }
+  if (opts.compressPunctuation == null) {
+    const fromDoc = (doc.attrs as { compressPunctuation?: boolean | null } | undefined)
+      ?.compressPunctuation;
+    if (fromDoc === true) {
+      opts.compressPunctuation = true;
     }
   }
 

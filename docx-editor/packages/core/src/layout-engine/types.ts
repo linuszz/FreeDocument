@@ -298,8 +298,20 @@ export type ParagraphAttrs = {
   /** See ParagraphFormatting.spacingExplicit. */
   spacingExplicit?: { before?: boolean; after?: boolean };
   indent?: ParagraphIndent;
+  /**
+   * `w:characterSpacingControl` = `compressPunctuation`: squeeze full-width CJK
+   * punctuation to half advance when a line would otherwise wrap.
+   */
+  compressPunctuation?: boolean;
   keepNext?: boolean;
   keepLines?: boolean;
+  /**
+   * `w:widowControl` — Word default ON. Only `false` is carried: an explicit
+   * opt-out lets a single line of a paragraph sit at the bottom/top of a page
+   * (template-234 sets it on every paragraph, and its page 1 ends with a
+   * one-line opening that Word/WPS keeps there).
+   */
+  widowControl?: boolean;
   pageBreakBefore?: boolean;
   styleId?: string;
   contextualSpacing?: boolean;
@@ -636,6 +648,13 @@ export type MeasuredLine = {
   leftOffset?: number;
   /** Right offset from floating images (pixels from content right edge). */
   rightOffset?: number;
+  /**
+   * Characters drawn at half advance because the line was squeezed with
+   * `w:characterSpacingControl="compressPunctuation"` (CJK full-width
+   * punctuation shrunk to half width to keep the line from wrapping).
+   * `run` indexes `ParagraphBlock.runs`, `char` indexes `run.text`.
+   */
+  compressed?: Array<{ run: number; char: number; width?: number; squeeze?: number }>;
 };
 
 /**

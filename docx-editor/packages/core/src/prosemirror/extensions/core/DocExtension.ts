@@ -20,6 +20,7 @@ export const DocExtension = createNodeExtension({
       // `w:docGrid/@w:linePitch` (twips) of the body section — the base Word
       // uses for `lineRule="auto"` spacing in grid documents. Layout-only.
       docGridLinePitch: { default: null },
+      compressPunctuation: { default: null },
     },
   },
 });

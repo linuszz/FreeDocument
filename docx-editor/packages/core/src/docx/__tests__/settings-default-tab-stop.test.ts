@@ -29,7 +29,7 @@ const SETTINGS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
   <w:defaultTabStop w:val="420"/>
 </w:settings>`;
 
-function docWith(settings?: { defaultTabStop?: number }): Document {
+function docWith(settings?: { defaultTabStop?: number; compressPunctuation?: boolean }): Document {
   const paragraph: Paragraph = {
     type: 'paragraph',
     content: [{ type: 'run', content: [{ type: 'text', text: '正文' }] }],
@@ -58,6 +58,22 @@ describe('parseSettings', () => {
     expect(resolveDefaultTabStop(undefined)).toBe(DEFAULT_TAB_STOP_TWIPS);
     expect(resolveDefaultTabStop({})).toBe(DEFAULT_TAB_STOP_TWIPS);
     expect(resolveDefaultTabStop({ defaultTabStop: 420 })).toBe(420);
+  });
+
+  test('reads w:characterSpacingControl = compressPunctuation', () => {
+    expect(
+      parseSettings(
+        '<w:settings><w:characterSpacingControl w:val="compressPunctuation"/></w:settings>'
+      )
+    ).toEqual({ compressPunctuation: true });
+    expect(
+      parseSettings(
+        '<w:settings><w:characterSpacingControl w:val="compressPunctuationAndJapaneseKana"/></w:settings>'
+      )
+    ).toEqual({ compressPunctuation: true });
+    expect(
+      parseSettings('<w:settings><w:characterSpacingControl w:val="doNotCompress"/></w:settings>')
+    ).toEqual({});
   });
 });
 
@@ -99,6 +115,27 @@ describe('defaultTabStop plumbing', () => {
     const paragraph = blocks.find((b) => b.kind === 'paragraph');
     expect(
       paragraph && paragraph.kind === 'paragraph' ? paragraph.attrs?.defaultTabStop : undefined
+    ).toBeUndefined();
+  });
+});
+
+describe('compressPunctuation plumbing', () => {
+  test('rides on the PM doc and lands on every paragraph block', () => {
+    const pmDoc = toProseDoc(docWith({ compressPunctuation: true }));
+    expect(pmDoc.attrs.compressPunctuation).toBe(true);
+
+    const blocks = toFlowBlocks(pmDoc);
+    const paragraph = blocks.find((b) => b.kind === 'paragraph');
+    expect(
+      paragraph && paragraph.kind === 'paragraph' ? paragraph.attrs?.compressPunctuation : null
+    ).toBe(true);
+  });
+
+  test('is absent when the document does not enable it', () => {
+    const blocks = toFlowBlocks(toProseDoc(docWith()));
+    const paragraph = blocks.find((b) => b.kind === 'paragraph');
+    expect(
+      paragraph && paragraph.kind === 'paragraph' ? paragraph.attrs?.compressPunctuation : null
     ).toBeUndefined();
   });
 });

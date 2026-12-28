@@ -294,6 +294,7 @@ const paragraphNodeSpec: NodeSpec = {
     renderedPageBreakBefore: { default: null },
     keepNext: { default: null },
     keepLines: { default: null },
+    widowControl: { default: null },
     contextualSpacing: { default: null },
     defaultTextFormatting: { default: null },
     sectionBreakType: { default: null },
@@ -675,6 +676,7 @@ function makeApplyStyle(schema: Schema) {
             newAttrs.contextualSpacing = ppr?.contextualSpacing ?? null;
             newAttrs.keepNext = ppr?.keepNext ?? null;
             newAttrs.keepLines = ppr?.keepLines ?? null;
+            newAttrs.widowControl = ppr?.widowControl ?? null;
             newAttrs.pageBreakBefore = ppr?.pageBreakBefore ?? null;
             newAttrs.outlineLevel = ppr?.outlineLevel ?? null;
           }
