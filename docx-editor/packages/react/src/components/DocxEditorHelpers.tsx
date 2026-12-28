@@ -34,10 +34,10 @@ export function DefaultLoadingIndicator(): React.ReactElement {
   // Phase labels are time-based. They roughly mirror what the parser
   // actually does — reading bytes is fast, schema build is the bulk, then
   // the layout-painter paint is the last leg.
-  let phase = 'Reading document…';
-  if (elapsedMs > 600) phase = 'Parsing…';
-  if (elapsedMs > 2200) phase = 'Building layout…';
-  if (elapsedMs > 6000) phase = 'Still working — large document…';
+  let phase = t('loading.reading');
+  if (elapsedMs > 600) phase = t('loading.parsing');
+  if (elapsedMs > 2200) phase = t('loading.buildingLayout');
+  if (elapsedMs > 6000) phase = t('loading.largeDocument');
 
   const showTimer = elapsedMs >= 1500;
   const seconds = (elapsedMs / 1000).toFixed(1);
@@ -87,7 +87,7 @@ export function DefaultLoadingIndicator(): React.ReactElement {
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {seconds}s elapsed
+          {t('loading.elapsed', { seconds })}
         </div>
       )}
     </div>

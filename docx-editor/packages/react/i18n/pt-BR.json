@@ -129,7 +129,8 @@
     "characterSpacingExpanded1": "Expandido (+1pt)",
     "characterSpacingExpanded2": "Expandido (+2pt)",
     "characterSpacingCondensed1": "Condensado (−1pt)",
-    "characterSpacingCondensed2": "Condensado (−2pt)"
+    "characterSpacingCondensed2": "Condensado (−2pt)",
+    "showRuler": null
   },
   "formattingBar": {
     "groups": {
@@ -912,6 +913,18 @@
       "opacityLabel": "Opacidade",
       "rotationLabel": "Rotação",
       "hint": "A marca d'água fica atrás do conteúdo da página, não é clicável nem selecionável, e aparece em todas as páginas."
+    },
+    "about": {
+      "builtOn": null,
+      "close": null,
+      "copyright": null,
+      "engine": null,
+      "license": null,
+      "source": null,
+      "tagline": null,
+      "title": null,
+      "tryLiveDemo": null,
+      "version": null
     }
   },
   "comments": {
@@ -1280,7 +1293,12 @@
     "openDiscardConfirm": "Você tem alterações não salvas que serão perdidas se abrir outro documento. Abrir mesmo assim?"
   },
   "loading": {
-    "label": "Carregando"
+    "label": "Carregando",
+    "buildingLayout": null,
+    "elapsed": null,
+    "largeDocument": null,
+    "parsing": null,
+    "reading": null
   },
   "agentPanel": {
     "close": "Fechar painel",

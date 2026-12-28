@@ -25,7 +25,7 @@ import {
   Suspense,
 } from 'react';
 import { createPortal } from 'react-dom';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ForwardedRef, ReactNode } from 'react';
 import type {
   Document,
   Theme,
@@ -1746,100 +1746,116 @@ function findTextInPmParagraph(
   return { from: fromPos, to: toPos };
 }
 
+type DocxEditorInnerProps = DocxEditorProps & {
+  forwardedRef: ForwardedRef<DocxEditorRef>;
+};
+
 /**
  * DocxEditor - Complete DOCX editor component
  */
-export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function DocxEditor(
-  {
-    documentBuffer,
-    document: initialDocument,
-    onSave,
-    onExport,
-    onNew,
-    onFileOpened,
-    onRequestOpen,
-    onOpenSourceFile,
-    onExportPdf,
-    author = 'User',
-    mentionableUsers,
-    onChange,
-    onSelectionChange,
-    onError,
-    versionBackend,
-    onFontsLoaded: onFontsLoadedCallback,
-    theme,
-    chrome,
-    features,
-    onReady,
-    // `chrome` sets the default UI level; an explicit show* prop still wins
-    // (destructuring defaults only apply when the prop is undefined). No
-    // chrome → "full" defaults, so existing consumers are unaffected.
-    showToolbar = chrome === 'none' ? false : true,
-    showPanelRail = chrome === 'none' || chrome === 'minimal' ? false : true,
-    showStatusBar = chrome === 'none' || chrome === 'minimal' ? false : true,
-    showZoomControl = chrome === 'none' ? false : true,
-    showMarginGuides: _showMarginGuides = false,
-    marginGuideColor: _marginGuideColor,
-    showRuler = false,
-    showVerticalRuler = false,
-    rulerUnit = 'inch',
-    initialZoom = 1.0,
-    readOnly: readOnlyProp = false,
-    disableFindReplaceShortcuts = false,
-    toolbarExtra,
-    className = '',
-    style,
-    placeholder,
-    loadingIndicator,
-    showOutline: showOutlineProp = false,
-    // showOutlineButton is a vestigial prop (the outline now lives in the
-    // right-edge PanelRail); kept on the props type for API compatibility but no
-    // longer consumed here.
-    fontFamilies,
-    showPrintButton = true,
-    printOptions: _printOptions,
-    onPrint,
-    onCopy: _onCopy,
-    onCut: _onCut,
-    onPaste: _onPaste,
-    documentMode,
-    mode: modeProp,
-    onModeChange,
-    onDocumentModeChange,
-    onDirtyChange,
-    onCommentAdd,
-    onCommentResolve,
-    onCommentDelete,
-    onCommentReply,
-    comments: commentsProp,
-    onCommentsChange,
-    externalPlugins,
-    editorExtensions,
-    externalContent = false,
-    footnoteSync,
-    endnoteSync,
-    propsSync,
-    commentIdBase,
-    onEditorViewReady,
-    onRenderedDomContextReady,
-    pluginOverlays,
-    pluginSidebarItems,
-    pluginRenderedDomContext,
-    renderLogo,
-    documentName,
-    onDocumentNameChange,
-    documentNameEditable = true,
-    renderTitleBarRight,
-    i18n,
-    documentLang,
-    agentPanel,
-    wordCompat = false,
-    docopsTransport,
-    docopsMaxToolRounds,
-    ai,
-  },
-  ref
-) {
+export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(
+  function DocxEditor(props, ref) {
+    // Wrap the whole editor (including the early loading / parseError / empty
+    // returns and the top-level useTranslation() calls) in the locale provider.
+    // Previously those early returns rendered outside the provider and fell back
+    // to English strings even when the host passed a translated `i18n` object.
+    return (
+      <LocaleProvider i18n={props.i18n}>
+        <DocxEditorInner {...props} forwardedRef={ref} />
+      </LocaleProvider>
+    );
+  }
+);
+
+const DocxEditorInner = function DocxEditorInner({
+  documentBuffer,
+  document: initialDocument,
+  onSave,
+  onExport,
+  onNew,
+  onFileOpened,
+  onRequestOpen,
+  onOpenSourceFile,
+  onExportPdf,
+  author = 'User',
+  mentionableUsers,
+  onChange,
+  onSelectionChange,
+  onError,
+  versionBackend,
+  onFontsLoaded: onFontsLoadedCallback,
+  theme,
+  chrome,
+  features,
+  onReady,
+  // `chrome` sets the default UI level; an explicit show* prop still wins
+  // (destructuring defaults only apply when the prop is undefined). No
+  // chrome → "full" defaults, so existing consumers are unaffected.
+  showToolbar = chrome === 'none' ? false : true,
+  showPanelRail = chrome === 'none' || chrome === 'minimal' ? false : true,
+  showStatusBar = chrome === 'none' || chrome === 'minimal' ? false : true,
+  showZoomControl = chrome === 'none' ? false : true,
+  showMarginGuides: _showMarginGuides = false,
+  marginGuideColor: _marginGuideColor,
+  showRuler = false,
+  showVerticalRuler = false,
+  rulerUnit = 'inch',
+  initialZoom = 1.0,
+  readOnly: readOnlyProp = false,
+  disableFindReplaceShortcuts = false,
+  toolbarExtra,
+  className = '',
+  style,
+  placeholder,
+  loadingIndicator,
+  showOutline: showOutlineProp = false,
+  // showOutlineButton is a vestigial prop (the outline now lives in the
+  // right-edge PanelRail); kept on the props type for API compatibility but no
+  // longer consumed here.
+  fontFamilies,
+  showPrintButton = true,
+  printOptions: _printOptions,
+  onPrint,
+  onCopy: _onCopy,
+  onCut: _onCut,
+  onPaste: _onPaste,
+  documentMode,
+  mode: modeProp,
+  onModeChange,
+  onDocumentModeChange,
+  onDirtyChange,
+  onCommentAdd,
+  onCommentResolve,
+  onCommentDelete,
+  onCommentReply,
+  comments: commentsProp,
+  onCommentsChange,
+  externalPlugins,
+  editorExtensions,
+  externalContent = false,
+  footnoteSync,
+  endnoteSync,
+  propsSync,
+  commentIdBase,
+  onEditorViewReady,
+  onRenderedDomContextReady,
+  pluginOverlays,
+  pluginSidebarItems,
+  pluginRenderedDomContext,
+  renderLogo,
+  documentName,
+  onDocumentNameChange,
+  documentNameEditable = true,
+  renderTitleBarRight,
+  i18n,
+  documentLang,
+  agentPanel,
+  wordCompat = false,
+  docopsTransport,
+  docopsMaxToolRounds,
+  ai,
+  forwardedRef,
+}: DocxEditorInnerProps) {
   const { t } = useTranslation();
 
   // Unified event emitter (doc 38 §3). Backs the ref's on()/off() surface; every
@@ -7984,7 +8000,7 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
   // Captured imperative handle + once-guard for the onReady handshake.
   const exposedApiRef = useRef<DocxEditorRef | null>(null);
   const onReadyFiredRef = useRef(false);
-  useImperativeHandle(ref, () => {
+  useImperativeHandle(forwardedRef, () => {
     const api: DocxEditorRef = {
       getAgent: () => agentRef.current,
       getDocument: () => history.state,
@@ -11927,7 +11943,7 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
       </ErrorProvider>
     </LocaleProvider>
   );
-});
+};
 
 // ============================================================================
 // EXPORTS
