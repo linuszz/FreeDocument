@@ -14,24 +14,24 @@
 
 import type { Document, BlockContent } from '../types/document';
 import { serializeDocument } from './serializer/documentSerializer';
-import {
-  serializeCommentsWithInfo,
-  serializeCommentsExtended,
-  serializeCommentsIds,
-  serializeCommentsExtensible,
-} from './serializer/commentSerializer';
 import { buildPatchedDocumentXml } from './selectiveXmlPatch';
 import {
   applyUpdatesToZip,
-  findMaxRId,
   updateCoreProperties,
   collectHeaderFooterUpdates,
-  COMMENTS_CONTENT_TYPE,
-  COMMENTS_EXTENDED_CONTENT_TYPE,
-  COMMENTS_IDS_CONTENT_TYPE,
-  COMMENTS_EXTENSIBLE_CONTENT_TYPE,
+  reconcileCommentDefinitions,
+  syncCommentPartsToZip,
 } from './rezip';
-import { RELATIONSHIP_TYPES } from './relsParser';
+
+function collectCommentMarkerIdsFromXml(xml: string): Set<number> {
+  const ids = new Set<number>();
+  for (const match of xml.matchAll(
+    /<w:comment(?:RangeStart|RangeEnd|Reference)\b[^>]*\bw:id="(-?\d+)"/g
+  )) {
+    ids.add(parseInt(match[1]!, 10));
+  }
+  return ids;
+}
 
 /**
  * Check if document content has new images (data: URL without rId) or
@@ -96,8 +96,6 @@ export async function attemptSelectiveSave(
   const content = doc.package.document.content;
   if (hasNewImagesOrHyperlinks(content)) return null;
 
-  const comments = doc.package.document.comments;
-  const hasComments = comments && comments.length > 0;
   const headerFooterUpdates = collectHeaderFooterUpdates(doc);
 
   try {
@@ -121,78 +119,6 @@ export async function attemptSelectiveSave(
       updates.set('word/document.xml', patchedDocXml);
     }
 
-    // Always serialize comments.xml + commentsExtended.xml when the document has comments
-    if (hasComments) {
-      const { xml: commentsXml, paraInfos } = serializeCommentsWithInfo(comments);
-      updates.set('word/comments.xml', commentsXml);
-
-      // Write commentsExtended.xml for reply threading (Word/Google Docs interop)
-      const extendedXml = serializeCommentsExtended(paraInfos);
-      if (extendedXml) {
-        updates.set('word/commentsExtended.xml', extendedXml);
-      }
-
-      // Write commentsIds.xml for stable IDs (Word Online needs this for replies)
-      const idsXml = serializeCommentsIds(paraInfos);
-      if (idsXml) {
-        updates.set('word/commentsIds.xml', idsXml);
-      }
-
-      // Write commentsExtensible.xml for UTC dates (Pages, Word 2016+)
-      const extensibleXml = serializeCommentsExtensible(paraInfos, comments);
-      if (extensibleXml) {
-        updates.set('word/commentsExtensible.xml', extensibleXml);
-      }
-
-      // Ensure [Content_Types].xml has Overrides for all comment parts
-      const ctFile = zip.file('[Content_Types].xml');
-      if (ctFile) {
-        let ctXml = updates.get('[Content_Types].xml') ?? (await ctFile.async('text'));
-        let ctChanged = false;
-        const ctEntries: [string, string][] = [
-          ['/word/comments.xml', COMMENTS_CONTENT_TYPE],
-          ['/word/commentsExtended.xml', COMMENTS_EXTENDED_CONTENT_TYPE],
-          ['/word/commentsIds.xml', COMMENTS_IDS_CONTENT_TYPE],
-          ['/word/commentsExtensible.xml', COMMENTS_EXTENSIBLE_CONTENT_TYPE],
-        ];
-        for (const [partName, contentType] of ctEntries) {
-          if (!ctXml.includes(partName)) {
-            ctXml = ctXml.replace(
-              '</Types>',
-              `<Override PartName="${partName}" ContentType="${contentType}"/></Types>`
-            );
-            ctChanged = true;
-          }
-        }
-        if (ctChanged) updates.set('[Content_Types].xml', ctXml);
-      }
-
-      // Ensure word/_rels/document.xml.rels has Relationships for all
-      const relsPath = 'word/_rels/document.xml.rels';
-      const relsFile = zip.file(relsPath);
-      if (relsFile) {
-        let relsXml = updates.get(relsPath) ?? (await relsFile.async('text'));
-        let relsChanged = false;
-        const relEntries: [string, string][] = [
-          ['comments.xml', RELATIONSHIP_TYPES.comments],
-          ['commentsExtended.xml', RELATIONSHIP_TYPES.commentsExtended],
-          ['commentsIds.xml', RELATIONSHIP_TYPES.commentsIds],
-          ['commentsExtensible.xml', RELATIONSHIP_TYPES.commentsExtensible],
-        ];
-        for (const [target, type] of relEntries) {
-          if (!relsXml.includes(target)) {
-            const maxId = findMaxRId(relsXml);
-            relsXml = relsXml.replace(
-              '</Relationships>',
-              `<Relationship Id="rId${maxId + 1}" Type="${type}" Target="${target}"/></Relationships>`
-            );
-            relsChanged = true;
-          }
-        }
-        if (relsChanged) updates.set(relsPath, relsXml);
-      }
-    }
-
     // Serialize modified headers/footers
     for (const [path, xml] of headerFooterUpdates) {
       updates.set(path, xml);
@@ -206,6 +132,25 @@ export async function attemptSelectiveSave(
         'docProps/core.xml',
         updateCoreProperties(corePropsXml, { updateModifiedDate: true })
       );
+    }
+
+    // Recover missing comment definitions from the original package, then
+    // rewrite/remove all comment parts and sync Content_Types + rels.
+    await reconcileCommentDefinitions(doc, zip);
+    await syncCommentPartsToZip(doc, zip, 6);
+
+    // Never emit document.xml anchors/references without matching comments.xml
+    // definitions. If selective patching couldn't update a paragraph whose
+    // markers changed, fall back to full repack.
+    const finalDocumentXml =
+      updates.get('word/document.xml') ??
+      (await zip.file('word/document.xml')?.async('text')) ??
+      '';
+    const definedCommentIds = new Set((doc.package.document.comments ?? []).map((c) => c.id));
+    for (const markerId of collectCommentMarkerIdsFromXml(finalDocumentXml)) {
+      if (!definedCommentIds.has(markerId)) {
+        return null;
+      }
     }
 
     // Use the already-loaded zip to avoid a redundant decompression pass
