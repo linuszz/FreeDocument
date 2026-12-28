@@ -1034,6 +1034,55 @@ function createTextMeasurer(
 }
 
 /**
+ * Paint characters the measure squeezed under `characterSpacingControl =
+ * compressPunctuation` at half advance.
+ *
+ * The run's text is split into plain text nodes and per-character `<span>`s;
+ * each squeezed mark gets a negative right margin equal to half its measured
+ * advance so the following character starts earlier, matching Word/WPS.
+ * Returns the total advance saved (for the caller's tab-position tracking).
+ */
+function applyCompressedPunctuation(
+  runEl: HTMLElement,
+  text: string,
+  squeezed: Map<number, number>,
+  fallbackWidth: number,
+  doc: Document
+): number {
+  if (squeezed.size === 0) return 0;
+  const first = runEl.firstChild;
+  const host: Element =
+    first && first.nodeType === 1 && (first as Element).tagName === 'A'
+      ? (first as Element)
+      : runEl;
+  if (runEl.classList.contains('docx-math')) return 0;
+  host.textContent = '';
+  let total = 0;
+  let buffer = '';
+  const flush = () => {
+    if (!buffer) return;
+    host.appendChild(doc.createTextNode(buffer));
+    buffer = '';
+  };
+  for (let i = 0; i < text.length; i++) {
+    const saveRaw = squeezed.get(i);
+    if (saveRaw === undefined) {
+      buffer += text[i];
+      continue;
+    }
+    flush();
+    const save = saveRaw > 0 ? saveRaw : fallbackWidth / 2;
+    total += save;
+    const mark = doc.createElement('span');
+    mark.textContent = text[i];
+    mark.style.marginRight = `${-save}px`;
+    host.appendChild(mark);
+  }
+  flush();
+  return total;
+}
+
+/**
  * Render a single line
  *
  * @param block - The paragraph block
@@ -1204,6 +1253,25 @@ export function renderLine(
     } else if (isTextRun(run)) {
       const runEl = renderTextRun(run, doc, options?.context?.resolvedCommentIds);
 
+      // `compressPunctuation`: characters the measure squeezed to half advance
+      // (e.g. "（", "：", "）" on a tight CJK line) are painted with negative
+      // letter-spacing so the browser advances them by half an em.
+      const runIndex = line.fromRun + i;
+      const startChar = runIndex === line.fromRun ? line.fromChar : 0;
+      let squeezed = 0;
+      if (line.compressed && line.compressed.length > 0) {
+        const local = new Map<number, number>();
+        for (const c of line.compressed) {
+          if (c.run === runIndex) {
+            local.set(c.char - startChar, c.squeeze ?? (c.width ? c.width / 2 : 0));
+          }
+        }
+        if (local.size > 0) {
+          const fontSizePx = run.fontSize ? (run.fontSize * 96) / 72 : 14.67;
+          squeezed = applyCompressedPunctuation(runEl, run.text, local, fontSizePx, doc);
+        }
+      }
+
       // For highlighted runs, extend background to fill the full line height.
       // Inline elements' background only covers the content area (font ascent+descent),
       // which differs by font size. Vertical padding on inline elements extends the
@@ -1224,7 +1292,7 @@ export function renderLine(
       // Measure text width for accurate tab position tracking
       const fontSize = run.fontSize || 11;
       const fontFamily = run.fontFamily || 'Calibri';
-      currentX += measureText(run.text, fontSize, fontFamily);
+      currentX += measureText(run.text, fontSize, fontFamily) - squeezed;
     } else if (isImageRun(run)) {
       // Skip floating images - they're rendered separately at page level.
       // Exception: inside table cells, floating images must render in-flow

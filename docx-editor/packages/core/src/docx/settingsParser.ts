@@ -22,13 +22,26 @@ export const DEFAULT_TAB_STOP_TWIPS = 720;
 export function parseSettings(xml: string | null | undefined): DocumentSettings {
   if (!xml) return {};
 
+  const out: DocumentSettings = {};
+
   const match = /<w:defaultTabStop\b[^>]*\bw:val=["'](\d+)["']/.exec(xml);
-  if (!match) return {};
+  if (match) {
+    const twips = Number(match[1]);
+    if (Number.isFinite(twips) && twips > 0) out.defaultTabStop = twips;
+  }
 
-  const twips = Number(match[1]);
-  if (!Number.isFinite(twips) || twips <= 0) return {};
+  // `w:characterSpacingControl`: Word's East Asian "compress punctuation only"
+  // (or punctuation + Japanese kana). The layout lets full-width CJK
+  // punctuation give up half its advance when a line is about to wrap.
+  const csc = /<w:characterSpacingControl\b[^>]*\bw:val=["']([^"']+)["']/.exec(xml);
+  if (csc) {
+    const val = csc[1];
+    if (val === 'compressPunctuation' || val === 'compressPunctuationAndJapaneseKana') {
+      out.compressPunctuation = true;
+    }
+  }
 
-  return { defaultTabStop: twips };
+  return out;
 }
 
 /** The document's tab-stop interval in twips, falling back to Word's default. */

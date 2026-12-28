@@ -109,6 +109,12 @@ export interface ParagraphAttrs {
   renderedPageBreakBefore?: boolean;
   keepNext?: boolean;
   keepLines?: boolean;
+  /**
+   * Widow/orphan control (`w:widowControl`, Word default ON). Only the
+   * explicit `false` opt-out matters: `null`/`undefined` and `true` let the
+   * layout keep at least two lines of a paragraph on each side of a break.
+   */
+  widowControl?: boolean;
   /** Contextual spacing — suppress space between same-style paragraphs */
   contextualSpacing?: boolean;
 

@@ -100,6 +100,29 @@ describe('NumberFormat — beyond decimal / roman / letter', () => {
     expect(fmt(21, 'decimalEnclosedParen')).toBe('(21)');
   });
 
+  test('chineseCounting / chineseCountingThousand: simplified CJK numerals', () => {
+    expect(fmt(1, 'chineseCounting')).toBe('一');
+    expect(fmt(2, 'chineseCounting')).toBe('二');
+    expect(fmt(9, 'chineseCounting')).toBe('九');
+    expect(fmt(10, 'chineseCounting')).toBe('十');
+    expect(fmt(11, 'chineseCounting')).toBe('十一');
+    expect(fmt(19, 'chineseCounting')).toBe('十九');
+    expect(fmt(20, 'chineseCounting')).toBe('二十');
+    expect(fmt(21, 'chineseCountingThousand')).toBe('二十一');
+    expect(fmt(99, 'chineseCountingThousand')).toBe('九十九');
+    expect(fmt(100, 'chineseCountingThousand')).toBe('一百');
+    expect(fmt(101, 'chineseCountingThousand')).toBe('一百零一');
+    expect(fmt(110, 'chineseCountingThousand')).toBe('一百一十');
+    expect(fmt(1001, 'chineseCountingThousand')).toBe('一千零一');
+    expect(fmt(10000, 'chineseCountingThousand')).toBe('10000');
+  });
+
+  test('chineseLegalSimplified: financial numerals', () => {
+    expect(fmt(1, 'chineseLegalSimplified')).toBe('壹');
+    expect(fmt(10, 'chineseLegalSimplified')).toBe('壹拾');
+    expect(fmt(12, 'chineseLegalSimplified')).toBe('壹拾贰');
+  });
+
   test('script-specific formats still fall through to decimal', () => {
     // Not implementing CJK/Hebrew/Arabic lookups in this pass.
     // The fallback must remain decimal, not error or empty.
