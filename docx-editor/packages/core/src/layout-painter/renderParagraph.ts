@@ -1731,9 +1731,7 @@ export function renderParagraphFragment(
       // decided which one applies (`listMarkerOwnLine`) so the paginator and
       // this painter can't disagree about the paragraph's height.
       const hanging = indent?.hanging ?? 0;
-      if (hanging > 0) {
-        lineEl.insertBefore(marker, lineEl.firstChild);
-      } else if (measure.listMarkerOwnLine) {
+      if (hanging <= 0 && measure.listMarkerOwnLine) {
         const markerLine = doc.createElement('div');
         markerLine.className = 'layout-line layout-list-marker-line';
         markerLine.style.height = `${line.lineHeight}px`;
@@ -1741,8 +1739,10 @@ export function renderParagraphFragment(
         markerLine.appendChild(marker);
         fragmentEl.appendChild(markerLine);
       } else {
-        // Same line: give the marker box the width of the marker plus the tab
-        // advance, so the text starts at the next tab stop.
+        // Same line: give the marker box the width of the marker plus the
+        // following tab advance (default `w:suff="tab"`), so the text starts
+        // at the next tab stop — including when the marker is wider than the
+        // hanging-indent slot (e.g. "第一条" with a 420-twip slot).
         const measureMarker = createTextMeasurer(doc);
         const markerWidth = measureMarker(block.attrs.listMarker, markerFontSize, markerFontFamily);
         const tabContext: TabContext = {

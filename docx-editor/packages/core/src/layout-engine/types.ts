@@ -418,6 +418,8 @@ export type TableRow = {
   height?: number;
   heightRule?: 'auto' | 'atLeast' | 'exact';
   isHeader?: boolean;
+  /** `w:cantSplit` — row must not be split across pages. */
+  cantSplit?: boolean;
 };
 
 /**
@@ -801,6 +803,14 @@ export type ParagraphFragment = FragmentBase & {
  * A table fragment positioned on a page.
  * May span only part of the table's rows if split across pages.
  */
+export type TableRowSlice = {
+  rowIndex: number;
+  /** Vertical offset within the row where this slice starts (px). */
+  startOffset: number;
+  /** Vertical offset within the row where this slice ends (px, exclusive). */
+  endOffset: number;
+};
+
 export type TableFragment = FragmentBase & {
   kind: 'table';
   /** First row index (inclusive). */
@@ -817,6 +827,11 @@ export type TableFragment = FragmentBase & {
   continuesOnNext?: boolean;
   /** Number of header rows prepended to this continuation fragment (0 or undefined for first fragment). */
   headerRowCount?: number;
+  /**
+   * Visible row/slice layout when a row is split across pages. Absent for
+   * fragments containing only whole rows (`fromRow..toRow`).
+   */
+  rowSlices?: TableRowSlice[];
 };
 
 /**

@@ -44,6 +44,11 @@ import {
   hasPageBreakBefore,
 } from './keep-together';
 import { resolveAnchorX, resolveAnchorY, type AnchorGeometry } from './anchorGeometry';
+import {
+  canSplitTableRow,
+  computeTableRowCutHeight,
+  type ResolvedTableRowSlice,
+} from './tableRowSlices';
 import { pixelsToEmu } from '../utils/units';
 
 // Default page size (US Letter in pixels at 96 DPI)
@@ -775,11 +780,14 @@ function layoutTable(
   const headerRowsHeight = getHeaderRowsHeight(measure, headerRowCount);
 
   let currentRowIndex = 0;
+  // Vertical offset already placed within the current row (non-zero only when
+  // a tall row is split across pages/columns).
+  let currentRowOffset = 0;
 
   while (currentRowIndex < rows.length) {
     const state = paginator.getCurrentState();
     const rawAvailableHeight = paginator.getAvailableHeight();
-    const isFirstFragment = currentRowIndex === 0;
+    const isFirstFragment = currentRowIndex === 0 && currentRowOffset === 0;
 
     // Account for trailing spacing from the previous block that addFragment
     // will consume. We pass spaceBefore=0 for tables, so the overhead is just
@@ -789,28 +797,89 @@ function layoutTable(
 
     // For continuation fragments, we need space for header rows + at least one content row
     const headerOverhead = !isFirstFragment && headerRowCount > 0 ? headerRowsHeight : 0;
+    const usableHeight = availableHeight - headerOverhead;
 
-    // Calculate how many rows fit (excluding header rows which are prepended separately)
-    let rowsHeight = 0;
-    let fittingRows = 0;
+    const slices: ResolvedTableRowSlice[] = [];
+    let usedHeight = 0;
+    let nextRowIndex = currentRowIndex;
+    let nextRowOffset = currentRowOffset;
 
-    for (let j = currentRowIndex; j < rows.length; j++) {
-      const rowHeight = rows[j].height;
-      const totalWithRow = rowsHeight + rowHeight + headerOverhead;
+    while (nextRowIndex < rows.length) {
+      const rowMeasure = rows[nextRowIndex]!;
+      const sourceRow = block.rows[nextRowIndex];
+      const rowStart = nextRowOffset;
+      const remainingRowHeight = rowMeasure.height - rowStart;
+      const spaceLeft = usableHeight - usedHeight;
 
-      if (totalWithRow <= availableHeight || fittingRows === 0) {
-        rowsHeight += rowHeight;
-        fittingRows++;
+      if (remainingRowHeight <= spaceLeft + 0.01) {
+        slices.push({
+          rowIndex: nextRowIndex,
+          startOffset: rowStart,
+          endOffset: rowMeasure.height,
+          top: usedHeight,
+          height: remainingRowHeight,
+        });
+        usedHeight += remainingRowHeight;
+        nextRowIndex++;
+        nextRowOffset = 0;
+        continue;
+      }
+
+      // Row does not fit completely. If it is splittable, cut it at the
+      // largest text-line boundary that fits in the remaining space.
+      if (sourceRow && canSplitTableRow(sourceRow, rowMeasure) && spaceLeft > 0.5) {
+        const cutOffset = computeTableRowCutHeight(
+          sourceRow,
+          rowMeasure,
+          rowStart,
+          rowStart + spaceLeft
+        );
+        if (cutOffset > rowStart + 0.5) {
+          const sliceHeight = cutOffset - rowStart;
+          slices.push({
+            rowIndex: nextRowIndex,
+            startOffset: rowStart,
+            endOffset: cutOffset,
+            top: usedHeight,
+            height: sliceHeight,
+          });
+          usedHeight += sliceHeight;
+          nextRowOffset = cutOffset;
+        }
+      }
+      break;
+    }
+
+    if (slices.length === 0) {
+      // Nothing from the current row position fits on this page. If the page
+      // is already empty (or this is the first fragment), fall back to placing
+      // the whole row with overflow — mirrors the old atomic-row behavior.
+      if (isFirstFragment || state.cursorY <= state.topMargin + 0.01) {
+        const rowHeight = rows[currentRowIndex]!.height - currentRowOffset;
+        slices.push({
+          rowIndex: currentRowIndex,
+          startOffset: currentRowOffset,
+          endOffset: rows[currentRowIndex]!.height,
+          top: 0,
+          height: rowHeight,
+        });
+        usedHeight = rowHeight;
+        nextRowIndex = currentRowIndex + 1;
+        nextRowOffset = 0;
       } else {
-        break;
+        paginator.ensureFits(rows[currentRowIndex]!.height - currentRowOffset + headerOverhead);
+        continue;
       }
     }
 
-    // Total fragment height includes header rows for continuation fragments
-    const fragmentHeight = rowsHeight + headerOverhead;
-
-    // Create fragment for these rows
-    const isLastFragment = currentRowIndex + fittingRows >= rows.length;
+    const firstSlice = slices[0]!;
+    const lastSlice = slices[slices.length - 1]!;
+    const fragmentHeight = usedHeight + headerOverhead;
+    const continuesOnNext = nextRowIndex < rows.length;
+    const allFullRows = slices.every(
+      (slice) =>
+        slice.startOffset <= 0.01 && slice.endOffset >= (rows[slice.rowIndex]?.height ?? 0) - 0.01
+    );
 
     // Calculate x position based on table justification and indent
     let desiredX = paginator.getColumnX(state.columnIndex);
@@ -829,26 +898,38 @@ function layoutTable(
       y: 0, // Will be set by addFragment
       width: measure.totalWidth,
       height: fragmentHeight,
-      fromRow: currentRowIndex,
-      toRow: currentRowIndex + fittingRows,
+      fromRow: firstSlice.rowIndex,
+      toRow: lastSlice.rowIndex + 1,
       pmStart: block.pmStart,
       pmEnd: block.pmEnd,
       continuesFromPrev: !isFirstFragment,
-      continuesOnNext: !isLastFragment,
+      continuesOnNext,
       headerRowCount: !isFirstFragment && headerRowCount > 0 ? headerRowCount : undefined,
+      ...(allFullRows
+        ? {}
+        : {
+            rowSlices: slices.map(({ rowIndex, startOffset, endOffset }) => ({
+              rowIndex,
+              startOffset,
+              endOffset,
+            })),
+          }),
     };
 
     const result = paginator.addFragment(fragment, fragmentHeight, 0, 0);
     fragment.y = result.y;
     fragment.x = desiredX;
 
-    currentRowIndex += fittingRows;
+    currentRowIndex = nextRowIndex;
+    currentRowOffset = nextRowOffset;
 
-    // If more rows remain, advance to next column/page
-    if (currentRowIndex < rows.length) {
+    // If more rows/remainder remain, advance to next column/page
+    if (continuesOnNext) {
       // Need space for at least one content row plus repeated header rows
       const nextRowHeight =
-        rows[currentRowIndex].height + (headerRowCount > 0 ? headerRowsHeight : 0);
+        rows[currentRowIndex]!.height -
+        currentRowOffset +
+        (headerRowCount > 0 ? headerRowsHeight : 0);
       paginator.ensureFits(nextRowHeight);
     }
   }
@@ -1287,3 +1368,10 @@ export {
 export type { SectionState, BreakDecision } from './section-breaks';
 export type { FootnoteContent } from './types';
 export { findPageIndexContainingPmPos } from './findPageIndexContainingPmPos';
+export {
+  getTableFragmentRowSlices,
+  canSplitTableRow,
+  computeTableRowCutHeight,
+  tableCellBlockHeight,
+} from './tableRowSlices';
+export type { ResolvedTableRowSlice } from './tableRowSlices';
