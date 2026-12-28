@@ -35,7 +35,7 @@
 
 import JSZip from 'jszip';
 import type { Document } from '../types/document';
-import type { BlockContent, HeaderFooter, Image, Hyperlink } from '../types/content';
+import type { BlockContent, Comment, HeaderFooter, Image, Hyperlink } from '../types/content';
 import { serializeDocument } from './serializer/documentSerializer';
 import { serializeHeaderFooter } from './serializer/headerFooterSerializer';
 import { replaceFootnotesInXml, replaceEndnotesInXml } from './serializer/footnoteSerializer';
@@ -46,6 +46,7 @@ import {
   serializeCommentsExtensible,
 } from './serializer/commentSerializer';
 import { RELATIONSHIP_TYPES } from './relsParser';
+import { parseComments } from './commentParser';
 import { type RawDocxContent } from './unzip';
 import { escapeXml } from './serializer/xmlUtils';
 import { applyCorePropertiesToXml, EMPTY_CORE_PROPERTIES_XML } from './corePropertiesParser';
@@ -66,48 +67,261 @@ export function findMaxRId(relsXml: string): number {
 // COMMENTS SERIALIZATION
 // ============================================================================
 
-async function serializeCommentsToZip(
+export interface CommentPartSpec {
+  path: string;
+  partName: string;
+  contentType: string;
+  target: string;
+  relType: string;
+}
+
+export const COMMENT_PART_SPECS: CommentPartSpec[] = [
+  {
+    path: 'word/comments.xml',
+    partName: '/word/comments.xml',
+    contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml',
+    target: 'comments.xml',
+    relType: RELATIONSHIP_TYPES.comments,
+  },
+  {
+    path: 'word/commentsExtended.xml',
+    partName: '/word/commentsExtended.xml',
+    contentType:
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtended+xml',
+    target: 'commentsExtended.xml',
+    relType: RELATIONSHIP_TYPES.commentsExtended,
+  },
+  {
+    path: 'word/commentsIds.xml',
+    partName: '/word/commentsIds.xml',
+    contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.commentsIds+xml',
+    target: 'commentsIds.xml',
+    relType: RELATIONSHIP_TYPES.commentsIds,
+  },
+  {
+    path: 'word/commentsExtensible.xml',
+    partName: '/word/commentsExtensible.xml',
+    contentType:
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtensible+xml',
+    target: 'commentsExtensible.xml',
+    relType: RELATIONSHIP_TYPES.commentsExtensible,
+  },
+];
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hasContentTypeOverride(ctXml: string, partName: string): boolean {
+  return new RegExp(`<Override\\b[^>]*\\bPartName="${escapeRegExp(partName)}"`).test(ctXml);
+}
+
+function ensureContentTypeOverride(ctXml: string, partName: string, contentType: string): string {
+  if (hasContentTypeOverride(ctXml, partName)) return ctXml;
+  return ctXml.replace(
+    '</Types>',
+    `<Override PartName="${partName}" ContentType="${contentType}"/></Types>`
+  );
+}
+
+function removeContentTypeOverride(ctXml: string, partName: string): string {
+  const re = new RegExp(`<Override\\b[^>]*\\bPartName="${escapeRegExp(partName)}"[^>]*/>`, 'gi');
+  return ctXml.replace(re, '');
+}
+
+function hasCommentRelationship(relsXml: string, spec: CommentPartSpec): boolean {
+  const targetRe = new RegExp(
+    `<Relationship\\b[^>]*\\bTarget="(?:/word/)?${escapeRegExp(spec.target)}"`
+  );
+  const typeRe = new RegExp(`<Relationship\\b[^>]*\\bType="${escapeRegExp(spec.relType)}"`);
+  return targetRe.test(relsXml) || typeRe.test(relsXml);
+}
+
+function ensureCommentRelationship(relsXml: string, spec: CommentPartSpec): string {
+  if (hasCommentRelationship(relsXml, spec)) return relsXml;
+  const newRId = `rId${findMaxRId(relsXml) + 1}`;
+  return relsXml.replace(
+    '</Relationships>',
+    `<Relationship Id="${newRId}" Type="${spec.relType}" Target="${spec.target}"/></Relationships>`
+  );
+}
+
+function removeCommentRelationships(relsXml: string, spec: CommentPartSpec): string {
+  const targetRe = new RegExp(`\\bTarget="(?:/word/)?${escapeRegExp(spec.target)}"`);
+  const typeAttr = `Type="${spec.relType}"`;
+  return relsXml.replace(/<Relationship\b[^>]*\/>/gi, (element) => {
+    return targetRe.test(element) || element.includes(typeAttr) ? '' : element;
+  });
+}
+
+async function syncCommentMetadata(
+  zip: JSZip,
+  compressionLevel: number,
+  existingParts: Set<string>
+): Promise<void> {
+  const ctFile = zip.file('[Content_Types].xml');
+  if (ctFile) {
+    const originalCtXml = await ctFile.async('text');
+    let ctXml = originalCtXml;
+    for (const spec of COMMENT_PART_SPECS) {
+      ctXml = existingParts.has(spec.path)
+        ? ensureContentTypeOverride(ctXml, spec.partName, spec.contentType)
+        : removeContentTypeOverride(ctXml, spec.partName);
+    }
+    if (ctXml !== originalCtXml) {
+      zip.file('[Content_Types].xml', ctXml, {
+        compression: 'DEFLATE',
+        compressionOptions: { level: compressionLevel },
+      });
+    }
+  }
+
+  const relsPath = 'word/_rels/document.xml.rels';
+  const relsFile = zip.file(relsPath);
+  if (relsFile) {
+    const originalRelsXml = await relsFile.async('text');
+    let relsXml = originalRelsXml;
+    for (const spec of COMMENT_PART_SPECS) {
+      relsXml = existingParts.has(spec.path)
+        ? ensureCommentRelationship(relsXml, spec)
+        : removeCommentRelationships(relsXml, spec);
+    }
+    if (relsXml !== originalRelsXml) {
+      zip.file(relsPath, relsXml, {
+        compression: 'DEFLATE',
+        compressionOptions: { level: compressionLevel },
+      });
+    }
+  }
+}
+
+function collectCommentMarkerIdsFromContent(blocks: BlockContent[]): Set<number> {
+  const ids = new Set<number>();
+  const seen = new WeakSet<object>();
+  const visit = (value: unknown, depth: number): void => {
+    if (depth > 24 || !value || typeof value !== 'object') return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, depth + 1);
+      return;
+    }
+    if (seen.has(value)) return;
+    seen.add(value);
+    const record = value as Record<string, unknown>;
+    if (
+      (record.type === 'commentRangeStart' || record.type === 'commentRangeEnd') &&
+      typeof record.id === 'number' &&
+      Number.isFinite(record.id)
+    ) {
+      ids.add(record.id);
+      return;
+    }
+    if (Array.isArray(record.content)) visit(record.content, depth + 1);
+    if (Array.isArray(record.rows)) visit(record.rows, depth + 1);
+    if (Array.isArray(record.cells)) visit(record.cells, depth + 1);
+  };
+  visit(blocks, 0);
+  return ids;
+}
+
+/**
+ * Ensure every comment-range ID present in the document body has a definition
+ * in `doc.package.document.comments`. If a caller hands us an inconsistent
+ * document (body anchors but missing comment array entries), recover from the
+ * original package's comments.xml by ID first; only synthesize an empty
+ * placeholder if the original has no definition either, so saves never emit
+ * document.xml markers whose w:id is absent from comments.xml.
+ */
+export async function reconcileCommentDefinitions(
+  doc: Document,
+  originalZip?: JSZip | null
+): Promise<void> {
+  const markerIds = collectCommentMarkerIdsFromContent(doc.package.document.content);
+  if (markerIds.size === 0) return;
+
+  const existingComments = doc.package.document.comments ?? [];
+  const existingIds = new Set(existingComments.map((c) => c.id));
+  const missingIds = [...markerIds].filter((id) => !existingIds.has(id));
+  if (missingIds.length === 0) return;
+
+  const recoveredById = new Map<number, Comment>();
+  if (originalZip) {
+    const commentsFile = originalZip.file('word/comments.xml');
+    if (commentsFile) {
+      try {
+        const commentsXml = await commentsFile.async('text');
+        const extendedFile = originalZip.file('word/commentsExtended.xml');
+        const extensibleFile = originalZip.file('word/commentsExtensible.xml');
+        const parsed = parseComments(
+          commentsXml,
+          null,
+          doc.package.theme ?? null,
+          doc.package.relationships ?? new Map(),
+          doc.package.media ?? new Map(),
+          extensibleFile ? await extensibleFile.async('text') : null,
+          extendedFile ? await extendedFile.async('text') : null
+        );
+        for (const comment of parsed) recoveredById.set(comment.id, comment);
+      } catch {
+        // Ignore malformed original comments.xml and fall back to placeholders.
+      }
+    }
+  }
+
+  const additions: Comment[] = missingIds.map(
+    (id) =>
+      recoveredById.get(id) ?? {
+        id,
+        author: 'Unknown',
+        content: [],
+      }
+  );
+  doc.package.document.comments = [...existingComments, ...additions];
+}
+
+/**
+ * Write (or remove) all comment parts and keep [Content_Types].xml and
+ * word/_rels/document.xml.rels in sync. Used by both full and selective save
+ * so neither path can leave stale comment definitions or orphan body anchors.
+ */
+export async function syncCommentPartsToZip(
   doc: Document,
   zip: JSZip,
   compressionLevel: number
 ): Promise<void> {
-  const comments = doc.package.document.comments;
-  if (!comments || comments.length === 0) return;
-
-  const { xml: commentsXml, paraInfos } = serializeCommentsWithInfo(comments);
-  zip.file('word/comments.xml', commentsXml, {
-    compression: 'DEFLATE',
-    compressionOptions: { level: compressionLevel },
-  });
-
-  // Write commentsExtended.xml for reply threading (Word/Google Docs interop)
-  const extendedXml = serializeCommentsExtended(paraInfos);
-  if (extendedXml) {
-    zip.file('word/commentsExtended.xml', extendedXml, {
+  const comments = doc.package.document.comments ?? [];
+  const writtenPaths = new Set<string>();
+  const write = (path: string, content: string): void => {
+    zip.file(path, content, {
       compression: 'DEFLATE',
       compressionOptions: { level: compressionLevel },
     });
+    writtenPaths.add(path);
+  };
+
+  if (comments.length > 0) {
+    const { xml: commentsXml, paraInfos } = serializeCommentsWithInfo(comments);
+    write('word/comments.xml', commentsXml);
+
+    const extendedXml = serializeCommentsExtended(paraInfos);
+    if (extendedXml) write('word/commentsExtended.xml', extendedXml);
+
+    const idsXml = serializeCommentsIds(paraInfos);
+    if (idsXml) write('word/commentsIds.xml', idsXml);
+
+    const extensibleXml = serializeCommentsExtensible(paraInfos, comments);
+    if (extensibleXml) write('word/commentsExtensible.xml', extensibleXml);
   }
 
-  // Write commentsIds.xml for stable IDs (Word Online needs this for replies)
-  const idsXml = serializeCommentsIds(paraInfos);
-  if (idsXml) {
-    zip.file('word/commentsIds.xml', idsXml, {
-      compression: 'DEFLATE',
-      compressionOptions: { level: compressionLevel },
-    });
+  // Remove stale comment parts — including all of them when the last comment
+  // was deleted — so old definitions can't resurrect on reload.
+  for (const path of Object.keys(zip.files)) {
+    const lower = path.toLowerCase();
+    if (lower.startsWith('word/comments') && lower.endsWith('.xml') && !writtenPaths.has(path)) {
+      zip.remove(path);
+    }
   }
 
-  // Write commentsExtensible.xml for UTC dates (Pages, Word 2016+)
-  const extensibleXml = serializeCommentsExtensible(paraInfos, comments);
-  if (extensibleXml) {
-    zip.file('word/commentsExtensible.xml', extensibleXml, {
-      compression: 'DEFLATE',
-      compressionOptions: { level: compressionLevel },
-    });
-  }
-
-  await ensureAllCommentParts(zip, compressionLevel);
+  await syncCommentMetadata(zip, compressionLevel, writtenPaths);
 }
 
 // ============================================================================
@@ -471,6 +685,10 @@ export async function repackDocx(doc: Document, options: RepackOptions = {}): Pr
     });
   }
 
+  // Recover any body comment range IDs missing from the comment array from
+  // the original package before serializing document.xml.
+  await reconcileCommentDefinitions(exportDocument, originalZip);
+
   // Process newly inserted images and hyperlinks across body + headers + footers.
   // Mutates rIds in-place so serializers emit correct references.
   const parts = collectParts(exportDocument);
@@ -516,6 +734,9 @@ export async function repackDocx(doc: Document, options: RepackOptions = {}): Pr
       }
     }
   }
+
+  // Serialize comments (or remove stale parts/rels/content-types if empty).
+  await syncCommentPartsToZip(exportDocument, newZip, compressionLevel);
 
   // Update docProps/core.xml. Two independent inputs are applied:
   //   1. User-editable fields from `pkg.properties` (set by the File →
@@ -598,6 +819,10 @@ export async function repackDocxFromRaw(
     });
   }
 
+  // Recover any body comment range IDs missing from the comment array from
+  // the original package before serializing document.xml.
+  await reconcileCommentDefinitions(exportDocument, rawContent.originalZip);
+
   // Process newly inserted images and hyperlinks across body + headers + footers.
   const parts = collectParts(exportDocument);
   await processNewImages(parts, newZip, compressionLevel);
@@ -641,8 +866,8 @@ export async function repackDocxFromRaw(
     }
   }
 
-  // Serialize comments
-  await serializeCommentsToZip(exportDocument, newZip, compressionLevel);
+  // Serialize comments (or remove stale parts/rels/content-types if empty).
+  await syncCommentPartsToZip(exportDocument, newZip, compressionLevel);
 
   // Optionally update core properties
   if (updateModifiedDate && rawContent.corePropsXml) {
@@ -761,85 +986,6 @@ async function ensureHeaderFooterParts(
       compression: 'DEFLATE',
       compressionOptions: { level: compressionLevel },
     });
-  }
-}
-
-/**
- * Ensure content types and relationships exist for all comment parts.
- * Reads each shared file once, applies all modifications, writes once.
- */
-async function ensureAllCommentParts(zip: JSZip, compressionLevel: number): Promise<void> {
-  const COMMENT_PARTS = [
-    {
-      partName: '/word/comments.xml',
-      contentType: COMMENTS_CONTENT_TYPE,
-      target: 'comments.xml',
-      relType: RELATIONSHIP_TYPES.comments,
-    },
-    {
-      partName: '/word/commentsExtended.xml',
-      contentType: COMMENTS_EXTENDED_CONTENT_TYPE,
-      target: 'commentsExtended.xml',
-      relType: RELATIONSHIP_TYPES.commentsExtended,
-    },
-    {
-      partName: '/word/commentsIds.xml',
-      contentType: COMMENTS_IDS_CONTENT_TYPE,
-      target: 'commentsIds.xml',
-      relType: RELATIONSHIP_TYPES.commentsIds,
-    },
-    {
-      partName: '/word/commentsExtensible.xml',
-      contentType: COMMENTS_EXTENSIBLE_CONTENT_TYPE,
-      target: 'commentsExtensible.xml',
-      relType: RELATIONSHIP_TYPES.commentsExtensible,
-    },
-  ];
-
-  // Content types — single read/write
-  const ctFile = zip.file('[Content_Types].xml');
-  if (ctFile) {
-    let ctXml = await ctFile.async('text');
-    let changed = false;
-    for (const { partName, contentType } of COMMENT_PARTS) {
-      if (!ctXml.includes(partName)) {
-        ctXml = ctXml.replace(
-          '</Types>',
-          `<Override PartName="${partName}" ContentType="${contentType}"/></Types>`
-        );
-        changed = true;
-      }
-    }
-    if (changed) {
-      zip.file('[Content_Types].xml', ctXml, {
-        compression: 'DEFLATE',
-        compressionOptions: { level: compressionLevel },
-      });
-    }
-  }
-
-  // Relationships — single read/write
-  const relsPath = 'word/_rels/document.xml.rels';
-  const relsFile = zip.file(relsPath);
-  if (relsFile) {
-    let relsXml = await relsFile.async('text');
-    let changed = false;
-    for (const { target, relType } of COMMENT_PARTS) {
-      if (!relsXml.includes(target)) {
-        const newRId = `rId${findMaxRId(relsXml) + 1}`;
-        relsXml = relsXml.replace(
-          '</Relationships>',
-          `<Relationship Id="${newRId}" Type="${relType}" Target="${target}"/></Relationships>`
-        );
-        changed = true;
-      }
-    }
-    if (changed) {
-      zip.file(relsPath, relsXml, {
-        compression: 'DEFLATE',
-        compressionOptions: { level: compressionLevel },
-      });
-    }
   }
 }
 
