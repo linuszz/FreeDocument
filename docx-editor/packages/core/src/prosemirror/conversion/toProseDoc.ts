@@ -118,15 +118,26 @@ export function toProseDoc(document: Document, options?: ToProseDocOptions): PMN
 
   for (const block of paragraphs) {
     if (block.type === 'paragraph') {
+      // A leading `<w:br w:type="page"/>` followed by visible text moves the
+      // paragraph itself to the next page (Word/WPS keep the break inside the
+      // paragraph, before the text). Emit the pageBreak node BEFORE the
+      // paragraph so the heading does not render on the previous page and
+      // leave an extra page behind.
+      const leadingBreak = paragraphLeadingForcedBreak(block);
+      if (leadingBreak) {
+        nodes.push(schema.node('pageBreak', { breakType: leadingBreak }));
+      }
       // Convert paragraph and extract text boxes as sibling nodes
       nodes.push(...convertParagraphWithTextBoxes(block, styleResolver));
       // If any run in this paragraph contains a forced page/column break, emit
       // a pageBreak node after. Column breaks (§17.3.3.1 `w:type="column"`) are
       // carried via the node's `breakType` attr so they aren't silently
       // collapsed into page breaks.
-      const forcedBreak = paragraphForcedBreakType(block);
-      if (forcedBreak) {
-        nodes.push(schema.node('pageBreak', { breakType: forcedBreak }));
+      if (!leadingBreak) {
+        const forcedBreak = paragraphForcedBreakType(block);
+        if (forcedBreak) {
+          nodes.push(schema.node('pageBreak', { breakType: forcedBreak }));
+        }
       }
     } else if (block.type === 'table') {
       const pmTable = convertTable(block, styleResolver, theme);
@@ -2217,6 +2228,59 @@ export function footnoteToProseDoc(
   options?: ToProseDocOptions & { theme?: Theme | null }
 ): PMNode {
   return headerFooterToProseDoc(content, options);
+}
+
+/**
+ * Returns the forced break type when a paragraph begins with a page/column
+ * break followed by visible content. Break-only paragraphs return null (their
+ * legacy empty-paragraph + trailing pageBreak behavior is preserved).
+ */
+function paragraphLeadingForcedBreak(paragraph: Paragraph): 'page' | 'column' | null {
+  const tokens: Array<'visible' | 'page' | 'column'> = [];
+  const visitRun = (run: Run): void => {
+    for (const content of run.content) {
+      if (content.type === 'text') {
+        if (content.text.length > 0) tokens.push('visible');
+      } else if (content.type === 'break') {
+        if (content.breakType === 'page') tokens.push('page');
+        else if (content.breakType === 'column') tokens.push('column');
+        else tokens.push('visible');
+      } else {
+        tokens.push('visible');
+      }
+    }
+  };
+  const visitItems = (items: Paragraph['content']): void => {
+    for (const item of items) {
+      if (item.type === 'run') {
+        visitRun(item as Run);
+      } else if (item.type === 'hyperlink') {
+        for (const child of (item as Hyperlink).children) {
+          if (child.type === 'run') visitRun(child as Run);
+        }
+      } else if (
+        item.type === 'insertion' ||
+        item.type === 'deletion' ||
+        item.type === 'moveFrom' ||
+        item.type === 'moveTo'
+      ) {
+        visitItems((item as { content: Paragraph['content'] }).content);
+      } else if (
+        item.type === 'bookmarkStart' ||
+        item.type === 'bookmarkEnd' ||
+        item.type === 'commentRangeStart' ||
+        item.type === 'commentRangeEnd'
+      ) {
+        continue;
+      } else {
+        tokens.push('visible');
+      }
+    }
+  };
+  visitItems(paragraph.content);
+  const first = tokens[0];
+  if (first !== 'page' && first !== 'column') return null;
+  return tokens.slice(1).includes('visible') ? first : null;
 }
 
 /**

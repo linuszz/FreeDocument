@@ -127,6 +127,53 @@ function followingTextWidthFor(runs: Run[], tabIndex: number): number {
 }
 
 /**
+ * Compute the x position (from the paragraph content-left edge) where the
+ * first text character starts after a list marker + its default tab suffix.
+ * Mirrors `calculateTabWidth` used by the painter (implicit tab stop at the
+ * left/hanging indent, then the document default tab grid).
+ */
+function computeListMarkerTextStartX(
+  attrs: NonNullable<ParagraphBlock['attrs']>,
+  indentLeft: number,
+  markerStyle: FontStyle
+): number {
+  const hanging = attrs.indent?.hanging ?? 0;
+  const markerPos = Math.max(0, indentLeft - hanging);
+  const markerWidth = measureTextWidth(attrs.listMarker ?? '', markerStyle);
+  const currentTwips = (markerPos + markerWidth) * 15;
+  const leftIndentTwips = Math.round(indentLeft * 15);
+  const defaultTwips =
+    attrs.defaultTabStop && attrs.defaultTabStop > 0 ? attrs.defaultTabStop : 720;
+
+  const stops = new Set<number>();
+  if (leftIndentTwips > 0) stops.add(leftIndentTwips);
+  let maxExplicit = leftIndentTwips;
+  for (const tab of attrs.tabs ?? []) {
+    if (tab.val === 'clear' || tab.val === 'bar') continue;
+    if (tab.pos >= leftIndentTwips) {
+      stops.add(tab.pos);
+      maxExplicit = Math.max(maxExplicit, tab.pos);
+    }
+  }
+  const anchor = Math.max(maxExplicit, leftIndentTwips);
+  const firstGrid = Math.floor(anchor / defaultTwips) * defaultTwips + defaultTwips;
+  for (let pos = firstGrid; pos <= anchor + 14400; pos += defaultTwips) {
+    // computeTabStops skips the implicit leftIndent position in the default grid
+    if (leftIndentTwips > 0 && Math.abs(pos - leftIndentTwips) < 20) continue;
+    stops.add(pos);
+  }
+
+  let nextStop = Infinity;
+  for (const pos of stops) {
+    if (pos > currentTwips && pos < nextStop) nextStop = pos;
+  }
+  if (!Number.isFinite(nextStop)) {
+    nextStop = (Math.floor(currentTwips / defaultTwips) + 1) * defaultTwips;
+  }
+  return nextStop / 15;
+}
+
+/**
  * Find the longest prefix of `text` that fits within `maxWidth` pixels.
  * Returns the number of characters that fit (at least 1 if `forceMin` is true).
  */
@@ -554,7 +601,19 @@ export function measureParagraph(
   const bodyContentWidth = Math.max(1, maxWidth - indentLeft - indentRight);
   // First line offset: positive = first-line indent (less space), negative = hanging (more space)
   // Subtracting gives correct width in both cases
-  const baseFirstLineWidth = Math.max(1, bodyContentWidth - firstLineOffset);
+  let baseFirstLineWidth = Math.max(1, bodyContentWidth - firstLineOffset);
+  // A list marker + default tab suffix occupies first-line space before the
+  // text. Without subtracting it, the first line measures ~27px too wide and
+  // fits 1-2 extra CJK glyphs vs Word/WPS (e.g. template heading/first lines).
+  if (attrs?.listMarker && !attrs.listMarkerHidden) {
+    const firstTextRun = runs.find((r): r is TextRun => r.kind === 'text');
+    const markerStyle: FontStyle = {
+      fontFamily: attrs.listMarkerFontFamily ?? firstTextRun?.fontFamily ?? attrs.defaultFontFamily,
+      fontSize: attrs.listMarkerFontSize ?? firstTextRun?.fontSize ?? attrs.defaultFontSize,
+    };
+    const markerTextStart = computeListMarkerTextStartX(attrs, indentLeft, markerStyle);
+    baseFirstLineWidth = Math.max(1, maxWidth - markerTextStart - indentRight);
+  }
 
   // Track cumulative height for floating zone calculations
   let cumulativeHeight = 0;

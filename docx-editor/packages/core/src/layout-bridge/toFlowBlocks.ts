@@ -1487,12 +1487,14 @@ function convertTableRow(
   });
 
   const attrs = node.attrs;
+  const originalRowFormatting = attrs._originalFormatting as { cantSplit?: boolean } | undefined;
   return {
     id: nextBlockId(),
     cells,
     height: attrs.height ? twipsToPixels(attrs.height as number) : undefined,
     heightRule: (attrs.heightRule as 'auto' | 'atLeast' | 'exact') ?? undefined,
     isHeader: attrs.isHeader as boolean | undefined,
+    cantSplit: originalRowFormatting?.cantSplit === true || undefined,
   };
 }
 

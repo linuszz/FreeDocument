@@ -34,6 +34,14 @@ import {
 } from './renderPage';
 import { renderParagraphFragment } from './renderParagraph';
 import { measureParagraph, type FloatingImageZone } from '../layout-bridge/measuring';
+import { getTableFragmentRowSlices, tableCellBlockHeight } from '../layout-engine/tableRowSlices';
+
+interface RowSliceRenderInfo {
+  startOffset: number;
+  endOffset: number;
+  /** Full row height before slicing (used for vertical alignment). */
+  rowHeight: number;
+}
 
 /**
  * CSS class names for table elements
@@ -205,7 +213,8 @@ function renderCellContent(
   cell: TableCell,
   cellMeasure: TableCellMeasure,
   context: RenderContext,
-  doc: Document
+  doc: Document,
+  slice?: RowSliceRenderInfo
 ): HTMLElement {
   const contentEl = doc.createElement('div');
   contentEl.className = TABLE_CLASS_NAMES.cellContent;
@@ -215,6 +224,94 @@ function renderCellContent(
   const padRight = cell.padding?.right ?? 7;
   const contentWidth = Math.max(0, cellMeasure.width - padLeft - padRight);
   contentEl.style.width = `${contentWidth}px`;
+
+  if (slice) {
+    // Split-row slice: render only the lines visible in this slice, positioned
+    // against the full row's vertical alignment so the continuation aligns with
+    // Word/WPS (e.g. a vertically-centred label stays at its full-row centre).
+    contentEl.style.position = 'absolute';
+    contentEl.style.left = `${padLeft}px`;
+    contentEl.style.top = '0';
+    contentEl.style.height = `${slice.endOffset - slice.startOffset}px`;
+    contentEl.style.overflow = 'hidden';
+
+    let contentHeight = 0;
+    for (let i = 0; i < cell.blocks.length; i++) {
+      contentHeight += tableCellBlockHeight(cell.blocks[i], cellMeasure.blocks[i]);
+    }
+    const padTop = cell.padding?.top ?? 0;
+    const padBottom = cell.padding?.bottom ?? 0;
+    const available = Math.max(0, slice.rowHeight - padTop - padBottom - contentHeight);
+    let contentTop = padTop;
+    if (cell.verticalAlign === 'center') contentTop += available / 2;
+    else if (cell.verticalAlign === 'bottom') contentTop += available;
+
+    let blockTop = contentTop;
+    for (let i = 0; i < cell.blocks.length; i++) {
+      const block = cell.blocks[i];
+      const blockMeasure = cellMeasure.blocks[i];
+      if (!block || !blockMeasure) continue;
+
+      if (block.kind === 'paragraph' && blockMeasure.kind === 'paragraph') {
+        const paragraphBlock = block as ParagraphBlock;
+        const paragraphMeasure = blockMeasure as ParagraphMeasure;
+        let lineY = blockTop;
+        let firstLine = -1;
+        let lastLine = -1;
+        let firstLineTop = 0;
+        for (let li = 0; li < paragraphMeasure.lines.length; li++) {
+          const line = paragraphMeasure.lines[li]!;
+          const lineTop = lineY;
+          const lineBottom = lineTop + line.lineHeight;
+          if (lineBottom > slice.startOffset + 0.01 && lineTop < slice.endOffset - 0.01) {
+            if (firstLine < 0) {
+              firstLine = li;
+              firstLineTop = lineTop;
+            }
+            lastLine = li;
+          }
+          lineY += line.lineHeight;
+        }
+        if (firstLine >= 0) {
+          let selectedHeight = 0;
+          for (let li = firstLine; li <= lastLine; li++) {
+            selectedHeight += paragraphMeasure.lines[li]?.lineHeight ?? 0;
+          }
+          const syntheticFragment: ParagraphFragment = {
+            kind: 'paragraph',
+            blockId: paragraphBlock.id,
+            x: 0,
+            y: 0,
+            width: contentWidth,
+            height: selectedHeight,
+            fromLine: firstLine,
+            toLine: lastLine + 1,
+            pmStart: paragraphBlock.pmStart,
+            pmEnd: paragraphBlock.pmEnd,
+            continuesFromPrev: firstLine > 0,
+            continuesOnNext: lastLine < paragraphMeasure.lines.length - 1,
+          };
+          const cellContext = { ...context, insideTableCell: true as const };
+          const fragEl = renderParagraphFragment(
+            syntheticFragment,
+            paragraphBlock,
+            paragraphMeasure,
+            cellContext,
+            { document: doc }
+          );
+          fragEl.style.position = 'absolute';
+          fragEl.style.left = '0';
+          fragEl.style.top = `${firstLineTop - slice.startOffset}px`;
+          fragEl.style.width = `${contentWidth}px`;
+          contentEl.appendChild(fragEl);
+        }
+        blockTop += Math.max(paragraphMeasure.totalHeight, lineY - blockTop);
+      } else {
+        blockTop += tableCellBlockHeight(block, blockMeasure);
+      }
+    }
+    return contentEl;
+  }
 
   // Extract floating images from cell paragraphs
   const cellFloatingImages = extractCellFloatingImages(cell, cellMeasure, contentWidth);
@@ -510,7 +607,8 @@ function renderTableCell(
    * last body row when wordCompat is on AND the cell has no bottom of its
    * own (i.e. no tblBorders, no lastRow style, no explicit nil).
    */
-  wordCompatClosingBorder?: CellBorderSpec
+  wordCompatClosingBorder?: CellBorderSpec,
+  slice?: RowSliceRenderInfo
 ): HTMLElement {
   const cellEl = doc.createElement('div');
   cellEl.className = TABLE_CLASS_NAMES.cell;
@@ -520,7 +618,8 @@ function renderTableCell(
   cellEl.style.left = `${x}px`;
   cellEl.style.top = '0';
   cellEl.style.width = `${cellMeasure.width}px`;
-  cellEl.style.height = `${rowHeight}px`;
+  const visibleHeight = slice ? Math.max(0, slice.endOffset - slice.startOffset) : rowHeight;
+  cellEl.style.height = `${visibleHeight}px`;
   cellEl.style.overflow = 'hidden';
   cellEl.style.boxSizing = 'border-box';
   // Use per-cell padding from DOCX margins, default to Word's visual rendering
@@ -528,7 +627,9 @@ function renderTableCell(
   const padRight = cell.padding?.right ?? 7;
   const padBottom = cell.padding?.bottom ?? 1;
   const padLeft = cell.padding?.left ?? 7;
-  cellEl.style.padding = `${padTop}px ${padRight}px ${padBottom}px ${padLeft}px`;
+  cellEl.style.padding = slice
+    ? `0px 0px 0px 0px`
+    : `${padTop}px ${padRight}px ${padBottom}px ${padLeft}px`;
 
   // Apply borders - use cell borders if available, otherwise no border
   if (cell.borders) {
@@ -586,8 +687,9 @@ function renderTableCell(
     cellEl.style.whiteSpace = 'nowrap';
   }
 
-  // Vertical alignment
-  if (cell.verticalAlign) {
+  // Vertical alignment (slice renderer positions content manually against the
+  // full row height, so flex centering would use the partial slice instead).
+  if (cell.verticalAlign && !slice) {
     cellEl.style.display = 'flex';
     cellEl.style.flexDirection = 'column';
     switch (cell.verticalAlign) {
@@ -604,7 +706,7 @@ function renderTableCell(
   }
 
   // Render cell content
-  const contentEl = renderCellContent(cell, cellMeasure, context, doc);
+  const contentEl = renderCellContent(cell, cellMeasure, context, doc, slice);
   cellEl.appendChild(contentEl);
 
   // Store PM positions for selection
@@ -651,7 +753,8 @@ function renderTableRow(
   spanningCells?: Map<string, SpanningCell>,
   rowYPositions?: number[],
   isFirstRowInFragment?: boolean,
-  wordCompatClosingBorders?: Array<CellBorderSpec | undefined>
+  wordCompatClosingBorders?: Array<CellBorderSpec | undefined>,
+  slice?: RowSliceRenderInfo
 ): HTMLElement {
   const rowEl = doc.createElement('div');
   rowEl.className = TABLE_CLASS_NAMES.row;
@@ -661,7 +764,7 @@ function renderTableRow(
   rowEl.style.left = '0';
   rowEl.style.top = `${y}px`;
   rowEl.style.width = '100%';
-  rowEl.style.height = `${rowMeasure.height}px`;
+  rowEl.style.height = `${slice ? slice.endOffset - slice.startOffset : rowMeasure.height}px`;
 
   // Data attributes
   rowEl.dataset.rowIndex = String(rowIndex);
@@ -726,7 +829,8 @@ function renderTableRow(
       { isFirstRow, isLastRow, isFirstCol, isLastCol },
       context,
       doc,
-      wordCompatClosingBorders?.[columnIndex]
+      wordCompatClosingBorders?.[columnIndex],
+      slice
     );
     cellEl.dataset.cellIndex = String(cellIndex);
     cellEl.dataset.columnIndex = String(columnIndex);
@@ -884,8 +988,12 @@ export function renderTableFragment(
     }
   }
 
-  // Render content rows from fragment.fromRow to fragment.toRow
-  for (let rowIndex = fragment.fromRow; rowIndex < fragment.toRow; rowIndex++) {
+  // Render visible row slices. Fragments containing only whole rows have an
+  // implicit fromRow..toRow range; split rows carry explicit rowSlices.
+  const rowSlices = getTableFragmentRowSlices(fragment, measure);
+  for (let sliceIndex = 0; sliceIndex < rowSlices.length; sliceIndex++) {
+    const slice = rowSlices[sliceIndex]!;
+    const rowIndex = slice.rowIndex;
     const row = block.rows[rowIndex];
     const rowMeasure = measure.rows[rowIndex];
 
@@ -895,7 +1003,16 @@ export function renderTableFragment(
     const isFirstRowInFragment =
       headerRowCount > 0 && fragment.continuesFromPrev
         ? false // header rows already drawn, content rows are not "first"
-        : fragment.continuesFromPrev && rowIndex === fragment.fromRow;
+        : fragment.continuesFromPrev && sliceIndex === 0;
+
+    const isPartial = slice.startOffset > 0.01 || slice.endOffset < rowMeasure.height - 0.01;
+    const sliceInfo: RowSliceRenderInfo | undefined = isPartial
+      ? {
+          startOffset: slice.startOffset,
+          endOffset: slice.endOffset,
+          rowHeight: rowMeasure.height,
+        }
+      : undefined;
 
     const rowEl = renderTableRow(
       row,
@@ -909,20 +1026,25 @@ export function renderTableFragment(
       spanningCells,
       rowYPositions,
       isFirstRowInFragment,
-      wordCompatClosingBorders
+      wordCompatClosingBorders,
+      sliceInfo
     );
 
     tableEl.appendChild(rowEl);
-    y += rowMeasure.height;
+    y += slice.height;
   }
 
-  // Add row resize handles at each row boundary (between consecutive rows)
+  // Add row resize handles at each full-row boundary (between consecutive rows)
   let handleY = 0;
-  for (let rowIdx = fragment.fromRow; rowIdx < fragment.toRow; rowIdx++) {
-    handleY += measure.rows[rowIdx]?.height ?? 0;
-
-    // Don't add a handle after the last row in this fragment (unless it's the table's last row — that's the bottom edge)
-    if (rowIdx < fragment.toRow - 1) {
+  for (let sliceIndex = 0; sliceIndex < rowSlices.length; sliceIndex++) {
+    const slice = rowSlices[sliceIndex]!;
+    handleY += slice.height;
+    const nextSlice = rowSlices[sliceIndex + 1];
+    const rowMeasure = measure.rows[slice.rowIndex];
+    const rowFullyShown =
+      rowMeasure && slice.startOffset <= 0.01 && slice.endOffset >= rowMeasure.height - 0.01;
+    const nextStartsAtRowTop = !nextSlice || nextSlice.startOffset <= 0.01;
+    if (rowFullyShown && nextSlice && nextStartsAtRowTop) {
       const rowHandle = doc.createElement('div');
       rowHandle.className = TABLE_CLASS_NAMES.rowResizeHandle;
       rowHandle.style.position = 'absolute';
@@ -932,7 +1054,7 @@ export function renderTableFragment(
       rowHandle.style.height = '6px';
       rowHandle.style.cursor = 'row-resize';
       rowHandle.style.zIndex = '10';
-      rowHandle.dataset.rowIndex = String(rowIdx);
+      rowHandle.dataset.rowIndex = String(slice.rowIndex);
       rowHandle.dataset.tableBlockId = String(fragment.blockId);
       if (fragment.pmStart !== undefined) {
         rowHandle.dataset.tablePmStart = String(fragment.pmStart);
@@ -941,8 +1063,14 @@ export function renderTableFragment(
     }
   }
 
+  const lastSlice = rowSlices[rowSlices.length - 1];
+  const endsAtTableEnd =
+    !!lastSlice &&
+    lastSlice.rowIndex === block.rows.length - 1 &&
+    lastSlice.endOffset >= (measure.rows[lastSlice.rowIndex]?.height ?? 0) - 0.01;
+
   // Bottom edge handle (only on fragments containing the last row)
-  if (fragment.toRow === block.rows.length) {
+  if (endsAtTableEnd) {
     const bottomHandle = doc.createElement('div');
     bottomHandle.className = TABLE_CLASS_NAMES.tableEdgeHandleBottom;
     bottomHandle.style.position = 'absolute';
@@ -962,7 +1090,7 @@ export function renderTableFragment(
   }
 
   // Right edge handle (only on fragments containing the last row)
-  if (fragment.toRow === block.rows.length) {
+  if (endsAtTableEnd) {
     const totalWidth = measure.columnWidths.reduce((w, cw) => w + cw, 0);
     const rightHandle = doc.createElement('div');
     rightHandle.className = TABLE_CLASS_NAMES.tableEdgeHandleRight;
