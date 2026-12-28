@@ -14,9 +14,9 @@
     <title>FreeDocument — Word-flavored web document editor · Open source</title>
     <meta
       name="description"
-      content="Open-source web .docx editor with real-time co-editing via a stateless Go gateway. ProseMirror with an OOXML-preserving model. Open a Word document, edit it in the browser, save it back as .docx. Apache-2.0 + MIT."
+      content="FreeDocument — open-source web .docx editor with real-time co-editing via a Node collab server (Hocuspocus + Yjs). ProseMirror with an OOXML-preserving model. Open a Word document, edit it in the browser, save it back as .docx. Apache-2.0 + MIT."
     />
-    <meta name="author" content="Sachin Sarwa" />
+    <meta name="author" content="FreeDocument contributors" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="color-scheme" content="light dark" />
 
@@ -37,17 +37,14 @@
     <meta property="og:title" content="FreeDocument — Word-flavored web document editor" />
     <meta
       property="og:description"
-      content="Open .docx in the browser, edit like the web, save back. Real-time co-editing via a stateless Go gateway. ProseMirror + OOXML-preserving model. Open source."
+      content="Open .docx in the browser, edit like the web, save back. Real-time co-editing via a Node collab server (Hocuspocus + Yjs). ProseMirror + OOXML-preserving model. Open source."
     />
     <meta property="og:url" content="https://linuszz.github.io/FreeDocument/" />
     <meta property="og:image" content="https://linuszz.github.io/FreeDocument/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="FreeDocument — Word-flavored web document editor by Sachin Sarwa"
-    />
+    <meta property="og:image:alt" content="FreeDocument — Word-flavored web document editor" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X card -->
@@ -67,7 +64,7 @@
     />
     <meta
       name="keywords"
-      content="web document editor, .docx editor, Word for the web, open-source document editor, real-time document editing, collaborative .docx, ProseMirror, OOXML, Yjs, y-prosemirror, Go gateway, stateless backend, WOPI, eigenpal docx-editor, Apache-2.0, MIT, FreeDocument, Sachin Sarwa"
+      content="web document editor, .docx editor, Word for the web, open-source document editor, real-time document editing, collaborative .docx, ProseMirror, OOXML, Yjs, y-prosemirror, Node collab server, Hocuspocus, stateless backend, WOPI, eigenpal docx-editor, Apache-2.0, MIT, FreeDocument"
     />
 
     <link rel="canonical" href="https://linuszz.github.io/FreeDocument/" />
@@ -97,14 +94,14 @@
             "@type": "SoftwareApplication",
             "@id": "https://linuszz.github.io/FreeDocument/#app",
             "name": "FreeDocument",
-            "alternateName": "casual-editor",
+            "alternateName": "freedocument",
             "applicationCategory": "BusinessApplication",
             "applicationSubCategory": "WordProcessor",
             "operatingSystem": "Web Browser, Docker (Linux/amd64, Linux/arm64)",
             "url": "https://linuszz.github.io/FreeDocument/",
             "codeRepository": "https://github.com/linuszz/FreeDocument",
             "license": "https://www.apache.org/licenses/LICENSE-2.0",
-            "description": "Open-source, real-time collaborative .docx editor. ProseMirror with an OOXML-preserving model; React + Bun on the frontend; Go for the stateless WebSocket gateway implementing the y-websocket protocol. Document persistence is delegated to a pluggable host integration (inline for v0; WOPI / JWT-API later).",
+            "description": "Open-source, real-time collaborative .docx editor. ProseMirror with an OOXML-preserving model; React + Bun on the frontend; Node collab server (Hocuspocus + Yjs on Fastify) for real-time sync. Document persistence is delegated to a pluggable host integration (inline share-link rooms; WOPI / JWT-API).",
             "image": "https://linuszz.github.io/FreeDocument/og.png",
             "screenshot": "https://linuszz.github.io/FreeDocument/og.png",
             "offers": {
@@ -119,22 +116,22 @@
             "featureList": [
               "Open and save native .docx files",
               "Real-time multi-user co-editing via Yjs and y-prosemirror",
-              "Stateless Go gateway — no DB, no on-disk update log",
+              "Node collab server (Hocuspocus + Yjs on Fastify) — in-memory rooms, no DB required",
               "ProseMirror with an OOXML-preserving model (forked from eigenpal/docx-editor, MIT)",
               "14-template home gallery with real first-page PNG previews",
               "Word-compat heuristics behind an opt-in flag (e.g. last-row closing border)",
               "Three-way fidelity harness vs LibreOffice and OnlyOffice DocumentBuilder",
               "Per-tag round-trip audit in CI",
-              "Pluggable host integration (inline / WOPI / JWT-API behind a single Go interface)"
+              "Pluggable host integration (share-link rooms / WOPI / JWT-API)"
             ],
             "softwareRequirements": "Modern desktop browser. Docker 20+ for self-hosting the collab image.",
             "isAccessibleForFree": true,
-            "keywords": "docx editor, word processor, open source, real-time, collaborative, ProseMirror, Yjs, Go, OOXML"
+            "keywords": "docx editor, word processor, open source, real-time, collaborative, ProseMirror, Yjs, Hocuspocus, OOXML"
           },
           {
-            "@type": "Person",
+            "@type": "Organization",
             "@id": "https://github.com/linuszz/FreeDocument/#person",
-            "name": "Sachin Sarwa",
+            "name": "FreeDocument",
             "url": "https://github.com/linuszz/FreeDocument/",
             "sameAs": ["https://github.com/linuszz", "https://hub.docker.com/u/freedocument"]
           },

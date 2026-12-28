@@ -243,7 +243,7 @@ const SAMPLE_BODY = [
   h('Welcome to FreeDocument', 1),
   p([
     r(
-      'A casual, real-time collaborative .docx editor — built for the browser. Open Word documents, edit them in place, and save them back as .docx.'
+      'A real-time collaborative .docx editor — built for the browser. Open Word documents, edit them in place, and save them back as .docx.'
     ),
   ]),
   h('What you can do', 2),
@@ -596,7 +596,7 @@ const STATUS_BODY = [
   h('In flight', 2),
   bullet([r('Go gateway scaffolding — WS frame parser landing Monday')]),
   bullet([r('Real Sample / Resume / Letter / Meeting / Proposal templates authored')]),
-  bullet([r('Demo Pages deploy now points at doc.schnsrw.live (DNS propagated)')]),
+  bullet([r('Demo Pages deploy now points at linuszz.github.io/FreeDocument')]),
   h('Blockers', 2),
   bullet([
     r(
@@ -653,13 +653,13 @@ const PRESS_BODY = [
   h('Availability', 2),
   p([
     r(
-      'FreeDocument is available immediately as a hosted demo at doc.schnsrw.live and as a Docker image bundling the editor with the real-time gateway. The project is MIT-licensed and developed openly on GitHub.'
+      'FreeDocument is available immediately as a hosted demo at linuszz.github.io/FreeDocument/ and as a Docker image bundling the editor with the Node collab server. The project is open source and developed openly on GitHub.'
     ),
   ]),
   h('About FreeDocument', 2),
   p([
     r(
-      'FreeDocument is an open-source initiative focused on bringing Microsoft Word fidelity to the web. The project builds on the eigenpal/docx-editor codebase and ships under the MIT license.'
+      'FreeDocument is an open-source project focused on bringing Microsoft Word fidelity to the web. It builds on the eigenpal/docx-editor codebase (MIT) and ships under Apache-2.0 with MIT attribution preserved.'
     ),
   ]),
   p([r('# # #', { color: '64748B' })], { align: 'center' }),

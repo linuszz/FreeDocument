@@ -884,12 +884,12 @@ export function Home({
         <div style={styles.brandRow}>
           <img src={assetUrl('/logo.svg')} alt="" style={styles.brandLogo} aria-hidden="true" />
           <div style={styles.brandName}>
-            Casual <span style={{ color: COLORS.brand }}>Editor</span>
+            Free<span style={{ color: COLORS.brand }}>Document</span>
           </div>
         </div>
         <div style={styles.topRight}>
           <a
-            href="https://github.com/schnsrw/docx"
+            href="https://github.com/linuszz/FreeDocument"
             target="_blank"
             rel="noopener noreferrer"
             style={styles.topLink}
@@ -1188,12 +1188,12 @@ export function Home({
       <footer style={{ ...styles.footer, ...(isMobile && mobile.footer) }}>
         <span>{t('home.footerCredit')}</span>
         <a
-          href="https://github.com/schnsrw/docx"
+          href="https://github.com/linuszz/FreeDocument"
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: COLORS.inkMuted, textDecoration: 'none' }}
         >
-          schnsrw/docx
+          linuszz/FreeDocument
         </a>
       </footer>
     </div>

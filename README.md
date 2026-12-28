@@ -28,7 +28,7 @@
 
 FreeDocument is a **self-hostable, browser-based `.docx` editor** that looks and behaves like Microsoft Word — ribbon-style toolbar, paginated WYSIWYG layout, file-centric workflow — with **real-time multi-user co-editing** built in. Upload a `.docx`, share a link, edit together instantly. **No accounts, no Microsoft / Google login, no lock-in.** One Docker container running the **Node collab server** (Hocuspocus + Yjs), in-memory rooms.
 
-Sister projects: [FreeDocument Sheets](https://github.com/linuszz/sheets) (`.xlsx`) and [FreeDocument Slides](https://github.com/linuszz/slides) (`.pptx`).
+The wider FreeDocument family also includes FreeDocument Sheets (`.xlsx`) and FreeDocument Slides (`.pptx`).
 
 ---
 
