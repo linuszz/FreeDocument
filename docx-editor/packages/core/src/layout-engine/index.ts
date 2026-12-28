@@ -17,6 +17,7 @@ import type {
   Measure,
   Layout,
   LayoutOptions,
+  Page,
   PageMargins,
   ColumnLayout,
   ParagraphBlock,
@@ -349,6 +350,32 @@ export function layoutDocument(
   // correctly anchored to the paragraph top. Undefined until the first
   // paragraph lays out.
   let lastParagraphTopY: number | undefined;
+
+  // Floating tables with `w:tblpPr/@w:vertAnchor="text"` are anchored to the
+  // paragraph that FOLLOWS the table (ECMA-376 floating table anchor), not to
+  // the current flow cursor where the table happens to be encountered. Word /
+  // WPS lay that following paragraph first and place the table at
+  // `paragraphTop + tblpY`; placing it at `marginTop + tblpY` on the cursor's
+  // current page pulled signature tables onto an earlier page and made them
+  // overlap body text (template-383). Defer these tables until their anchor
+  // paragraph is laid out.
+  const deferredFloatingTables = new Map<number, number[]>();
+  const deferredTableIndices = new Set<number>();
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (b.kind !== 'table' || !b.floating || b.floating.vertAnchor !== 'text') continue;
+    let anchorIndex = i + 1;
+    while (anchorIndex < blocks.length && blocks[anchorIndex].kind !== 'paragraph') {
+      anchorIndex++;
+    }
+    if (anchorIndex < blocks.length) {
+      const list = deferredFloatingTables.get(anchorIndex);
+      if (list) list.push(i);
+      else deferredFloatingTables.set(anchorIndex, [i]);
+      deferredTableIndices.add(i);
+    }
+  }
+
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
     const measure = measures[i];
@@ -381,24 +408,70 @@ export function layoutDocument(
 
     switch (block.kind) {
       case 'paragraph': {
-        const fragsBefore = paginator.getCurrentState().page.fragments.length;
+        const pageBefore = paginator.getCurrentState().page;
+        const pageIndexBefore = paginator.pages.indexOf(pageBefore);
         layoutParagraph(
           block,
           measure as ParagraphMeasure,
           paginator,
           paginator.getCurrentColumnContentWidth()
         );
-        // Record the paragraph's first-fragment top so a following
-        // paragraph-relative anchored textbox can share the same anchor base
-        // as the float-image path (which reads `fragment.y`).
-        const fragsAfter = paginator.getCurrentState().page.fragments;
-        if (fragsAfter.length > fragsBefore) {
-          lastParagraphTopY = fragsAfter[fragsBefore].y;
+        // Find the paragraph's first fragment (fromLine 0). It can land on a
+        // page after `pageBefore` when the whole paragraph is pushed by
+        // keepLines / widow control / an internal page break.
+        let anchorPage = paginator.getCurrentState().page;
+        let anchorY: number | undefined;
+        for (let pi = Math.max(0, pageIndexBefore); pi < paginator.pages.length; pi++) {
+          const pg = paginator.pages[pi];
+          const frag = pg.fragments.find(
+            (f) =>
+              f.kind === 'paragraph' &&
+              f.blockId === block.id &&
+              (f as ParagraphFragment).fromLine === 0
+          ) as ParagraphFragment | undefined;
+          if (frag) {
+            anchorPage = pg;
+            anchorY = frag.y;
+            break;
+          }
+        }
+        // Fallback for an empty paragraph that produced no fromLine-0 fragment.
+        if (anchorY === undefined) {
+          const currentPage = paginator.getCurrentState().page;
+          if (currentPage === pageBefore) {
+            const frag = currentPage.fragments.find(
+              (f) => f.kind === 'paragraph' && f.blockId === block.id
+            ) as ParagraphFragment | undefined;
+            if (frag) {
+              anchorPage = currentPage;
+              anchorY = frag.y;
+            }
+          }
+        }
+        if (anchorY !== undefined) lastParagraphTopY = anchorY;
+
+        // Place floating tables anchored to this paragraph (they float, so
+        // they do not advance the cursor for blocks that follow).
+        const anchoredTables = deferredFloatingTables.get(i);
+        if (anchoredTables && anchorY !== undefined) {
+          for (const ti of anchoredTables) {
+            layoutFloatingTable(
+              blocks[ti] as TableBlock,
+              measures[ti] as TableMeasure,
+              paginator,
+              paginator.getContentWidth(),
+              { page: anchorPage, y: anchorY }
+            );
+          }
         }
         break;
       }
 
       case 'table':
+        if (deferredTableIndices.has(i)) {
+          // Laid out after its anchor paragraph is placed.
+          break;
+        }
         if (block.floating) {
           layoutFloatingTable(
             block,
@@ -788,7 +861,8 @@ function layoutFloatingTable(
   block: TableBlock,
   measure: TableMeasure,
   paginator: ReturnType<typeof createPaginator>,
-  contentWidth: number
+  contentWidth: number,
+  textAnchor?: { page: Page; y: number }
 ): void {
   if (measure.kind !== 'table') {
     throw new Error(`layoutFloatingTable: expected table measure`);
@@ -796,7 +870,7 @@ function layoutFloatingTable(
 
   const state = paginator.getCurrentState();
   const floating = block.floating;
-  const page = state.page;
+  const page = textAnchor?.page ?? state.page;
   const margins = page.margins;
 
   const tableWidth = measure.totalWidth;
@@ -810,6 +884,8 @@ function layoutFloatingTable(
 
   if (floating?.horzAnchor === 'page') baseX = 0;
   if (floating?.vertAnchor === 'page') baseY = 0;
+  // `vertAnchor="text"` anchors to the top of the following paragraph.
+  if (floating?.vertAnchor === 'text' && textAnchor) baseY = textAnchor.y;
 
   // Determine X position
   let x = paginator.getColumnX(state.columnIndex);
@@ -875,8 +951,9 @@ function layoutFloatingTable(
     isFloating: true,
   };
 
-  // Add directly without advancing cursor
-  state.page.fragments.push(fragment);
+  // Add directly without advancing cursor (to the anchor paragraph's page for
+  // deferred text-anchored tables, otherwise the current page).
+  page.fragments.push(fragment);
 }
 
 /**
