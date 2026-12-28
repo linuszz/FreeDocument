@@ -102,6 +102,64 @@ describe('trailing spaces', () => {
   });
 });
 
+describe('CJK text split across runs', () => {
+  test('a run boundary inside a CJK sentence does not force an early wrap', () => {
+    // template-383: a commented clause is split into three runs by a comment
+    // range ("…定价执行。" | "产品价格下跌…执行" | "。"). findWordBreaks only
+    // splits on spaces, so each run is one "word" — the second run has to fill
+    // the rest of the line, not jump to the next one. Before the fix the first
+    // line stopped at the run boundary with ~150pt of the cell still free.
+    const first = '一二三四五六七八九十';
+    const second = '甲乙丙丁戊己庚辛壬癸';
+    const block: ParagraphBlock = {
+      kind: 'paragraph',
+      id: 0,
+      runs: [
+        { kind: 'text', text: first, pmStart: 1, pmEnd: 1 + first.length },
+        {
+          kind: 'text',
+          text: second,
+          pmStart: 1 + first.length,
+          pmEnd: 1 + first.length + second.length,
+        },
+      ],
+      attrs: { defaultFontSize: 12, defaultFontFamily: DEFAULT_FONT_FAMILY },
+      pmStart: 0,
+      pmEnd: 1 + first.length + second.length,
+    } as ParagraphBlock;
+
+    // 140px column at 8px/char → 17 chars per line: 10 from run 1 + 7 from run 2.
+    const measure = measureParagraph(block, 140);
+
+    expect(measure.lines.length).toBe(2);
+    expect(measure.lines[0].width).toBe(17 * 8);
+    expect(measure.lines[1].width).toBe(3 * 8);
+  });
+
+  test('Latin words are still not split mid-word when they do not fit', () => {
+    const cjk = '一二三四五六七八九十甲乙丙丁戊己庚辛'; // 18 chars = 144px
+    const block: ParagraphBlock = {
+      kind: 'paragraph',
+      id: 0,
+      runs: [
+        { kind: 'text', text: cjk, pmStart: 1, pmEnd: 1 + cjk.length },
+        { kind: 'text', text: 'hello', pmStart: 1 + cjk.length, pmEnd: 1 + cjk.length + 5 },
+      ],
+      attrs: { defaultFontSize: 12, defaultFontFamily: DEFAULT_FONT_FAMILY },
+      pmStart: 0,
+      pmEnd: 1 + cjk.length + 5,
+    } as ParagraphBlock;
+
+    // "hello" is 5 chars = 40px; 144 + 40 > 160 → the whole word moves to
+    // line 2 rather than splitting inside "hello".
+    const measure = measureParagraph(block, 160);
+
+    expect(measure.lines.length).toBe(2);
+    expect(measure.lines[0].width).toBe(144);
+    expect(measure.lines[1].width).toBe(40);
+  });
+});
+
 describe('line grid', () => {
   test('w:docGrid linePitch sets the base of auto line spacing', () => {
     const block = paragraph('文本');

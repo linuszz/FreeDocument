@@ -406,6 +406,26 @@ function findWordBreaks(text: string): number[] {
 }
 
 /**
+ * True when a "word" (a span between `findWordBreaks` candidates) contains
+ * CJK text and may therefore be broken between characters wherever the line
+ * runs out. Latin words keep the word-wrap rule (never split mid-word).
+ *
+ * `findWordBreaks` only splits on space / hyphen / tab, so a Chinese sentence
+ * is a single word — unless the DOCX splits it into several runs (a comment
+ * range, a field boundary, a formatting tweak). Each of those runs then
+ * becomes its own "word" and would be pushed to the next line whole instead
+ * of filling the rest of the current line. template-383's annotated clause
+ * ("…定价执行。" | commentRangeStart | "产品价格下跌……") wrapped after the
+ * first run with ~150pt of the cell still free.
+ */
+const CJK_BREAKABLE_RE =
+  /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]|[\u{20000}-\u{2FA1F}]/u;
+
+function containsBreakableCjk(text: string): boolean {
+  return CJK_BREAKABLE_RE.test(text);
+}
+
+/**
  * Default tab width in pixels (0.5 inch at 96 DPI)
  */
 const DEFAULT_TAB_WIDTH = 48;
@@ -888,11 +908,19 @@ export function measureParagraph(
         const word = text.slice(charIndex, nextBreak);
         const wordWidth = measureTextWidth(word, style);
 
-        // If the word itself is longer than a line, hard-break by characters.
+        // Hard-break by characters when
+        //  (a) the word itself is longer than a whole line, or
+        //  (b) it is CJK text (breakable between characters) that no longer
+        //      fits the REST of the current line — a CJK sentence split into
+        //      several runs must still fill the line like one continuous run.
         // Use substring measurement (not char-by-char accumulation) to preserve
         // kerning accuracy. Char-by-char accumulation overestimates width by
         // ~1-2px per line due to lost kerning, causing extra wraps in narrow cells.
-        if (wordWidth > currentLine.availableWidth + WIDTH_TOLERANCE) {
+        const cjkOverflow =
+          containsBreakableCjk(word) &&
+          currentLine.width > 0 &&
+          currentLine.width + wordWidth > currentLine.availableWidth + WIDTH_TOLERANCE;
+        if (wordWidth > currentLine.availableWidth + WIDTH_TOLERANCE || cjkOverflow) {
           // Long word that needs hard-breaking. DON'T start a new line first —
           // fill the remaining space on the current line with as many characters
           // as possible. This prevents wasting a full line when a small run
