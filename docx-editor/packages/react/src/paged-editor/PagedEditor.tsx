@@ -585,7 +585,46 @@ function computeAnchorPositions(
   // viewport paddingTop + pages container padding (CSS padding = pageGap)
   const contentOffset = VIEWPORT_PADDING_TOP + renderedPageGap;
 
+  const recordPosition = (key: string, pos: number): void => {
+    if (!key || seen.has(key)) return;
+
+    // Try exact position (paragraphs/images)
+    const caret = getCaretPosition(layout, blocks, measures, pos);
+    if (caret) {
+      seen.add(key);
+      positions.set(key, caret.y + contentOffset);
+      return;
+    }
+
+    // Fallback: find containing fragment (tables, etc.) by PM position
+    for (let pi = 0; pi < layout.pages.length; pi++) {
+      const page = layout.pages[pi];
+      let found = false;
+      for (const frag of page.fragments) {
+        const fStart = frag.pmStart ?? 0;
+        const fEnd = (frag as { pmEnd?: number }).pmEnd ?? fStart;
+        if (pos < fStart || pos > fEnd) continue;
+
+        const rowOffsetY =
+          frag.kind === 'table' ? getTableRowOffset(blocks, measures, frag, pos) : 0;
+        seen.add(key);
+        positions.set(key, frag.y + rowOffsetY + getPageTop(layout, pi) + contentOffset);
+        found = true;
+        break;
+      }
+      if (found) break;
+    }
+  };
+
   pmDoc.descendants((node, pos) => {
+    // Explicit comment range boundary anchors (empty/nested/non-text ranges
+    // that cannot carry a comment mark) still use their position as the card
+    // anchor.
+    if (node.type.name === 'commentAnchor') {
+      const id = Number(node.attrs.id);
+      if (Number.isFinite(id)) recordPosition(`comment-${id}`, pos);
+      return;
+    }
     if (!node.isText) return;
     for (const mark of node.marks) {
       let key: string | null = null;
@@ -597,33 +636,7 @@ function computeAnchorPositions(
       ) {
         key = `revision-${mark.attrs.revisionId}`;
       }
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-
-      // Try exact position (paragraphs/images)
-      const caret = getCaretPosition(layout, blocks, measures, pos);
-      if (caret) {
-        positions.set(key, caret.y + contentOffset);
-        continue;
-      }
-
-      // Fallback: find containing fragment (tables, etc.) by PM position
-      for (let pi = 0; pi < layout.pages.length; pi++) {
-        const page = layout.pages[pi];
-        let found = false;
-        for (const frag of page.fragments) {
-          const fStart = frag.pmStart ?? 0;
-          const fEnd = (frag as { pmEnd?: number }).pmEnd ?? fStart;
-          if (pos < fStart || pos > fEnd) continue;
-
-          const rowOffsetY =
-            frag.kind === 'table' ? getTableRowOffset(blocks, measures, frag, pos) : 0;
-          positions.set(key, frag.y + rowOffsetY + getPageTop(layout, pi) + contentOffset);
-          found = true;
-          break;
-        }
-        if (found) break;
-      }
+      if (key) recordPosition(key, pos);
     }
   });
 

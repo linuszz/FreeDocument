@@ -189,8 +189,10 @@ function convertParagraph(
   for (const content of paragraph.content) {
     if (content.type === 'commentRangeStart') {
       commentIds.add(content.id);
+      inlineNodes.push(schema.nodes.commentAnchor.create({ kind: 'start', id: content.id }));
     } else if (content.type === 'commentRangeEnd') {
       commentIds.delete(content.id);
+      inlineNodes.push(schema.nodes.commentAnchor.create({ kind: 'end', id: content.id }));
     } else if (content.type === 'run') {
       let runNodes = convertRun(content, mergedStyleRunFormatting, styleResolver);
       if (commentIds.size > 0) {
