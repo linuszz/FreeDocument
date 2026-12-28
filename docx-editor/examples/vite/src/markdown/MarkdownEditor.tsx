@@ -1,9 +1,9 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation, type TranslationKey } from '@casualoffice/docs';
+import { useTranslation, type TranslationKey } from '@freedocument/docs';
 import { EditorView, basicSetup } from 'codemirror';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { markdown } from '@codemirror/lang-markdown';

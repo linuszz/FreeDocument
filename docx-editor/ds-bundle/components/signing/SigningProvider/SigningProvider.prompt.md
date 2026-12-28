@@ -1,4 +1,4 @@
-SigningProvider from @casualoffice/docs. Use via `window.CasualOfficeDocs.SigningProvider` (bundle loaded from the root `_ds_bundle.js`).
+SigningProvider from @freedocument/docs. Use via `window.FreeDocumentDocs.SigningProvider` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

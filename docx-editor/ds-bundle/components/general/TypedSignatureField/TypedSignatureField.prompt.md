@@ -1,4 +1,4 @@
-TypedSignatureField from @casualoffice/docs. Use via `window.CasualOfficeDocs.TypedSignatureField` (bundle loaded from the root `_ds_bundle.js`).
+TypedSignatureField from @freedocument/docs. Use via `window.FreeDocumentDocs.TypedSignatureField` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

@@ -1,6 +1,6 @@
 # 13 — Iframe embedding protocol
 
-How a host page embeds the Casual Editor in an iframe and talks to
+How a host page embeds the FreeDocument in an iframe and talks to
 it without coupling either side to the other's internals.
 
 This is the design contract — uniform across `casual-docs` (.docx)
@@ -16,7 +16,7 @@ that mirror it (`packages/react/src/embed/protocol.ts`).
 
 ## Goals
 
-- **One protocol, both products.** A host that embeds Casual Docs
+- **One protocol, both products.** A host that embeds FreeDocument
   today can embed Casual Sheet tomorrow without redesigning the
   message layer. The opening handshake reports which app the iframe
   is — host code can either accept any app or pin to one.

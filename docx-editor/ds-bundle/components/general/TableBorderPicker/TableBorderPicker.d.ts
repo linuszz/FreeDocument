@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TableBorderPicker — from @casualoffice/docs@1.1.7.
+ * TableBorderPicker — from @freedocument/docs@1.1.7.
  */
 export interface TableBorderPickerProps {
   onAction: (action: TableAction) => void;

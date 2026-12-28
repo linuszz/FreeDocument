@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^4.2.1",
-    "@casualoffice/docs": "workspace:*",
+    "@freedocument/docs": "workspace:*",
     "astro": "^5.8.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

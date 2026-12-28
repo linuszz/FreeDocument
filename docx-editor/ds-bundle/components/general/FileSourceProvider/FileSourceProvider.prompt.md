@@ -1,4 +1,4 @@
-FileSourceProvider from @casualoffice/docs. Use via `window.CasualOfficeDocs.FileSourceProvider` (bundle loaded from the root `_ds_bundle.js`).
+FileSourceProvider from @freedocument/docs. Use via `window.FreeDocumentDocs.FileSourceProvider` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

@@ -1,2 +1,2 @@
-// Re-export of @casualoffice/docs@1.1.7 ParseErrorDisplay. Implementation is in the root _ds_bundle.js (window.CasualOfficeDocs).
-Object.assign(window, { ParseErrorDisplay: window.CasualOfficeDocs.ParseErrorDisplay });
+// Re-export of @freedocument/docs@1.1.7 ParseErrorDisplay. Implementation is in the root _ds_bundle.js (window.FreeDocumentDocs).
+Object.assign(window, { ParseErrorDisplay: window.FreeDocumentDocs.ParseErrorDisplay });

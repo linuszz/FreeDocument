@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TypedSignatureField — from @casualoffice/docs@1.1.7.
+ * TypedSignatureField — from @freedocument/docs@1.1.7.
  */
 export interface TypedSignatureFieldProps {
   onCapture: (sig: CapturedSignature) => void;

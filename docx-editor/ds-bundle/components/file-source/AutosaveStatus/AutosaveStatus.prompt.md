@@ -1,4 +1,4 @@
-AutosaveStatus from @casualoffice/docs. Use via `window.CasualOfficeDocs.AutosaveStatus` (bundle loaded from the root `_ds_bundle.js`).
+AutosaveStatus from @freedocument/docs. Use via `window.FreeDocumentDocs.AutosaveStatus` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

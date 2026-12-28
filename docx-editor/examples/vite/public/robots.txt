@@ -1,8 +1,8 @@
-# docs.casualoffice.org — open to search engines + AI crawlers.
-# The app is the live demo for Casual Editor, an open-source web .docx
+# linuszz.github.io/FreeDocument — open to search engines + AI crawlers.
+# The app is the live demo for FreeDocument, an open-source web .docx
 # editor. Indexing helps users + assistants discover it.
 # Matches the policy declared on the canonical landing site
-# (https://casualoffice.org/robots.txt).
+# (https://linuszz.github.io/FreeDocument/robots.txt).
 
 User-agent: *
 Allow: /
@@ -45,4 +45,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://docs.casualoffice.org/sitemap.xml
+Sitemap: https://linuszz.github.io/FreeDocument/sitemap.xml

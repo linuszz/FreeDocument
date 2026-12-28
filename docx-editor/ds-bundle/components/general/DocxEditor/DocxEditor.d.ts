@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * DocxEditor — from @casualoffice/docs@1.1.7.
+ * DocxEditor — from @freedocument/docs@1.1.7.
  */
 export interface DocxEditorProps {
   /** Document data — ArrayBuffer, Uint8Array, Blob, or File */

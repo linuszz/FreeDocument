@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import { createContext, useContext } from 'react';
@@ -17,7 +17,7 @@ import { createContext, useContext } from 'react';
  *
  * Deliberately NOT folded into `ToolbarProps` / `EditorToolbarContext`:
  * `ToolbarProps` (and the `Toolbar` / `FormattingBar` components) are part
- * of the published `@casualoffice/docs` API — removing the flat `onOpen*`
+ * of the published `@freedocument/docs` API — removing the flat `onOpen*`
  * props from them would be a breaking change. This context is purely
  * internal wiring; the public prop contracts are untouched, and consumers
  * still honour an explicitly-passed `onOpen*` prop first (see FormattingBar).

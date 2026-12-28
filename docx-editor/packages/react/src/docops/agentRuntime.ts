@@ -1,9 +1,9 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
- * Wiring that connects the transport-agnostic agent core in @casualoffice/docops
+ * Wiring that connects the transport-agnostic agent core in @freedocument/docops
  * to the panel's concrete runtime: the DocsBridge becomes a ToolSource, and the
  * panel's DocOpsTransport becomes the injected LlmFn. External MCP clients can
  * be registered into the same registry so their tools join the agent's catalog.
@@ -17,7 +17,7 @@ import {
   type LlmFn,
   type LlmResponse,
   type ToolSource,
-} from '@casualoffice/docops';
+} from '@freedocument/docops';
 import type { DocsBridge } from './bridge';
 import type { DocOpsTransport } from './transport';
 

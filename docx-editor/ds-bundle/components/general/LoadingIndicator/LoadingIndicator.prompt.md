@@ -1,4 +1,4 @@
-LoadingIndicator from @casualoffice/docs. Use via `window.CasualOfficeDocs.LoadingIndicator` (bundle loaded from the root `_ds_bundle.js`).
+LoadingIndicator from @freedocument/docs. Use via `window.FreeDocumentDocs.LoadingIndicator` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

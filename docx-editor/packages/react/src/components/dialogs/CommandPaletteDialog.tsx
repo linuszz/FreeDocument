@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * Command palette — fuzzy-searchable list of every menu action.
  * Triggered by Cmd/Ctrl+Shift+P.
  *
- * Mirrors the sibling Casual Sheets CommandSearchDialog: a single
+ * Mirrors the sibling FreeDocument Sheets CommandSearchDialog: a single
  * search input + filtered results, each row showing label, menu path,
  * and shortcut. Arrow keys move, Enter runs, Esc closes.
  */

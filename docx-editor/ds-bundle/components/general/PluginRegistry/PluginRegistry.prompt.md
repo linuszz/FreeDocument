@@ -1,1 +1,1 @@
-PluginRegistry from @casualoffice/docs. Use via `window.CasualOfficeDocs.PluginRegistry` (bundle loaded from the root `_ds_bundle.js`).
+PluginRegistry from @freedocument/docs. Use via `window.FreeDocumentDocs.PluginRegistry` (bundle loaded from the root `_ds_bundle.js`).

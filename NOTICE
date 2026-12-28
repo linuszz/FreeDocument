@@ -1,5 +1,5 @@
-Casual Editor
-Copyright 2026 Casual Editor contributors
+FreeDocument
+Copyright 2026 FreeDocument contributors
 
 This product is licensed under the Apache License, Version 2.0
 (see LICENSE).
@@ -23,7 +23,7 @@ Files outside `docx-editor/` — including the bundled Dockerfile,
 docker-compose configuration, CI workflows, fidelity-comparison
 scripts, and project documentation — are Apache-2.0 (this repo's NOTICE
 and LICENSE). The collab server is vendored as the `collab/` git
-submodule (CasualOffice/collab, Apache-2.0) and carries its own NOTICE.
+submodule (linuszz/collab, Apache-2.0) and carries its own NOTICE.
 
 ─── Runtime dependencies ─────────────────────────────────────────────
 
@@ -46,6 +46,6 @@ This product depends on the following Open Source software at runtime
 
 ─── Trademarks ──────────────────────────────────────────────────────
 
-"Casual Editor" is a project name only and conveys no implication of
+"FreeDocument" is a project name only and conveys no implication of
 endorsement by, or affiliation with, Microsoft Corporation, ECMA
 International, or the authors of any other software referenced here.

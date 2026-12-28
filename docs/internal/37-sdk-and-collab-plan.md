@@ -1,6 +1,6 @@
 # 37 — SDK + Collab initiative
 
-_From the 2026-07-07 four-stream analysis (collab UX, AI-via-collab, current SDK surface, peer-SDK patterns). Tracked in **GitHub Project "Casual Editor — SDK & Collab"**: https://github.com/orgs/CasualOffice/projects/2 — issues filed in docs/sheets/collab, per-repo progress visible via the board's Repository field._
+_From the 2026-07-07 four-stream analysis (collab UX, AI-via-collab, current SDK surface, peer-SDK patterns). Tracked in **GitHub Project "FreeDocument — SDK & Collab"**: https://github.com/orgs/linuszz/projects — issues filed in docs/sheets/collab, per-repo progress visible via the board's Repository field._
 
 ## Goal
 
@@ -9,7 +9,7 @@ Ship both editors as an **installable, client-side npm SDK** that feels **native
 ## What already exists (don't rebuild)
 
 - **Docs:** `DocxEditor` + `CasualEditor` + `CasualEditorIframe` + `renderAsync`; `embed/protocol.ts` postMessage contract; rich `DocxEditorRef`; `--doc-*` token theming.
-- **Sheets:** `@casualoffice/sheets` SDK pkg — `CasualSheets`/`CasualSheetsIframe`/`CasualSheetsAPI`, `attachCollab()`, `features` flag map + `ChromeExtensions` slots.
+- **Sheets:** `@freedocument/sheets` SDK pkg — `CasualSheets`/`CasualSheetsIframe`/`CasualSheetsAPI`, `attachCollab()`, `features` flag map + `ChromeExtensions` slots.
 - **Collab:** Node Hocuspocus+Yjs server; presence/cursors/comments **exist** (docs `PresenceCluster` now **mounted** in `CasualEditor.tsx` — docs#262; sheets richer); share-token infra exists (workbook-oriented).
 - The shared `casual.*` envelope (`app:'docs'|'sheet'`) makes SDK convergence realistic.
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // Bootstrap the deskApp host bridge first — it must define
@@ -9,7 +9,7 @@ import './desk-bridge-bootstrap';
 import './styles.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { setSpellAssetUrls, setWriterWorkerUrl } from '@casualoffice/docs';
+import { setSpellAssetUrls, setWriterWorkerUrl } from '@freedocument/docs';
 // Vite asset imports — Hunspell dictionary files served as static
 // assets with hashed URLs. The lib doesn't pre-bundle these (its tsup
 // build has no loader for .aff / .dic); the demo provides them at

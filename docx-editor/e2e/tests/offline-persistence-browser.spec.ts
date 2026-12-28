@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /*
@@ -10,7 +10,7 @@
  * can't (the full editor reload flow).
  *
  * The collab room seed normally comes from the collab server's
- * `/api/rooms/:room/seed` REST surface (the CasualOffice/collab submodule,
+ * `/api/rooms/:room/seed` REST surface (the linuszz/collab submodule,
  * not running in this repo's e2e). We route-mock that ONE endpoint with a
  * blank .docx so the editor mounts; everything else — the Y.Doc, the WS
  * provider, and the IndexeddbPersistence under test — is the real thing.

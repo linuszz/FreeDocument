@@ -1,6 +1,6 @@
-# Casual Editor — bundled image.
+# FreeDocument — bundled image.
 #
-# Single container that serves the Node CasualOffice/collab server
+# Single container that serves the Node linuszz/collab server
 # (Hocuspocus WS broker on /yjs + REST: /api/rooms share-link/seed,
 # /auth, /files, /wopi) AND the built editor SPA from the same origin:
 #

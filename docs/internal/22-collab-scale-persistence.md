@@ -7,7 +7,7 @@ plan. Grounded in the current code, not from memory.
 
 > **Backend note.** This doc analyzes the legacy in-repo **Go** gateway
 > (`backend/`), which is **superseded** by the shared **Node/TypeScript**
-> `@casualoffice/collab` server (Hocuspocus + Yjs on Fastify). The consistency,
+> `@freedocument/collab` server (Hocuspocus + Yjs on Fastify). The consistency,
 > large-doc-latency, server-snapshot, and versioning concerns below remain valid
 > design drivers, but the implementation target is now the collab server, not
 > `backend/`. See [23-collab-server-migration](23-collab-server-migration.md) and
@@ -23,7 +23,7 @@ plan. Grounded in the current code, not from memory.
 - **Render is partly optimized.** `PagedEditor` has incremental re-render
   (`RenderPagesUpdateKind === 'incremental'`) + page virtualization ("page
   shells"). But pagination/measure can still be O(doc) on a structural edit.
-- **Backend is stateless.** The Node/TypeScript `@casualoffice/collab` server
+- **Backend is stateless.** The Node/TypeScript `@freedocument/collab` server
   (Hocuspocus + Yjs on Fastify, vendored at `./collab`) holds one in-memory `Y.Doc`
   per live room, dropped on drain. First client seeds it from the host's `.docx`;
   later joiners get the `Y.Doc` over the Hocuspocus WS. **No server snapshot, no

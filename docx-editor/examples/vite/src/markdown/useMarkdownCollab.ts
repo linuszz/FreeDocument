@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -10,7 +10,7 @@
  * CodeMirror binds to it via `y-codemirror.next`'s `yCollab`, which handles
  * conflict-free sync, remote cursors (awareness), and local-scoped undo.
  *
- * One authoritative Y.Doc per room lives on the shared CasualOffice collab
+ * One authoritative Y.Doc per room lives on the shared FreeDocument collab
  * server (Hocuspocus). A markdown file is never also a .docx, so reusing the
  * docID as the room is collision-free.
  *

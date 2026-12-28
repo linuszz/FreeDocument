@@ -1,4 +1,4 @@
-ToolbarGroup from @casualoffice/docs. Use via `window.CasualOfficeDocs.ToolbarGroup` (bundle loaded from the root `_ds_bundle.js`).
+ToolbarGroup from @freedocument/docs. Use via `window.FreeDocumentDocs.ToolbarGroup` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

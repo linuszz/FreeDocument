@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * CasualEditorIframe — from @casualoffice/docs@1.1.7.
+ * CasualEditorIframe — from @freedocument/docs@1.1.7.
  */
 export interface CasualEditorIframeProps {
   fileSource: FileSource;

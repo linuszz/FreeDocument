@@ -1,4 +1,4 @@
-ZoomControl from @casualoffice/docs. Use via `window.CasualOfficeDocs.ZoomControl` (bundle loaded from the root `_ds_bundle.js`).
+ZoomControl from @freedocument/docs. Use via `window.FreeDocumentDocs.ZoomControl` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

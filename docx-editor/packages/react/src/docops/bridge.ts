@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -20,7 +20,7 @@ import {
   type DocOpsResult,
   type RetrievalChunk,
   type WorkspaceDoc,
-} from '@casualoffice/docops';
+} from '@freedocument/docops';
 import { getSharedWorkspace } from './workspaceStore';
 
 /**

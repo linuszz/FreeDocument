@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Casual Office. All rights reserved.
+# Copyright (c) 2026 FreeDocument. All rights reserved.
 
 """
 Reference-vs-editor row-band probe.

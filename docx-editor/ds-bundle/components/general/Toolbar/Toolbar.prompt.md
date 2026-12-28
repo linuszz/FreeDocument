@@ -1,4 +1,4 @@
-Toolbar from @casualoffice/docs. Use via `window.CasualOfficeDocs.Toolbar` (bundle loaded from the root `_ds_bundle.js`).
+Toolbar from @freedocument/docs. Use via `window.FreeDocumentDocs.Toolbar` (bundle loaded from the root `_ds_bundle.js`).
 
 Classic single-row formatting toolbar: menus + formatting icons.
 Uses FormattingBar internally with inline mode so everything stays in one flex row.

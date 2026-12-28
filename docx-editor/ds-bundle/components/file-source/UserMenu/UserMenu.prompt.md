@@ -1,4 +1,4 @@
-UserMenu from @casualoffice/docs. Use via `window.CasualOfficeDocs.UserMenu` (bundle loaded from the root `_ds_bundle.js`).
+UserMenu from @freedocument/docs. Use via `window.FreeDocumentDocs.UserMenu` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

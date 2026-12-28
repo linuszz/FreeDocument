@@ -1,4 +1,4 @@
-PersonalAuthGate from @casualoffice/docs. Use via `window.CasualOfficeDocs.PersonalAuthGate` (bundle loaded from the root `_ds_bundle.js`).
+PersonalAuthGate from @freedocument/docs. Use via `window.FreeDocumentDocs.PersonalAuthGate` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 
@@ -12,7 +12,7 @@ interface PersonalAuthGateProps {
   baseUrl?: string;
   /** Fired once after a successful login / signup so the host app can construct PersonalFileSource and any downstream state.  */
   onAuthenticated?: (user: UserWire) => void;
-  /** Heading shown above the form. Override per-deploy to brand the login surface ("Sign in to Acme Casual Editor"). Default  */
+  /** Heading shown above the form. Override per-deploy to brand the login surface ("Sign in to Acme FreeDocument"). Default  */
   heading?: string;
   /** Initial mode when first rendered. Defaults to 'login' — users returning to a signed-out tab expect to log in, not sign u */
   initialMode?: "login" | "signup";

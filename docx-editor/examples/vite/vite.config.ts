@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import { defineConfig, type Plugin } from 'vite';
@@ -55,7 +55,7 @@ export default defineConfig(async () => {
     // passes the real base path via VITE_BASE. Loading the bundle from the
     // wrong base leaves every asset 404 and the page blank.
     base: process.env.VITE_BASE || '/',
-    // katex is a transitive dep of the source-linked @casualoffice/docs
+    // katex is a transitive dep of the source-linked @freedocument/docs
     // workspace package — pre-bundle it so vite doesn't serve its ESM raw.
     optimizeDeps: {
       include: ['katex'],
@@ -65,7 +65,7 @@ export default defineConfig(async () => {
       // examples/vite was added to the bun workspaces array, bun installed
       // a second physical React under examples/vite/node_modules/react —
       // separate from packages/react's hoisted copy. Vite ended up loading
-      // one React for the alias-resolved `@casualoffice/docs` source
+      // one React for the alias-resolved `@freedocument/docs` source
       // and another for components that import React directly inside the
       // example, which crashed Radix Select with "Cannot read properties
       // of null (reading 'useMemo')" on the toolbar's ZoomControl.
@@ -91,11 +91,11 @@ export default defineConfig(async () => {
         // Resolve package imports to source for live development
         // Order matters: more-specific prefixes before less-specific ones
         {
-          find: '@casualoffice/docs',
+          find: '@freedocument/docs',
           replacement: path.join(monorepoRoot, 'packages/react/src/index.ts'),
         },
         {
-          find: '@casualoffice/docops',
+          find: '@freedocument/docops',
           replacement: path.join(monorepoRoot, 'packages/docops/src/index.ts'),
         },
         {

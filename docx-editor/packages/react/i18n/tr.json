@@ -1745,7 +1745,7 @@
   },
   "app": {
     "autosaveFixture": null,
-    "backToCasualOffice": null,
+    "backToFreeDocument": null,
     "badConfig": null,
     "confirmLeaveDocument": null,
     "couldntOpenFile": null,

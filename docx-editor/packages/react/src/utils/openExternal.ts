@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * Open an external link in the user's default browser.
  *
- * Inside the Casual Office desktop shell, `window.open()` silently no-ops in the
+ * Inside the FreeDocument desktop shell, `window.open()` silently no-ops in the
  * Tauri webview, so Help links, "Report a bug", and document hyperlinks did
  * nothing. Route through the shell's scheme-guarded `open_external` command when
  * the Tauri bridge is present; fall back to `window.open` on the web.

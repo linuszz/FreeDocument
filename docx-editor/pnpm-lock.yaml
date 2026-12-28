@@ -98,7 +98,7 @@ importers:
 
   examples/vite:
     dependencies:
-      '@casualoffice/docs':
+      '@freedocument/docs':
         specifier: workspace:*
         version: link:../../packages/react
       '@codemirror/lang-markdown':

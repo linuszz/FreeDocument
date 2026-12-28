@@ -1,4 +1,4 @@
-FontPicker from @casualoffice/docs. Use via `window.CasualOfficeDocs.FontPicker` (bundle loaded from the root `_ds_bundle.js`).
+FontPicker from @freedocument/docs. Use via `window.FreeDocumentDocs.FontPicker` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

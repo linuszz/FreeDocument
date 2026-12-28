@@ -1,7 +1,7 @@
 # 31 — AI Architecture: JSON DocOps IR + MCP Tools (Docs & Sheets)
 
 **Date:** 2026-07-19 · **Status:** Phase 0 + Phase 1 + Phase 2 (collab WS + desktop loop) + Phase 3 (tracked-change tools, composite tools, generative table, `create_document`, step budgets) shipped for Docs; only the Sheets catalog/bridge remains · **Companion:** [32-ai-competitive-analysis.md](32-ai-competitive-analysis.md)
-**Scope:** Casual Docs (this repo) + Casual Sheets, with server (collab) and desktop (Rust) execution.
+**Scope:** FreeDocument (this repo) + FreeDocument Sheets, with server (collab) and desktop (Rust) execution.
 
 ---
 
@@ -40,7 +40,7 @@ Y.Doc ── HocuspocusProvider (WS /yjs) ──▶ Collab server (Node, Hocuspo
                                               ├─ REST: /api/rooms, /auth, /files, /wopi
                                               └─ snapshots on room drain → host storage
 
-Casual Desktop (separate /services/desktop repo, Tauri/Rust)
+FreeDocument Desktop (separate /services/desktop repo, Tauri/Rust)
   └─ embeds the same editor; bridge via examples/ + guarded onDesktop checks
 ```
 
@@ -82,7 +82,7 @@ The editor never knows which orchestrator drives it. The LLM never sees editor i
 
 ### 3.1 Design rules
 - **Versioned.** Every payload carries `"docops": "1"`. Tools are capability-negotiated (§8.2).
-- **Validated.** A shared schema package (`@casualoffice/docops`) ships JSON-Schema + a runtime validator (Zod). The bridge rejects malformed ops before touching the model.
+- **Validated.** A shared schema package (`@freedocument/docops`) ships JSON-Schema + a runtime validator (Zod). The bridge rejects malformed ops before touching the model.
 - **Semantic locators only** (§3.4).
 - **Pure data.** No callbacks, no positions, no PM nodes — everything serializes.
 
@@ -217,7 +217,7 @@ stream assistant text + per-step progress to the chat UI
 
 ## 7. Phasing
 
-- **Phase 0 — contract + skeleton.** ✅ `@casualoffice/docops` package (IR + tool catalog); bridge implementing 5 read tools (`get_outline`, `get_selection`, `get_doc_stats`, `list_styles`, `find_text`) + 2 write tools wrapping existing commands (`convert_range_to_table`, `insert_toc`); `DocOpsPanel` in-process orchestrator (Haiku, multi-turn loop); assistant panel enabled via the `ai` prop (`ai={{ enabled: true }}`) as of PR #285 — the `window.__casualFeatures__.docops` global is now a deprecated fallback (`packages/react/src/docops/ai-prop.ts`).
+- **Phase 0 — contract + skeleton.** ✅ `@freedocument/docops` package (IR + tool catalog); bridge implementing 5 read tools (`get_outline`, `get_selection`, `get_doc_stats`, `list_styles`, `find_text`) + 2 write tools wrapping existing commands (`convert_range_to_table`, `insert_toc`); `DocOpsPanel` in-process orchestrator (Haiku, multi-turn loop); assistant panel enabled via the `ai` prop (`ai={{ enabled: true }}`) as of PR #285 — the `window.__casualFeatures__.docops` global is now a deprecated fallback (`packages/react/src/docops/ai-prop.ts`).
 - **Phase 1 — core mutations + suggestion mode.** ✅ 3 suggestion-mode write tools (`suggest_text_change`, `set_paragraph_style`, `add_comment`) wired through `DocsBridgeActions` → `DocxEditorRef`; system prompt updated for tracked-change UX.
 - **Phase 2 — topology.** ✅ `collab/src/ai.ts` — WebSocket endpoint `/api/ai`; server holds the full LLM tool loop; `tool_use` blocks routed back to originating client over WS; client executes via `DocsBridge` and returns `tool_result`. `CollabTransport` (WS-based) in editor. `DesktopTransport` drives the loop in JS via per-round Tauri invoke — no Rust changes needed; Rust makes single LLM calls, JS owns the tool loop and streaming. Both transports are now `drivesLoop=false` (PR #279): each `call()` is a single LLM round and the JS-side `runAgent` path owns the multi-round loop, so the Agent toggle (gated on `!transport.drivesLoop`) surfaces on both web and desktop.
 - **Phase 3 — generative + parity.** ✅ `rewrite_selection`, `delete_paragraphs`, `insert_paragraph_after` (tracked-change write tools); `get_block` (composite read); `harmonize_styles` (bulk heading-remap + font unification, undoable); `insert_report_from_data` (Heading 2 + bordered table from structured rows/columns, inserts at anchor or end-of-doc); agentic step budgets (`LlmCallPayload.maxToolRounds` / `DocxEditorProps.docopsMaxToolRounds`, cap-hit notice surfaced in panel); `create_document` (shipped — `packages/docops/src/catalog.ts` + `packages/react/src/docops/bridge.ts`). Pending: the Sheets catalog/bridge.
@@ -379,7 +379,7 @@ local MCP socket ◀─ external MCP client (Claude Desktop) can drive the same 
 ## 15. Versioning & compatibility
 - `docops` version on every payload; additive tool growth; breaking changes bump the version and are negotiated (§8.2).
 - Editor and orchestrator deploy independently; the capability intersection governs what runs.
-- The shared `@casualoffice/docops` package is the single source of truth for schema + validators, consumed by docs, sheets, the collab service, and (via generated bindings) the Rust component.
+- The shared `@freedocument/docops` package is the single source of truth for schema + validators, consumed by docs, sheets, the collab service, and (via generated bindings) the Rust component.
 
 ---
 
@@ -396,7 +396,7 @@ Shared: the result/error envelope, MCP plumbing, suggestion/review model, capabi
 ---
 
 ## 18. Phasing
-- **Phase 0 — contract + skeleton.** `@casualoffice/docops` package (IR + catalog + validators); bridge **read tools** + 2 write tools wrapping existing commands (`convert_range_to_table`, `insert_toc`); a **local in-process orchestrator behind a flag**. Proves the full loop with zero server/Rust work.
+- **Phase 0 — contract + skeleton.** `@freedocument/docops` package (IR + catalog + validators); bridge **read tools** + 2 write tools wrapping existing commands (`convert_range_to_table`, `insert_toc`); a **local in-process orchestrator behind a flag**. Proves the full loop with zero server/Rust work.
 - **Phase 1 — core mutations + UI.** Full mutation set in suggestion mode; sidebar chat with accept/reject; selection quick actions; eval harness.
 - **Phase 2 — topology.** Collab server orchestrator (route-to-client) + desktop Rust orchestrator; capability negotiation; presence.
 - **Phase 3 — generative + parity.** Composite ops (resume, report-from-data, harmonize); agentic multi-step w/ budgets; Sheets catalog + bridge.

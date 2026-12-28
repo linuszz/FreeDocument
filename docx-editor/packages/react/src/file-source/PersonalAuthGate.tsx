@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -66,8 +66,8 @@ export interface PersonalAuthGateProps {
   onAuthenticated?: (user: UserWire) => void;
   /**
    * Heading shown above the form. Override per-deploy to brand the
-   * login surface ("Sign in to Acme Casual Editor"). Default is a
-   * neutral "Sign in to Casual Editor".
+   * login surface ("Sign in to Acme FreeDocument"). Default is a
+   * neutral "Sign in to FreeDocument".
    */
   heading?: string;
   /**

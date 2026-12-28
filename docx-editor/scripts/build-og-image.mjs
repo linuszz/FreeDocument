@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -125,7 +125,7 @@ const html = /* html */ `
         <path d="M9 9h7M9 13h7M9 17h5" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
     </span>
-    <span class="brand">Casual Editor</span>
+    <span class="brand">FreeDocument</span>
     <span class="domain">doc.schnsrw.live</span>
   </div>
 

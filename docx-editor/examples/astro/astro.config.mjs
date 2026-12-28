@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import { defineConfig } from 'astro/config';
@@ -23,7 +23,7 @@ export default defineConfig({
     resolve: {
       alias: {
         ...(isMonorepo
-          ? { '@casualoffice/docs': path.join(monorepoRoot, 'src/index.ts') }
+          ? { '@freedocument/docs': path.join(monorepoRoot, 'src/index.ts') }
           : {}),
       },
     },

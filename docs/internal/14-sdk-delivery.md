@@ -1,6 +1,6 @@
 # 14 — SDK delivery (Drive integration)
 
-The casual editor ships as an npm package (`@casualoffice/docs`)
+The casual editor ships as an npm package (`@freedocument/docs`)
 so host apps with their own React frontend — Casual Drive today,
 Casual Sheet's host integrators later — embed the editor natively
 without a second container, an iframe boundary, or postMessage
@@ -45,7 +45,7 @@ WOPI + optional collab`. Same protocol, different delivery.
 │  Drive (Rust + Axum binary)                  │
 │  ┌────────────────────────────────────────┐  │
 │  │  Drive's React SPA                     │  │
-│  │  npm: @casualoffice/docs         │  │
+│  │  npm: @freedocument/docs         │  │
 │  │  <CasualEditor                         │  │
 │  │    fileSource={driveFs}                │  │
 │  │    docId={…}                           │  │
@@ -109,7 +109,7 @@ Single composable wrapper that bundles four pieces:
 ### Minimal — standalone, no collab, no autosave
 
 ```tsx
-import { CasualEditor } from '@casualoffice/docs';
+import { CasualEditor } from '@freedocument/docs';
 import { DriveFileSource } from './drive-file-source';
 
 const driveFs = new DriveFileSource({ baseUrl: '/api' });
@@ -126,8 +126,8 @@ explicit Save. No collab, no auto-tick.
 ### Standalone with auto-save indicator
 
 ```tsx
-import { CasualEditor, AutosaveStatus } from '@casualoffice/docs';
-import type { UseFileSourceAutoSaveReturn } from '@casualoffice/docs';
+import { CasualEditor, AutosaveStatus } from '@freedocument/docs';
+import type { UseFileSourceAutoSaveReturn } from '@freedocument/docs';
 
 export function FileView({ fileId }: { fileId: string }) {
   const [autosave, setAutosave] = useState<UseFileSourceAutoSaveReturn | null>(null);
@@ -201,7 +201,7 @@ Drive's SPA ships a FileSource that talks to Drive's HTTP API.
 Five methods to implement:
 
 ```ts
-import type { FileSource, FileEntry } from '@casualoffice/docs';
+import type { FileSource, FileEntry } from '@freedocument/docs';
 
 export class DriveFileSource implements FileSource {
   readonly kind = 'browser' as const;  // pick the closest existing discriminator
@@ -340,13 +340,13 @@ React component regardless of which app it's targeting.
 
 The SDK is a React component published under semver. Drive
 integrators pin a version range. The collab server (Node
-`CasualOffice/collab`, used in collab mode) has its own version
+`linuszz/collab`, used in collab mode) has its own version
 line; the Hocuspocus/Yjs WS protocol is stable across collab
 server versions, so any SDK version can talk to any
 reasonably-recent collab server.
 
 Concretely:
-- `@casualoffice/docs@^1` — Drive's package.json pin.
+- `@freedocument/docs@^1` — Drive's package.json pin.
 - collab server — Drive operator runs whichever container; no
   pin required, the WS protocol is stable.
 - Iframe protocol `v` field (`v: 1`) — covers postMessage shape

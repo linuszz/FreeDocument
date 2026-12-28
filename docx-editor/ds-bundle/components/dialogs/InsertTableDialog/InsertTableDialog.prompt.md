@@ -1,4 +1,4 @@
-InsertTableDialog from @casualoffice/docs. Use via `window.CasualOfficeDocs.InsertTableDialog` (bundle loaded from the root `_ds_bundle.js`).
+InsertTableDialog from @freedocument/docs. Use via `window.FreeDocumentDocs.InsertTableDialog` (bundle loaded from the root `_ds_bundle.js`).
 
 InsertTableDialog - Modal for inserting tables with visual grid selector
 

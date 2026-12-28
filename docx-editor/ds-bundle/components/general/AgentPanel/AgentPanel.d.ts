@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * AgentPanel — from @casualoffice/docs@1.1.7.
+ * AgentPanel — from @freedocument/docs@1.1.7.
  */
 export interface AgentPanelProps {
   /** Header title. Defaults to `t('agentPanel.defaultTitle')`. */

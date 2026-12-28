@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React from 'react';
@@ -7,7 +7,7 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { afterAll, afterEach, expect, mock, test } from 'bun:test';
 
 GlobalRegistrator.register();
-mock.module('@casualoffice/docs', () => ({
+mock.module('@freedocument/docs', () => ({
   AutosaveStatus: () => null,
   DocxEditor: () => null,
   PersonalAuthGate: ({ children }: { children: React.ReactNode }) => children,

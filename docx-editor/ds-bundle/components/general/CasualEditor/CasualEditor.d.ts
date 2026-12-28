@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * CasualEditor — from @casualoffice/docs@1.1.7.
+ * CasualEditor — from @freedocument/docs@1.1.7.
  */
 export interface CasualEditorProps {
   /** Storage adapter — supplies bytes for `docId` via `open()` and writes back via `save()`. Drive ships its own `DriveFileSo */

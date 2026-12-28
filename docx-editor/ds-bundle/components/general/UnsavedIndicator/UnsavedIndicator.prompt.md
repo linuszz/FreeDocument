@@ -1,4 +1,4 @@
-UnsavedIndicator from @casualoffice/docs. Use via `window.CasualOfficeDocs.UnsavedIndicator` (bundle loaded from the root `_ds_bundle.js`).
+UnsavedIndicator from @freedocument/docs. Use via `window.FreeDocumentDocs.UnsavedIndicator` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

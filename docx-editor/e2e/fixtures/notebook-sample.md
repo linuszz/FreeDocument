@@ -1,6 +1,6 @@
 # Casual Notebook
 
-A **notebook mode** that renders _inline_ as you type — like `code`, ~~strikethrough~~, and [a link](https://casualoffice.org).
+A **notebook mode** that renders _inline_ as you type — like `code`, ~~strikethrough~~, and [a link](https://github.com/linuszz/FreeDocument).
 
 > Blockquotes read like a real document, not source.
 

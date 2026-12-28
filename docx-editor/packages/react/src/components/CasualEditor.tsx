@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -95,14 +95,14 @@ export interface CasualEditorProps {
    * When omitted, the editor runs standalone (no collab plugins).
    *
    * @deprecated Use {@link collab} (doc 38 §6) — the declarative collab
-   * object shared with Casual Sheets. `backendUrl` stays as an alias:
+   * object shared with FreeDocument Sheets. `backendUrl` stays as an alias:
    * `backendUrl='wss://…'` is equivalent to `collab={{ server: 'wss://…',
    * room: docId }}`. When both are given, `collab` wins.
    */
   backendUrl?: string;
   /**
    * Declarative collab config (doc 38 §6) — the single shape shared with
-   * Casual Sheets' `collab` prop. When present it drives the collab setup:
+   * FreeDocument Sheets' `collab` prop. When present it drives the collab setup:
    * `collab.server` is the WS/backend URL, `collab.room` is the room id
    * (used instead of `docId` for presence / DocOps / the Share link), and
    * `collab.user` is the presence identity. Omit for single-user.
@@ -120,7 +120,7 @@ export interface CasualEditorProps {
     user?: { name: string; color: string };
     /**
      * Room password.
-     * @remarks Reserved for cross-SDK parity with Casual Sheets' `collab.password`
+     * @remarks Reserved for cross-SDK parity with FreeDocument Sheets' `collab.password`
      * (doc 38 §6). NOT yet wired — docs' `useCollab` path has no password handshake.
      * TODO(docs#267): thread through once the docs collab client supports it.
      */

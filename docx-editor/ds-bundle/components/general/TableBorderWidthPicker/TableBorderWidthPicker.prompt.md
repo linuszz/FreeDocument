@@ -1,4 +1,4 @@
-TableBorderWidthPicker from @casualoffice/docs. Use via `window.CasualOfficeDocs.TableBorderWidthPicker` (bundle loaded from the root `_ds_bundle.js`).
+TableBorderWidthPicker from @freedocument/docs. Use via `window.FreeDocumentDocs.TableBorderWidthPicker` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

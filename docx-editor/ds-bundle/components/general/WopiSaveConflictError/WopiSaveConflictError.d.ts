@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * WopiSaveConflictError — from @casualoffice/docs@1.1.7.
+ * WopiSaveConflictError — from @freedocument/docs@1.1.7.
  */
 export interface WopiSaveConflictErrorProps {
   [key: string]: unknown;

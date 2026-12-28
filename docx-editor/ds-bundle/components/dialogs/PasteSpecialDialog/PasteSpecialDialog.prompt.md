@@ -1,4 +1,4 @@
-PasteSpecialDialog from @casualoffice/docs. Use via `window.CasualOfficeDocs.PasteSpecialDialog` (bundle loaded from the root `_ds_bundle.js`).
+PasteSpecialDialog from @freedocument/docs. Use via `window.FreeDocumentDocs.PasteSpecialDialog` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

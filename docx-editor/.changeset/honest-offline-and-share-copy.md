@@ -1,5 +1,5 @@
 ---
-'@casualoffice/docs': patch
+'@freedocument/docs': patch
 ---
 
 Honesty fixes for two over-promising UI surfaces:

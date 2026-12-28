@@ -1,4 +1,4 @@
-InsertImageDialog from @casualoffice/docs. Use via `window.CasualOfficeDocs.InsertImageDialog` (bundle loaded from the root `_ds_bundle.js`).
+InsertImageDialog from @freedocument/docs. Use via `window.FreeDocumentDocs.InsertImageDialog` (bundle loaded from the root `_ds_bundle.js`).
 
 InsertImageDialog - Modal for inserting images with preview and sizing
 

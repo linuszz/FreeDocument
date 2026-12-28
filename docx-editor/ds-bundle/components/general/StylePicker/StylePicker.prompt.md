@@ -1,4 +1,4 @@
-StylePicker from @casualoffice/docs. Use via `window.CasualOfficeDocs.StylePicker` (bundle loaded from the root `_ds_bundle.js`).
+StylePicker from @freedocument/docs. Use via `window.FreeDocumentDocs.StylePicker` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

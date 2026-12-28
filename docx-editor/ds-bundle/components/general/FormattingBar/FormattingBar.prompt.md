@@ -1,4 +1,4 @@
-FormattingBar from @casualoffice/docs. Use via `window.CasualOfficeDocs.FormattingBar` (bundle loaded from the root `_ds_bundle.js`).
+FormattingBar from @freedocument/docs. Use via `window.FreeDocumentDocs.FormattingBar` (bundle loaded from the root `_ds_bundle.js`).
 
 Icon-based formatting toolbar — undo/redo, zoom, styles, fonts,
 bold/italic/underline, colors, alignment, lists, table/image context, clear formatting.

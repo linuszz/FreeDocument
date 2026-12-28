@@ -1,4 +1,4 @@
-TableToolbar from @casualoffice/docs. Use via `window.CasualOfficeDocs.TableToolbar` (bundle loaded from the root `_ds_bundle.js`).
+TableToolbar from @freedocument/docs. Use via `window.FreeDocumentDocs.TableToolbar` (bundle loaded from the root `_ds_bundle.js`).
 
 TableToolbar - Shows table manipulation controls when cursor is in a table
 

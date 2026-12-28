@@ -1,6 +1,6 @@
 {
-  "global": "CasualOfficeDocs",
-  "pkg": "@casualoffice/docs",
+  "global": "FreeDocumentDocs",
+  "pkg": "@freedocument/docs",
   "pkgDir": "/Users/sachin/Desktop/melp/services/document/docx-editor/packages/react",
   "extraEntries": [],
   "exported": [

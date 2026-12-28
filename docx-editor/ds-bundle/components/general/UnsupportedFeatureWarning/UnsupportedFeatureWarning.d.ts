@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * UnsupportedFeatureWarning — from @casualoffice/docs@1.1.7.
+ * UnsupportedFeatureWarning — from @freedocument/docs@1.1.7.
  */
 export interface UnsupportedFeatureWarningProps {
   feature: string;

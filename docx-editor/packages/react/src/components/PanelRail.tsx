@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * Right-edge vertical rail of panel-toggle buttons. Mirrors the
- * sibling Casual Sheets PanelRail and the activity-bar conventions
+ * sibling FreeDocument Sheets PanelRail and the activity-bar conventions
  * VSCode / Office / Google Docs share — keeping panel toggles in one
  * always-visible spot makes them easier to find and removes the
  * duplication doc had between the toolbar's panel buttons and the

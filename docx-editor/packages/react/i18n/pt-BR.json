@@ -1811,7 +1811,7 @@
     "statusFileRenamedMoved": "O arquivo foi renomeado ou movido — Salvar vai pedir que você escolha um novo local.",
     "confirmLeaveDocument": "Sair deste documento e voltar para a página inicial?\n\nAs alterações não salvas serão perdidas.",
     "returnToHome": "Voltar para o início",
-    "backToCasualOffice": "Voltar para o Casual Office",
+    "backToFreeDocument": "Voltar para o FreeDocument",
     "share": "Compartilhar",
     "badConfig": "Configuração inválida",
     "embedConfigError": "Erro de configuração do embed:",

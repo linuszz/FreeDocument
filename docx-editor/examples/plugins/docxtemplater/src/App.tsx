@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React, { useState, useRef, useCallback } from 'react';
@@ -10,7 +10,7 @@ import {
   type Document,
   PluginHost,
   templatePlugin,
-} from '@casualoffice/docs';
+} from '@freedocument/docs';
 
 function createTemplateDocument(): Document {
   const doc = createEmptyDocument();
@@ -273,7 +273,7 @@ export function App() {
             rel="noopener noreferrer"
             style={styles.titleLink}
           >
-            <h1 style={styles.title}>@casualoffice/docs</h1>
+            <h1 style={styles.title}>@freedocument/docs</h1>
           </a>
           <span style={styles.badge}>Docxtemplater Plugin</span>
           {fileName && <span style={styles.fileName}>{fileName}</span>}

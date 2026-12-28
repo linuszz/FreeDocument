@@ -1824,7 +1824,7 @@
     "statusFileRenamedMoved": "File was renamed or moved — Save will prompt you to choose a new location.",
     "confirmLeaveDocument": "Leave this document and return to the home page?\n\nUnsaved changes will be lost.",
     "returnToHome": "Return to home",
-    "backToCasualOffice": "Back to Casual Office",
+    "backToFreeDocument": "Back to FreeDocument",
     "share": "Share",
     "badConfig": "Bad config",
     "embedConfigError": "Embed configuration error:",

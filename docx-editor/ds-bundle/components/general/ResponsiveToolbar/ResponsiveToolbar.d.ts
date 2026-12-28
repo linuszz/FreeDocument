@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ResponsiveToolbar — from @casualoffice/docs@1.1.7.
+ * ResponsiveToolbar — from @freedocument/docs@1.1.7.
  */
 export interface ResponsiveToolbarProps {
   /** Toolbar items */

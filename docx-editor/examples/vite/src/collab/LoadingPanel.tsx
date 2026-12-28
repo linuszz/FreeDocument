@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // Centered card shown while the collab app fetches the seed doc.
@@ -8,7 +8,7 @@
 // fetch and surface a friendly progress state instead of letting
 // the user stare at an empty page.
 import type { CSSProperties } from 'react';
-import { useTranslation } from '@casualoffice/docs';
+import { useTranslation } from '@freedocument/docs';
 
 const styles: Record<string, CSSProperties> = {
   shell: {

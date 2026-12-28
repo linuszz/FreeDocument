@@ -1,4 +1,4 @@
-FocusTrap from @casualoffice/docs. Use via `window.CasualOfficeDocs.FocusTrap` (bundle loaded from the root `_ds_bundle.js`).
+FocusTrap from @freedocument/docs. Use via `window.FreeDocumentDocs.FocusTrap` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

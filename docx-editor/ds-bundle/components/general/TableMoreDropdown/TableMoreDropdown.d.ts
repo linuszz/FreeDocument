@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TableMoreDropdown — from @casualoffice/docs@1.1.7.
+ * TableMoreDropdown — from @freedocument/docs@1.1.7.
  */
 export interface TableMoreDropdownProps {
   onAction: (action: TableAction) => void;

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TableCellFillPicker — from @casualoffice/docs@1.1.7.
+ * TableCellFillPicker — from @freedocument/docs@1.1.7.
  */
 export interface TableCellFillPickerProps {
   onAction: (action: TableAction) => void;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -13,7 +13,7 @@
  *   accessToken  — JWT issued by the host / collab admin
  *
  * This source talks DIRECTLY to the collab server's WOPI host
- * endpoints (the same contract Casual Sheets uses):
+ * endpoints (the same contract FreeDocument Sheets uses):
  *
  *   GET  /wopi/files/:id             → CheckFileInfo (JSON metadata)
  *   GET  /wopi/files/:id/contents    → GetFile (raw bytes)

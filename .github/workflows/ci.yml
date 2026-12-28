@@ -1,7 +1,7 @@
 name: CI
 
 # Editor fork (Bun + React) under docx-editor/. Real-time collab + the
-# REST surface live in the Node CasualOffice/collab server (the ./collab
+# REST surface live in the Node linuszz/collab server (the ./collab
 # submodule), which has its own CI in that repo.
 
 on:

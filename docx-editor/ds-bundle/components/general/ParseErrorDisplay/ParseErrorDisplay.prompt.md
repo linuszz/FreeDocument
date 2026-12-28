@@ -1,4 +1,4 @@
-ParseErrorDisplay from @casualoffice/docs. Use via `window.CasualOfficeDocs.ParseErrorDisplay` (bundle loaded from the root `_ds_bundle.js`).
+ParseErrorDisplay from @freedocument/docs. Use via `window.FreeDocumentDocs.ParseErrorDisplay` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

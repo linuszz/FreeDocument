@@ -1,4 +1,4 @@
-CasualEditorIframe from @casualoffice/docs. Use via `window.CasualOfficeDocs.CasualEditorIframe` (bundle loaded from the root `_ds_bundle.js`).
+CasualEditorIframe from @freedocument/docs. Use via `window.FreeDocumentDocs.CasualEditorIframe` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

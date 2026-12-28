@@ -1,4 +1,4 @@
-TableBorderPicker from @casualoffice/docs. Use via `window.CasualOfficeDocs.TableBorderPicker` (bundle loaded from the root `_ds_bundle.js`).
+TableBorderPicker from @freedocument/docs. Use via `window.FreeDocumentDocs.TableBorderPicker` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

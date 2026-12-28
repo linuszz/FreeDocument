@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -32,7 +32,7 @@ import { openReportIssue } from './reportIssue';
 // Default Doc Icon (shown when no Logo is provided)
 // ============================================================================
 
-// Casual Editor brand mark — same shape and palette as the About dialog
+// FreeDocument brand mark — same shape and palette as the About dialog
 // logo so the title-bar icon and the About icon are visually identical.
 function DefaultDocIcon() {
   return (

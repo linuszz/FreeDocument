@@ -1,4 +1,4 @@
-ProfileSettingsDialog from @casualoffice/docs. Use via `window.CasualOfficeDocs.ProfileSettingsDialog` (bundle loaded from the root `_ds_bundle.js`).
+ProfileSettingsDialog from @freedocument/docs. Use via `window.FreeDocumentDocs.ProfileSettingsDialog` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

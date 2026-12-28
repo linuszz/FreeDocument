@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -189,7 +189,7 @@ export function ExampleSwitcher({ current }: ExampleSwitcherProps) {
           ))}
           <div style={{ height: '1px', background: '#e2e8f0', margin: '4px 0' }} />
           <a
-            href="https://www.npmjs.com/package/@casualoffice/docs"
+            href="https://www.npmjs.com/package/@freedocument/docs"
             target="_blank"
             rel="noopener noreferrer"
             style={dropdownItemStyle}

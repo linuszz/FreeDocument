@@ -1,4 +1,4 @@
-ColorPicker from @casualoffice/docs. Use via `window.CasualOfficeDocs.ColorPicker` (bundle loaded from the root `_ds_bundle.js`).
+ColorPicker from @freedocument/docs. Use via `window.FreeDocumentDocs.ColorPicker` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

@@ -48,7 +48,7 @@ Host page (Drive)                               iframe (editor app)
 <CasualEditor>                                  ┌─ embed.html  (consumer-served, same-origin)
    └─ wrapper React component                   │     <script type="module">
         ├─ generates iframe URL                  │       import { mountEmbedded }
-        ├─ mounts <iframe sandbox="..." src/>   │         from '@casualoffice/docs/embed-runtime';
+        ├─ mounts <iframe sandbox="..." src/>   │         from '@freedocument/docs/embed-runtime';
         └─ owns EmbedHostTransport              │       mountEmbedded(config);
               ─ outbound postMessage             │     </script>
               ─ inbound  postMessage             │
@@ -76,7 +76,7 @@ postMessage wire (same envelope shapes as 13-iframe-protocol.md, just internal):
 ## 5. Component surface (consumer-facing)
 
 ```tsx
-import { CasualEditor, type CasualEditorRef } from '@casualoffice/docs';
+import { CasualEditor, type CasualEditorRef } from '@freedocument/docs';
 
 const ref = useRef<CasualEditorRef>(null);
 
@@ -101,11 +101,11 @@ ref.current?.signing.start(config);
 ref.current?.signing.cancel('signer_cancelled');
 ```
 
-Identical surface for `<CasualSheets>` from `@casualoffice/sheets/sheets`. Both ship a `CasualSheetsRef` with the same imperative methods.
+Identical surface for `<CasualSheets>` from `@freedocument/sheets/sheets`. Both ship a `CasualSheetsRef` with the same imperative methods.
 
 ### Behavioural details
 
-- Mount: wrapper picks `embedBasePath`, builds the iframe URL with `?fileId=…&docId=…&viewMode=…&token=…`. Renders `<iframe sandbox="allow-scripts allow-same-origin allow-downloads allow-modals" src={url} title="Casual Editor" />` (default size: fills parent; host CSS or wrapper props can resize).
+- Mount: wrapper picks `embedBasePath`, builds the iframe URL with `?fileId=…&docId=…&viewMode=…&token=…`. Renders `<iframe sandbox="allow-scripts allow-same-origin allow-downloads allow-modals" src={url} title="FreeDocument" />` (default size: fills parent; host CSS or wrapper props can resize).
 - `viewMode="preview"` URL: `embedBasePath + '/?viewMode=preview&...'`. Editor's embed-runtime renders the document with header / toolbar / side panel hidden; user can scroll and select but not edit.
 - `viewMode="editor"` URL: same path + `?viewMode=editor`. Full chrome.
 - Live toggle: changing the `viewMode` prop sends `casual.command.set.viewmode` instead of re-creating the iframe, so the document state survives.
@@ -115,9 +115,9 @@ Identical surface for `<CasualSheets>` from `@casualoffice/sheets/sheets`. Both 
 
 ### `embedBasePath` default and the consumer build contract
 
-The default `embedBasePath = '/embed/docs'` (for `@casualoffice/docs`) and `/embed/sheets` (for `@casualoffice/sheets`). Consumers serve `embed.html` + the embed runtime under those paths. Two ways:
+The default `embedBasePath = '/embed/docs'` (for `@freedocument/docs`) and `/embed/sheets` (for `@freedocument/sheets`). Consumers serve `embed.html` + the embed runtime under those paths. Two ways:
 
-1. **Vite plugin.** The SDK ships `@casualoffice/docs/vite-plugin` that, at build, copies `node_modules/@casualoffice/docs/dist/embed/*` into the consumer's `outDir/embed/docs/`. One line in `vite.config.ts`: `plugins: [casualEditorEmbed()]`.
+1. **Vite plugin.** The SDK ships `@freedocument/docs/vite-plugin` that, at build, copies `node_modules/@freedocument/docs/dist/embed/*` into the consumer's `outDir/embed/docs/`. One line in `vite.config.ts`: `plugins: [casualEditorEmbed()]`.
 2. **Manual copy script.** Non-Vite consumers add a `postinstall` or `prebuild` step that does the copy. SDK docs the exact path pair.
 
 For Drive specifically: one Vite plugin call per editor type. No new HTML files Drive maintains by hand.
@@ -131,7 +131,7 @@ The iframe loads a tiny same-origin HTML page (`embed.html`) whose only job is t
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Casual Editor (embed)</title>
+    <title>FreeDocument (embed)</title>
     <link rel="stylesheet" href="./embed-runtime.css" />
   </head>
   <body>
@@ -229,15 +229,15 @@ interface CasualEditorRef {
 
 After SDK v1.1 (docx) + v0.5 (sheet) publish:
 
-1. Bump `@casualoffice/docs@^1.1.0` and `@casualoffice/sheets@^0.5.0` in `web/package.json`.
+1. Bump `@freedocument/docs@^1.1.0` and `@freedocument/sheets@^0.5.0` in `web/package.json`.
 2. Add `casualEditorEmbed()` + `casualSheetsEmbed()` Vite plugins to `web/vite.config.ts`. Drop:
-   - The format-converter worker `transform` shim (`fix(build): stub @casualoffice/docs's format-converter worker`).
+   - The format-converter worker `transform` shim (`fix(build): stub @freedocument/docs's format-converter worker`).
    - The React + scheduler `manualChunks` workaround (the React.Activity init crash).
-   - The `lazy(() => import('@casualoffice/docs'))` Suspense for `AutosaveStatus` in `PreviewModal.tsx`.
+   - The `lazy(() => import('@freedocument/docs'))` Suspense for `AutosaveStatus` in `PreviewModal.tsx`.
 3. Strip `CasualDocEditor.tsx` and `CasualSheetWorkspace.tsx` to one-liners that just render `<CasualEditor>` / `<CasualSheets>` with `viewMode` plumbed.
 4. Add the `/file/:fileId` route (`?mode=editor` flips). Kind dispatch sits in one switch — docs/sheets go through the SDK; PDF / image / video / audio keep their current primitives.
 5. Preview modal's stage just becomes `<CasualEditor viewMode="preview">` or `<CasualSheets viewMode="preview">` per kind.
-6. "Open in Casual Editor" button: `navigate('/file/' + fileId + '?mode=editor')`.
+6. "Open in FreeDocument" button: `navigate('/file/' + fileId + '?mode=editor')`.
 
 Result: Drive's net diff after the migration is a **subtractive** PR — fewer files, simpler vite config, no SDK chunk shim, no demo-mode editor isolation problems.
 
@@ -245,11 +245,11 @@ Result: Drive's net diff after the migration is a **subtractive** PR — fewer f
 
 `docx-editor/examples/vite/src/App.tsx` mounts `<CasualEditor>` directly. After v1.1, that mount becomes the iframe-internal one automatically — the example app gets the Vite plugin too. The example serves both the host page and the `/embed/docs/` target same-origin; verified locally before publish.
 
-`apps/web` for the sheet repo similarly. It already uses `@casualoffice/sheets/sheets`; after the v0.5 bump, the wrapper switches to iframe transparently.
+`apps/web` for the sheet repo similarly. It already uses `@freedocument/sheets/sheets`; after the v0.5 bump, the wrapper switches to iframe transparently.
 
 ## 14. Build / packaging
 
-### Editor SDK (`@casualoffice/docs@1.1.0`)
+### Editor SDK (`@freedocument/docs@1.1.0`)
 
 New tsup entries:
 
@@ -265,7 +265,7 @@ Existing entries stay. The `CasualEditor` component in `index.{js,mjs}` becomes 
 - `./embed.html` (asset path)
 - `./vite-plugin` → `dist/vite-plugin.js`
 
-### Sheet SDK (`@casualoffice/sheets@0.5.0`)
+### Sheet SDK (`@freedocument/sheets@0.5.0`)
 
 Same shape — own embed-runtime entry, own embed.html, own vite-plugin entry. `embedBasePath` defaults `/embed/sheets`.
 
@@ -275,8 +275,8 @@ The `format-converter.worker.ts` packaging fix shipped in `1.0.1` (`renderChunk`
 
 ## 15. Versioning + rollout
 
-- **`@casualoffice/docs@1.1.0`** — minor bump. New behaviour (`viewMode`, iframe), unchanged consumer surface, but the consumer must add the Vite plugin (build-time contract change) so the CHANGELOG calls this out clearly.
-- **`@casualoffice/sheets@0.5.0`** — minor bump, same shape.
+- **`@freedocument/docs@1.1.0`** — minor bump. New behaviour (`viewMode`, iframe), unchanged consumer surface, but the consumer must add the Vite plugin (build-time contract change) so the CHANGELOG calls this out clearly.
+- **`@freedocument/sheets@0.5.0`** — minor bump, same shape.
 - **Drive `package.json`** — bumps both, drops three workaround files, adds two Vite plugins, ships the `/file/:fileId` route.
 
 Each landing is independent; the SDKs can publish first (with their own apps/web examples verifying), Drive picks them up at its own pace. Old `1.0.x` consumers see the same direct-mount behaviour they have today (no breaking change for anyone not bumping).
@@ -309,8 +309,8 @@ Once each default is confirmed (or flipped), the work order in §12 / §13 start
 
 ## 19. Definition of done (for the v1.1 / v0.5 publishes)
 
-- [ ] `@casualoffice/docs@1.1.0` published with `embed-runtime`, `embed.html`, `vite-plugin` entries.
-- [ ] `@casualoffice/sheets@0.5.0` published with the same.
+- [ ] `@freedocument/docs@1.1.0` published with `embed-runtime`, `embed.html`, `vite-plugin` entries.
+- [ ] `@freedocument/sheets@0.5.0` published with the same.
 - [ ] Both SDKs' own apps/web examples open in iframe mode locally, no console errors.
 - [ ] Drive's PR diff (after migration) is net-subtractive; build passes; no React.Activity crash; no worker shim left in vite.config.ts.
 - [ ] Drive's `/file/:fileId` route + `?mode=editor` flip both load with viewMode applied; "Open in editor" button navigates correctly.

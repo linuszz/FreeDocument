@@ -1,4 +1,4 @@
-UploadedSignatureField from @casualoffice/docs. Use via `window.CasualOfficeDocs.UploadedSignatureField` (bundle loaded from the root `_ds_bundle.js`).
+UploadedSignatureField from @freedocument/docs. Use via `window.FreeDocumentDocs.UploadedSignatureField` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TableBorderColorPicker — from @casualoffice/docs@1.1.7.
+ * TableBorderColorPicker — from @freedocument/docs@1.1.7.
  */
 export interface TableBorderColorPickerProps {
   onAction: (action: TableAction) => void;

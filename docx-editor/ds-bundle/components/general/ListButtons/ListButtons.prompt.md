@@ -1,4 +1,4 @@
-ListButtons from @casualoffice/docs. Use via `window.CasualOfficeDocs.ListButtons` (bundle loaded from the root `_ds_bundle.js`).
+ListButtons from @freedocument/docs. Use via `window.FreeDocumentDocs.ListButtons` (bundle loaded from the root `_ds_bundle.js`).
 
 List buttons component for bullet/numbered list controls
 

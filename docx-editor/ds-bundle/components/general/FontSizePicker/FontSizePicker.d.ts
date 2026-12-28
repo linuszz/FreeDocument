@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * FontSizePicker — from @casualoffice/docs@1.1.7.
+ * FontSizePicker — from @freedocument/docs@1.1.7.
  */
 export interface FontSizePickerProps {
   value?: number;

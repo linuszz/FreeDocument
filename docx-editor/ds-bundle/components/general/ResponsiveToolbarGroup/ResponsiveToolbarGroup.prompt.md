@@ -1,4 +1,4 @@
-ResponsiveToolbarGroup from @casualoffice/docs. Use via `window.CasualOfficeDocs.ResponsiveToolbarGroup` (bundle loaded from the root `_ds_bundle.js`).
+ResponsiveToolbarGroup from @freedocument/docs. Use via `window.FreeDocumentDocs.ResponsiveToolbarGroup` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

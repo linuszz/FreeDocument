@@ -1,4 +1,4 @@
-TextContextMenu from @casualoffice/docs. Use via `window.CasualOfficeDocs.TextContextMenu` (bundle loaded from the root `_ds_bundle.js`).
+TextContextMenu from @freedocument/docs. Use via `window.FreeDocumentDocs.TextContextMenu` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

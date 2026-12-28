@@ -1,7 +1,7 @@
 name: Deploy demo to GitHub Pages
 
 # Builds the Vite demo under docx-editor/examples/vite and publishes the
-# static output to GitHub Pages at https://CasualOffice.github.io/docs/.
+# static output to GitHub Pages at https://linuszz.github.io/FreeDocument/.
 # Repo settings → Pages → Source must be "GitHub Actions" for this to land.
 
 on:

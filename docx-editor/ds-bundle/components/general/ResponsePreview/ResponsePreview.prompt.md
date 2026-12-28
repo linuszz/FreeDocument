@@ -1,4 +1,4 @@
-ResponsePreview from @casualoffice/docs. Use via `window.CasualOfficeDocs.ResponsePreview` (bundle loaded from the root `_ds_bundle.js`).
+ResponsePreview from @freedocument/docs. Use via `window.FreeDocumentDocs.ResponsePreview` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

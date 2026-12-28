@@ -1,6 +1,6 @@
-# Local dev stack for Casual Editor.
+# Local dev stack for FreeDocument.
 #
-# Design note: the collab server (Node CasualOffice/collab, Hocuspocus +
+# Design note: the collab server (Node linuszz/collab, Hocuspocus +
 # Yjs) holds one authoritative Y.Doc per room and serves the REST surface
 # (/api/rooms share-link/seed, /auth, /files, /wopi). Room Y.Doc state is
 # persisted via CASUAL_STORAGE (in-memory / local / redis); file bytes via
@@ -79,7 +79,7 @@ services:
       - editor-node-modules:/app/node_modules
     restart: unless-stopped
 
-  # Shared CasualOffice collab server (Hocuspocus + Yjs), vendored as a
+  # Shared FreeDocument collab server (Hocuspocus + Yjs), vendored as a
   # git submodule at ./collab. Holds one authoritative Y.Doc per room so
   # a fresh peer syncs from server state and the server can snapshot /
   # version on its own. Run in DOCS mode here (CASUAL_FILE_EXT=.docx); the

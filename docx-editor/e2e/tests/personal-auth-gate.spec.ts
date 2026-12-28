@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -10,7 +10,7 @@
  * The collab server isn't running during the Playwright suite —
  * `page.route()` intercepts every /auth/* request and replies with a
  * fixture matching collab's JSON envelope shape (see
- * CasualOffice/collab src/auth/personal-routes.ts): users wrap as
+ * linuszz/collab src/auth/personal-routes.ts): users wrap as
  * `{ user }`, profiles as `{ user, profile }` / `{ profile }`, errors
  * as `{ error }`. collab authenticates by username, not email.
  *

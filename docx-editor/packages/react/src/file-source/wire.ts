@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * Wire types — exact-match counterparts for the JSON shapes the collab
- * server emits (CasualOffice/collab `src/auth/*` + `src/files/*`).
+ * server emits (linuszz/collab `src/auth/*` + `src/files/*`).
  *
  * If a field changes on the server, change it here too — there's no
  * runtime validator, only TypeScript's structural check at the call

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ResponsePreview — from @casualoffice/docs@1.1.7.
+ * ResponsePreview — from @freedocument/docs@1.1.7.
  */
 export interface ResponsePreviewProps {
   /** Original selected text */

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * AlignmentButtons — from @casualoffice/docs@1.1.7.
+ * AlignmentButtons — from @freedocument/docs@1.1.7.
  */
 export interface AlignmentButtonsProps {
   /** Current alignment value */

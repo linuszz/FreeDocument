@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
  * deskApp host bridge bootstrap.
  *
- * When the docx demo loads inside the Casual Office Tauri shell, the launcher
+ * When the docx demo loads inside the FreeDocument Tauri shell, the launcher
  * mounts it with `?desk=1&file=...` so this module knows to wire
  * `window.__deskApp__`. Web-only deploys never see `?desk=1`, so it stays
  * undefined and the demo falls back to its blob-download flow.
@@ -724,7 +724,7 @@ if (isDesktop) {
         return newPath;
       },
       // Profile exposed to the editor so it can show a user chip instead
-      // of the collab Share button. Read-only — Casual Office's Settings
+      // of the collab Share button. Read-only — FreeDocument's Settings
       // panel owns mutation.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async getProfile() {

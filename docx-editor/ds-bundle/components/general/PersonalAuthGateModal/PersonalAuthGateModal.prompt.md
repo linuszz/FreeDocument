@@ -1,4 +1,4 @@
-PersonalAuthGateModal from @casualoffice/docs. Use via `window.CasualOfficeDocs.PersonalAuthGateModal` (bundle loaded from the root `_ds_bundle.js`).
+PersonalAuthGateModal from @freedocument/docs. Use via `window.FreeDocumentDocs.PersonalAuthGateModal` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

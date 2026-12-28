@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * AutosaveStatus — from @casualoffice/docs@1.1.7.
+ * AutosaveStatus — from @freedocument/docs@1.1.7.
  */
 export interface AutosaveStatusProps {
   /** Pass the full return value of useFileSourceAutoSave. */

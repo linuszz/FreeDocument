@@ -140,7 +140,7 @@ Found through real use; each root-caused (multi-agent), fixed, and regression-te
   _Follow-up: renderer honoring negative indents (pull text into the margin) for full Word
   fidelity — the reported defect was the overflow, now fixed._
 
-**Target:** A reliable, polished, production-grade self-hosted office suite where Casual Docs can stand credibly against LibreOffice Writer and OnlyOffice Document Editor, and share one collaboration protocol/server with Casual Sheets and Casual Slides.
+**Target:** A reliable, polished, production-grade self-hosted office suite where FreeDocument can stand credibly against LibreOffice Writer and OnlyOffice Document Editor, and share one collaboration protocol/server with FreeDocument Sheets and FreeDocument Slides.
 
 This tracker is intentionally strict. A task is not done because the feature appears to work in a demo. A task is done only when the acceptance gate, regression coverage, deployment path, recovery behavior, and user-facing UX are complete.
 
@@ -166,7 +166,7 @@ The target product must feel like a real office tool:
 
 ## Architecture Direction
 
-The forward backend is the shared Node/TypeScript `@casualoffice/collab` server:
+The forward backend is the shared Node/TypeScript `@freedocument/collab` server:
 
 - Hocuspocus + Yjs on Fastify.
 - One authoritative `Y.Doc` per room.
@@ -595,7 +595,7 @@ offsets, not indices, so the formula is correct; `goToNextCell` merged-last-row
 | comment-anchorpos-zero     | P2      | **Todo** — comment cards fall back to `anchorPos: 0` (doc top) before the layout pipeline resolves anchors  |
 | versiondiff-token-cap      | P2      | **Todo** — diffs over 6k tokens/side silently return a clean doc; surface a "diff too large" notice          |
 
-### Collab server (Node/Hocuspocus) — PR CasualOffice/collab#4
+### Collab server (Node/Hocuspocus) — PR linuszz/collab#4
 
 | ID                        | Severity | Status                                                                                                     |
 | ------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |

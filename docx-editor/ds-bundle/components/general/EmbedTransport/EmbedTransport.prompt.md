@@ -1,1 +1,1 @@
-EmbedTransport from @casualoffice/docs. Use via `window.CasualOfficeDocs.EmbedTransport` (bundle loaded from the root `_ds_bundle.js`).
+EmbedTransport from @freedocument/docs. Use via `window.FreeDocumentDocs.EmbedTransport` (bundle loaded from the root `_ds_bundle.js`).

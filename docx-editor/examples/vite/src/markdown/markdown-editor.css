@@ -8,7 +8,7 @@
  */
 
 /*
- * The markdown/text editor shares the ONE Casual Office design language with
+ * The markdown/text editor shares the ONE FreeDocument design language with
  * the docx editor: every --md-* token maps directly onto a --color-* token
  * from the docx editor's own tokens.css (packages/react/src/styles/tokens.css,
  * loaded globally via styles.css -> editor.css). --color-* is defined on bare

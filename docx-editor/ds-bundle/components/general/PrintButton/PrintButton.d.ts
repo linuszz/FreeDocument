@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * PrintButton — from @casualoffice/docs@1.1.7.
+ * PrintButton — from @freedocument/docs@1.1.7.
  */
 export interface PrintButtonProps {
   /** Callback when print is triggered */

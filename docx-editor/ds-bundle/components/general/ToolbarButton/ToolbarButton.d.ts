@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * ToolbarButton — from @casualoffice/docs@1.1.7.
+ * ToolbarButton — from @freedocument/docs@1.1.7.
  */
 export interface ToolbarButtonProps {
   /** Whether the button is in active/pressed state */

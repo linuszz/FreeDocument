@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 import React from 'react';
@@ -8,7 +8,7 @@ import { afterAll, afterEach, expect, mock, test } from 'bun:test';
 
 GlobalRegistrator.register();
 
-mock.module('@casualoffice/docs', () => ({
+mock.module('@freedocument/docs', () => ({
   AutosaveStatus: () => null,
   DocxEditor: ({ document }: { document?: { children?: ReadonlyArray<unknown> } }) => (
     <div data-testid="docx-editor" data-child-count={document?.children?.length ?? -1} />
@@ -88,7 +88,7 @@ test('blank Markdown clears the desktop file binding', () => {
   } as NonNullable<typeof window.__deskApp__>;
   fireEvent.click(view.getByRole('button', { name: 'Blank Markdown — Personal' }));
   expect(view.getByTestId('markdown-editor')).toBeTruthy();
-  expect(document.title).toBe('Untitled.md — Casual Editor');
+  expect(document.title).toBe('Untitled.md — FreeDocument');
   expect(window.__deskApp__.filePath).toBeNull();
 });
 

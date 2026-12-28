@@ -33,16 +33,16 @@
 - 0133f1c: Add a `cspNonce` prop to `CasualEditorIframe` for strict-CSP hosts. When set, the nonce is threaded through the iframe URL and stamped as the `nonce` attribute on every `<style>` / `<link rel="stylesheet">` in the same-origin iframe document (present at load and injected later), so hosts serving `style-src 'nonce-…'` don't have the editor's styles blocked. Also documents the iframe variant as the guaranteed style-isolation path and adds a stable public `--ce-*` CSS custom-property surface aliased over the internal `--doc-*` tokens.
 - 1900045: CasualEditor now shows a default reconnecting/offline banner above the editor while a collab session is degraded. Driven by the live collab status, it renders an amber "Reconnecting…" strip when connecting and a red "You're offline — edits saved locally" strip when disconnected, and nothing once connected. Theme-token styled via `--doc-*` vars. Also exported as the standalone `ReconnectBanner` component for hosts that compose their own layout.
 - 332de33: Add a `documentMode` prop (`'editing' | 'suggesting' | 'viewing'`) to DocxEditor and CasualEditor, using SuperDoc vocabulary so the docs and sheets SDKs match. It maps onto the existing mode mechanism and takes precedence over the legacy `mode`/`readOnly` props when both are supplied. Also adds runtime `setDocumentMode(mode)` / `getDocumentMode()` methods on the editor ref.
-- 0504d96: Add an `onFileOpened` callback to `DocxEditor`, fired after the user opens a file in-window via File → Open. Hosts can react to the document being replaced — the Casual Office desktop shell uses it to unbind the previous file path so a later Save can't overwrite the old file with the newly-opened content.
+- 0504d96: Add an `onFileOpened` callback to `DocxEditor`, fired after the user opens a file in-window via File → Open. Hosts can react to the document being replaced — the FreeDocument desktop shell uses it to unbind the previous file path so a later Save can't overwrite the old file with the newly-opened content.
 - 24bd27c: Add an `onRequestOpen` prop to `DocxEditor`. When provided, File → Open (and Ctrl/Cmd-O) calls it instead of opening the browser file picker, letting a host run its own open flow (e.g. a native dialog + "this window or a new window?" prompt). Falls back to the in-window browser picker when absent.
 - f4ca55a: Add Insert → Equation: type LaTeX with a live MathML preview (and a quick-insert palette), inline or display, and insert it as a real equation that renders as native math and round-trips into the .docx as native OMML. Also bound to Alt+= (Word/OnlyOffice convention). Rendering uses KaTeX (MIT).
 - b280bd0: Render equations in opened .docx files as real math (native MathML) instead of italic plain-text fallback. The stored OMML (`<m:oMath>`/`<m:oMathPara>`) is converted to MathML at layout time and painted as a native `<math>` element. Render-only: the equation's measured text and preserved OMML are unchanged, so round-trip is unaffected. Authoring (Insert → Equation) lands in a follow-up.
-- d2af6eb: Add an `onExportPdf` hook to `DocxEditor`. When set and it resolves true, the host handled "Export as PDF" (the Casual Office desktop shell uses its native webview print-to-PDF for selectable-text output reliable on WebKitGTK) and the browser print-dialog fallback is skipped. Unset / false falls back to the existing print pipeline.
+- d2af6eb: Add an `onExportPdf` hook to `DocxEditor`. When set and it resolves true, the host handled "Export as PDF" (the FreeDocument desktop shell uses its native webview print-to-PDF for selectable-text output reliable on WebKitGTK) and the browser print-dialog fallback is skipped. Unset / false falls back to the existing print pipeline.
 - 4d007c6: Add grammar checking (Tools → Grammar check). A pluggable `GrammarExtension` paints a blue squiggle under likely mistakes; right-clicking shows the reason plus a one-click fix. The default engine is an offline, dependency-free rule set (a/an, repeated words, lowercase "i", "could of" → "could have", space before punctuation) tuned for precision; the provider interface (`setGrammarChecker`) lets a server- or LLM-backed pass replace it without UI changes.
 - 28f16a8: CasualEditor now mounts the PresenceCluster (peer avatars + Live/Connecting/Offline badge) in the editor title bar whenever collab is active, fed by the live peers and connection status. Standalone (single-user) docs are unaffected. A new optional `onShare` prop wires the cluster's Share button.
 - 247e8e1: Mode 3 (Personal/Standalone) now talks to the collab server's auth + files contract instead of the legacy Go gateway. `PersonalFileSource`, `AuthClient`, and the personal-auth UI cut over to collab's shapes: wrapped envelopes (`{ user }` / `{ files }` / `{ file }` / `{ profile }`), the `{ error }` error envelope, `id`/`name`/`etag`/`modifiedAt` file fields, multipart `POST /files` create, `POST /files/:id` replace with `If-Match`, and `PATCH /auth/profile`. Authentication is now by **username** (collab has no email login); the profile dialog's language preference moves into `preferences.locale`. `AuthCredentials` is now `{ username, password }` and `PersonalFileSourceOptions.user` is `{ id, username }`.
 - 76cec1e: Add local-first RAG: a BM25 retrieval layer and a `search_document` tool that returns the passages most relevant to a query (with their blockIds). `get_doc_stats` no longer dumps the full document text, which previously overflowed the local model's context on long documents and silently truncated summaries.
-- abf824a: Reconcile the SDK surface with the unified contract (doc 38). `CasualEditor` gains a declarative `collab` object — `collab={{ server, room, user }}` — matching the shape Casual Sheets ships; it drives the collab session (`server` is the WS URL, `room` the room id, `user` the presence identity) and wins over the now-`@deprecated` `backendUrl`/`user` pair when both are given. `collab.password`/`token`/`role` are accepted for cross-SDK parity but reserved (not yet wired). The `renderAsync` imperative handle now also exposes the unified surface — `on`/`off`, `executeCommand`, `getContent`/`setContent`, `undo`/`redo`, and `setDocumentMode` — delegating to the underlying editor so the vanilla mount matches the React ref. All additive; existing methods and props are unchanged.
+- abf824a: Reconcile the SDK surface with the unified contract (doc 38). `CasualEditor` gains a declarative `collab` object — `collab={{ server, room, user }}` — matching the shape FreeDocument Sheets ships; it drives the collab session (`server` is the WS URL, `room` the room id, `user` the presence identity) and wins over the now-`@deprecated` `backendUrl`/`user` pair when both are given. `collab.password`/`token`/`role` are accepted for cross-SDK parity but reserved (not yet wired). The `renderAsync` imperative handle now also exposes the unified surface — `on`/`off`, `executeCommand`, `getContent`/`setContent`, `undo`/`redo`, and `setDocumentMode` — delegating to the underlying editor so the vanilla mount matches the React ref. All additive; existing methods and props are unchanged.
 - ddacd85: Add `features` and `editorExtensions` props to `DocxEditor` (and `CasualEditor`). `features` is a per-control on/off map (`Record<string, boolean>`) that hides toolbar controls by id — the coarse `show*` booleans (`showToolbar`, `showStatusBar`, `showPanelRail`, `showZoomControl`, `showPrintButton`, `showOutline`, `showRuler`) now work as deprecated shortcuts, with `features` winning when both are set. `editorExtensions` is a SuperDoc-style API for adding or replacing ProseMirror behavior without forking, layered on top of the existing `externalPlugins`. Exports the `DOCX_FEATURE_IDS` catalog, `FeatureMap`, `isFeatureEnabled`, `EditorExtension`, and `resolveEditorExtensionPlugins`.
 - 2897ff1: Add the search_workspace tool + DocsBridge.setWorkspaceDocs() API: the host (desktop shell) can push plain text from the user's local folder into the bridge, and the AI can then retrieve and cite passages across ALL those files — on-device, no cloud. Gracefully unavailable until a workspace is provided.
 - 5e30f25: Add a built-in ShareDialog to CasualEditor's collab presence cluster: the title-bar Share button now opens a dialog with a room link, a view/comment/edit role selector, and a copy button. Shown only when collab is active; a host-supplied `onShare` still overrides it. Exported `ShareDialog` and `buildShareUrl` for hosts that want to render it themselves.
@@ -70,7 +70,7 @@
 - 59270c8: Fix the color picker dropdown being unreadable in dark mode. Its section labels ("Theme Colors", "Standard Colors", "Custom Color"), the "Automatic" row, and borders used hardcoded light-mode grays (#666 / #333 / #d0d0d0) on a `--doc-surface` background that goes dark under `[data-theme="dark"]` — dark-grey-on-dark. They now use theme tokens (`--doc-text-muted`, `--doc-text-on-surface`, `--doc-border`) so the picker is legible in both themes.
 - 01557f4: Add a `mentionableUsers` prop so the host can supply the people directory for comment @-mentions. Previously the @-mention typeahead only knew about people who had already commented, so you couldn't mention a collaborator who hadn't participated yet. Hosts (e.g. Drive) can now pass the known users; they're merged into the suggestion list and deduped against historical authors.
 - 2fe0382: Render grouped "Straight Connector" line shapes (prst="line") as a thin rule instead of a content-height filled box. A line shape with a fill (e.g. a gray divider under a header logo) was given an empty placeholder paragraph plus default text-box insets, inflating the ~1px line into a tall colored bar.
-- d1336f2: Add Casual Office copyright headers to first-party source files.
+- d1336f2: Add FreeDocument copyright headers to first-party source files.
 - 30556e4: In dark mode, dim the default white page to a soft off-white and deepen the desk behind it to near-black, so the page reads as a calm card instead of glaring. Display-only — documents with an explicit page color are unchanged, and export keeps the real colors.
 - 8d1ffbc: Fix endnotes and footnote/endnote tooltips becoming unreadable in dark mode. Both rendered document text with a hardcoded dark color on a `--doc-surface` background, which swaps to a dark value under `[data-theme="dark"]` — black-on-dark, invisible. They now use the page's paper background, matching the document content they belong to.
 - 5934c60: The plan→execute→reflect agent now runs on the desktop local model. DesktopTransport was drivesLoop=true, which hid the Agent toggle (gated on !drivesLoop) so the agent only ever ran on the cloud key path. It now does a single model turn per call() — like DirectTransport — and the panel/agent drives the tool loop, matching the panel's existing "Direct / Desktop" flat-loop branch.
@@ -211,7 +211,7 @@
   ### What the consumer-facing API looks like
 
   ```tsx
-  import { CasualEditorIframe } from '@casualoffice/docs';
+  import { CasualEditorIframe } from '@freedocument/docs';
 
   <CasualEditorIframe
     fileSource={driveFileSource}
@@ -235,13 +235,13 @@
   - `embed.html` — minimal HTML document the iframe loads.
 
   Consumers copy these into their public dir at `embedBasePath` (default
-  `/embed/docs`). A Vite plugin (`@casualoffice/docs/vite-plugin`)
+  `/embed/docs`). A Vite plugin (`@freedocument/docs/vite-plugin`)
   that does the copy ships in v1.1.x; for v1.1.0 the contract is a
   two-line postinstall script:
 
   ```sh
   mkdir -p web/public/embed/docs
-  cp node_modules/@casualoffice/docs/dist/embed/* web/public/embed/docs/
+  cp node_modules/@freedocument/docs/dist/embed/* web/public/embed/docs/
   ```
 
   ### Wire protocol additions
@@ -256,7 +256,7 @@
     in v1.1.x once Drive proves the wire end-to-end.
   - The Vite plugin — v1.1.x.
   - The `CasualSheets` mirror — separate publish of
-    `@casualoffice/sheets@0.5.0`.
+    `@freedocument/sheets@0.5.0`.
   - Preview-mode chrome hiding inside the iframe — currently surfaced as
     a `data-view-mode` attribute on the embed root; v1.1.x wires the
     attribute to component-level chrome toggles.
@@ -292,11 +292,11 @@ import.meta.url))` but didn't ship the `.ts` source — any consumer
 
 ### Major Changes
 
-- 56bdee8: Rename published scope from `@eigenpal/docx-js-editor` to `@casualoffice/docs`.
+- 56bdee8: Rename published scope from `@eigenpal/docx-js-editor` to `@freedocument/docs`.
 
   This fork has diverged substantially from upstream and now ships under a scope the
   maintainer owns on npm. Imports should switch from `@eigenpal/docx-js-editor` to
-  `@casualoffice/docs` — every other export shape, type, and subpath is
+  `@freedocument/docs` — every other export shape, type, and subpath is
   unchanged. Workspace internals (`@eigenpal/docx-core`, `@eigenpal/docx-editor-vue`)
   remain on the old scope; they're private and not published.
 
@@ -384,9 +384,9 @@ import.meta.url))` but didn't ship the `.ts` source — any consumer
   (E3). Matches Google Docs' visual language; the right-side "Switch
   to editing" button flips back. `role="status"` + `aria-live` keeps
   screen-reader announcements polite.
-- 74bb1ba: Round-trip fidelity, dark theme, and ODT/MD/TXT export via `@casualoffice/core`.
+- 74bb1ba: Round-trip fidelity, dark theme, and ODT/MD/TXT export via `@freedocument/core`.
 
-  **New: ODT / Markdown / plain-text export.** The toolbar's Export menu now offers ODT, Markdown, and plain-text in addition to DOCX. Conversion runs off-thread in a Web Worker bridged to the `@casualoffice/core` WASM converter — added as a new runtime dependency (`@casualoffice/core@^0.1.1`). DOCX export is unchanged and still routes through the editor's own serializer.
+  **New: ODT / Markdown / plain-text export.** The toolbar's Export menu now offers ODT, Markdown, and plain-text in addition to DOCX. Conversion runs off-thread in a Web Worker bridged to the `@freedocument/core` WASM converter — added as a new runtime dependency (`@freedocument/core@^0.1.1`). DOCX export is unchanged and still routes through the editor's own serializer.
 
   **New: dark theme.** Real dark mode driven by semantic surface CSS variables (`--doc-surface`, `--doc-text-on-surface`, etc.) rather than CSS inversion. View → Theme picks Light / Dark / System, and the choice persists across reloads. Every dialog, dropdown, sidebar, ribbon button, toolbar icon, status bar, and context menu was reviewed and ported off hardcoded light colors. `[data-theme="dark"]` sets `color-scheme: dark` so native form controls follow.
 
@@ -512,7 +512,7 @@ import.meta.url))` but didn't ship the `.ts` source — any consumer
   marker matching VSCode / Office activity-bar conventions. Mutual
   exclusion between Comments and Version history is shared by both
   the toolbar buttons and the rail via two new memoized callbacks.
-  Mirrors the sibling Casual Sheets PanelRail.
+  Mirrors the sibling FreeDocument Sheets PanelRail.
 - 57e545b: The status-bar zoom readout now opens a 50 / 75 / 100 / 125 / 150 /
   200% presets popover instead of resetting on click. Active preset
   shows a checkmark. ⌘0 still resets, so the old keyboard path is

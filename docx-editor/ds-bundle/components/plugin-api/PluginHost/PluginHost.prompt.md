@@ -1,4 +1,4 @@
-PluginHost from @casualoffice/docs. Use via `window.CasualOfficeDocs.PluginHost` (bundle loaded from the root `_ds_bundle.js`).
+PluginHost from @freedocument/docs. Use via `window.FreeDocumentDocs.PluginHost` (bundle loaded from the root `_ds_bundle.js`).
 
 PluginHost Component
 

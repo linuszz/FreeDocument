@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 // Share button + modal. The "start collaborating" entry point.
@@ -15,7 +15,7 @@
 //      navigating to the share URL so the local user joins
 //      immediately too.
 //
-// The room + seed live on the Node CasualOffice/collab server, not the
+// The room + seed live on the Node linuszz/collab server, not the
 // legacy Go gateway — joiners fetch the seed bytes on connect and the
 // live Y.Doc (filename included, via its meta map) takes over once
 // Hocuspocus sync completes.
@@ -25,7 +25,7 @@
 // layer or extra deps.
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { useTranslation } from '@casualoffice/docs';
+import { useTranslation } from '@freedocument/docs';
 
 export interface ShareDialogProps {
   /** Current document buffer (the bytes the user is editing). */

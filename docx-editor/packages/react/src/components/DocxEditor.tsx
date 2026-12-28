@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Casual Office. All rights reserved.
+ * Copyright (c) 2026 FreeDocument. All rights reserved.
  */
 
 /**
@@ -7582,7 +7582,7 @@ export const DocxEditor = forwardRef<DocxEditorRef, DocxEditorProps>(function Do
           // fails the next tick can retry (isDirty will be set again
           // by any subsequent edit, or stays false until one occurs).
           markDirty(false);
-          // Skip the IndexedDB autosave copy under the Casual Office desktop
+          // Skip the IndexedDB autosave copy under the FreeDocument desktop
           // shell: crash-recovery there is a sidecar written next to the file ON
           // DISK by the host bridge, so a second copy of the whole document in
           // browser storage is redundant and contradicts the local-only,

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * TableBorderWidthPicker — from @casualoffice/docs@1.1.7.
+ * TableBorderWidthPicker — from @freedocument/docs@1.1.7.
  */
 export interface TableBorderWidthPickerProps {
   onAction: (action: TableAction) => void;

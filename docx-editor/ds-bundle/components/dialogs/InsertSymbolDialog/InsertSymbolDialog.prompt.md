@@ -1,4 +1,4 @@
-InsertSymbolDialog from @casualoffice/docs. Use via `window.CasualOfficeDocs.InsertSymbolDialog` (bundle loaded from the root `_ds_bundle.js`).
+InsertSymbolDialog from @freedocument/docs. Use via `window.FreeDocumentDocs.InsertSymbolDialog` (bundle loaded from the root `_ds_bundle.js`).
 
 InsertSymbolDialog - Modal for inserting special characters
 

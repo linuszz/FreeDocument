@@ -1,1 +1,1 @@
-AuthClient from @casualoffice/docs. Use via `window.CasualOfficeDocs.AuthClient` (bundle loaded from the root `_ds_bundle.js`).
+AuthClient from @freedocument/docs. Use via `window.FreeDocumentDocs.AuthClient` (bundle loaded from the root `_ds_bundle.js`).

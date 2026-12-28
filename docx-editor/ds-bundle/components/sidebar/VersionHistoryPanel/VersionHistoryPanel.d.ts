@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 /**
- * VersionHistoryPanel — from @casualoffice/docs@1.1.7.
+ * VersionHistoryPanel — from @freedocument/docs@1.1.7.
  */
 export interface VersionHistoryPanelProps {
   history: UseEditHistoryReturn;

@@ -1,7 +1,7 @@
 # 11 — Storage modes
 
 How users open, save, and find their `.docx` files across the three
-ways Casual Editor is deployed.
+ways FreeDocument is deployed.
 
 This is the design contract. Mirrors the structure of sheet's
 [`docs/STORAGE_MODES.md`](../../../sheet/docs/STORAGE_MODES.md) so
@@ -12,7 +12,7 @@ language stack or the deployment story.
 
 > **Backend note.** References below to a **Go gateway** describe the legacy
 > in-repo `backend/`, now **superseded** by the shared **Node/TypeScript**
-> `@casualoffice/collab` server (Hocuspocus + Yjs on Fastify). The three storage
+> `@freedocument/collab` server (Hocuspocus + Yjs on Fastify). The three storage
 > modes and the `host.Integration` contract carry over unchanged; only the server
 > that hosts them differs. See
 > [23-collab-server-migration](23-collab-server-migration.md) and
@@ -29,7 +29,7 @@ language stack or the deployment story.
 | **3 — Standalone** | Docker + bind-mount `/data` + `GATEWAY_HOST=local` | Username + password (account, server-issued session cookie)    | Server (`local` backend by default)                  | Personal use. "My files in my container."                                 |
 
 Modes 2 and 3 share the same `host.Integration` contract, now owned by
-the Node collab server (`CasualOffice/collab`, vendored at `./collab`).
+the Node collab server (`linuszz/collab`, vendored at `./collab`).
 The auth model and the file-listing surface are what differs.
 
 > **Historical.** The Go `host.Integration` shipped in the in-repo
@@ -134,7 +134,7 @@ else just imports `useFileSource()` from `packages/react/src/file-source/context
 
 > These items shipped first as the Go `backend/…` gateway (SHAs kept for
 > provenance) and, since the **2026-06-28 removal** of `backend/`, now live
-> on the Node collab server (`CasualOffice/collab`, `./collab`). Read the
+> on the Node collab server (`linuszz/collab`, `./collab`). Read the
 > Go paths below as "the WOPI host integration", repointed to collab.
 
 - ✅ WOPI host client (`9185671`, D1) — originally

@@ -1,4 +1,4 @@
-UnsupportedFeatureWarning from @casualoffice/docs. Use via `window.CasualOfficeDocs.UnsupportedFeatureWarning` (bundle loaded from the root `_ds_bundle.js`).
+UnsupportedFeatureWarning from @freedocument/docs. Use via `window.FreeDocumentDocs.UnsupportedFeatureWarning` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 

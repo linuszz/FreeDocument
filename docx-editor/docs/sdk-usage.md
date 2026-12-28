@@ -1,14 +1,14 @@
-# Casual Editor SDK — consumer guide
+# FreeDocument SDK — consumer guide
 
-Integrating `@casualoffice/docs` (the Casual Editor — a WYSIWYG `.docx` editor) into
+Integrating `@freedocument/docs` (the FreeDocument — a WYSIWYG `.docx` editor) into
 a host app. This guide covers the **unified SDK contract** shipped across the doc-38
 work: the imperative handle, the events map, feature flags, extensions,
 collaboration, the AI assistant, and style isolation.
 
-Every symbol named here is a real export of `@casualoffice/docs` as of `main`. The
+Every symbol named here is a real export of `@freedocument/docs` as of `main`. The
 package barrel is `packages/react/src/index.ts`.
 
-> Casual Sheets (`@casualoffice/sheets`) exposes the same unified contract
+> FreeDocument Sheets (`@freedocument/sheets`) exposes the same unified contract
 > (`documentMode`, `features`, `.on()/.off()`, `getContent`/`setContent`, collab by
 > config) so a host that learns one editor already knows the other.
 
@@ -17,13 +17,13 @@ package barrel is `packages/react/src/index.ts`.
 ## 1. Install and mount
 
 ```bash
-npm install @casualoffice/docs
+npm install @freedocument/docs
 ```
 
 The editor ships a stylesheet you **must** import once — it is not auto-injected:
 
 ```ts
-import '@casualoffice/docs/styles.css';
+import '@freedocument/docs/styles.css';
 ```
 
 There are two React mount styles plus one framework-agnostic imperative mount.
@@ -34,8 +34,8 @@ The wrapper bundles the editor + a `FileSource` (bytes I/O) + optional collab +
 optional autosave. Point it at a document id and hand it a storage adapter:
 
 ```tsx
-import { CasualEditor, BrowserFileSource } from '@casualoffice/docs';
-import '@casualoffice/docs/styles.css';
+import { CasualEditor, BrowserFileSource } from '@freedocument/docs';
+import '@freedocument/docs/styles.css';
 
 const fileSource = new BrowserFileSource();
 
@@ -52,8 +52,8 @@ pre-parsed `document`:
 
 ```tsx
 import { useRef } from 'react';
-import { DocxEditor, type DocxEditorRef } from '@casualoffice/docs';
-import '@casualoffice/docs/styles.css';
+import { DocxEditor, type DocxEditorRef } from '@freedocument/docs';
+import '@freedocument/docs/styles.css';
 
 export function App({ bytes }: { bytes: ArrayBuffer }) {
   const ref = useRef<DocxEditorRef>(null);
@@ -67,8 +67,8 @@ export function App({ bytes }: { bytes: ArrayBuffer }) {
 resolves to a `DocxEditorHandle` once the document has parsed:
 
 ```ts
-import { renderAsync } from '@casualoffice/docs';
-import '@casualoffice/docs/styles.css';
+import { renderAsync } from '@freedocument/docs';
+import '@freedocument/docs/styles.css';
 
 const handle = await renderAsync(docxBlob, document.getElementById('editor')!, {
   documentMode: 'editing',
@@ -282,7 +282,7 @@ Extensions sharing a `name` collapse to the last declaration (override); set
 `replace: true` to swap the whole accumulated plugin list instead of appending:
 
 ```tsx
-import { DocxEditor, type EditorExtension } from '@casualoffice/docs';
+import { DocxEditor, type EditorExtension } from '@freedocument/docs';
 import { Plugin } from 'prosemirror-state';
 
 const myExt: EditorExtension = {
@@ -366,7 +366,7 @@ For **guaranteed** style isolation (and strict-CSP compliance) use
 styles, Tailwind utilities, tokens, or fonts leak either way:
 
 ```tsx
-import { CasualEditorIframe } from '@casualoffice/docs';
+import { CasualEditorIframe } from '@freedocument/docs';
 
 <CasualEditorIframe
   fileSource={fileSource}
@@ -386,7 +386,7 @@ the iframe document, so the editor's styles aren't blocked.
 
 ### Theming with `--ce-*` tokens
 
-The public theming surface is the `--ce-*` CSS custom-property set (Casual Editor).
+The public theming surface is the `--ce-*` CSS custom-property set (FreeDocument).
 Set them on a host wrapper to recolor the editor; internal `--doc-*` variables are an
 implementation detail. The `--ce-*` aliases:
 

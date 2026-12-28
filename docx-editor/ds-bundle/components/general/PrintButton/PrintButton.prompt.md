@@ -1,4 +1,4 @@
-PrintButton from @casualoffice/docs. Use via `window.CasualOfficeDocs.PrintButton` (bundle loaded from the root `_ds_bundle.js`).
+PrintButton from @freedocument/docs. Use via `window.FreeDocumentDocs.PrintButton` (bundle loaded from the root `_ds_bundle.js`).
 
 ## Props
 
