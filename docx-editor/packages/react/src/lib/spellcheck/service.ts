@@ -12,7 +12,7 @@
  * has finished. Until then, `isMisspelled()` returns `false` for every
  * word — so the editor renders cleanly while the ~500 KB dict streams.
  *
- * Why a singleton: a casual editor only runs one document at a time,
+ * Why a singleton: the editor only runs one document at a time,
  * the dictionary is identical for everyone, and loading it twice would
  * waste memory + bandwidth. The Tools-menu toggle flips
  * `setSpellEnabled` so the extension can early-return without throwing

@@ -1,6 +1,6 @@
 # 14 — SDK delivery (Drive integration)
 
-The casual editor ships as an npm package (`@freedocument/docs`)
+The FreeDocument editor ships as an npm package (`@freedocument/docs`)
 so host apps with their own React frontend — Casual Drive today,
 Casual Sheet's host integrators later — embed the editor natively
 without a second container, an iframe boundary, or postMessage
