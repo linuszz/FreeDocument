@@ -182,6 +182,10 @@ function convertParagraph(
 
   // Track active comment ranges for this paragraph
   const commentIds = activeCommentIds ?? new Set<number>();
+  // Guard against duplicate boundary markers in corrupted input so the PM
+  // document gets a single commentAnchor per start/end ID.
+  const anchoredCommentStarts = new Set<number>();
+  const anchoredCommentEnds = new Set<number>();
 
   // Get style-based text formatting (font size, bold, color, etc.)
   let styleRunFormatting: TextFormatting | undefined;
@@ -200,10 +204,16 @@ function convertParagraph(
   for (const content of paragraph.content) {
     if (content.type === 'commentRangeStart') {
       commentIds.add(content.id);
-      inlineNodes.push(schema.nodes.commentAnchor.create({ kind: 'start', id: content.id }));
+      if (!anchoredCommentStarts.has(content.id)) {
+        anchoredCommentStarts.add(content.id);
+        inlineNodes.push(schema.nodes.commentAnchor.create({ kind: 'start', id: content.id }));
+      }
     } else if (content.type === 'commentRangeEnd') {
       commentIds.delete(content.id);
-      inlineNodes.push(schema.nodes.commentAnchor.create({ kind: 'end', id: content.id }));
+      if (!anchoredCommentEnds.has(content.id)) {
+        anchoredCommentEnds.add(content.id);
+        inlineNodes.push(schema.nodes.commentAnchor.create({ kind: 'end', id: content.id }));
+      }
     } else if (content.type === 'run') {
       let runNodes = convertRun(content, mergedStyleRunFormatting, styleResolver);
       if (commentIds.size > 0) {

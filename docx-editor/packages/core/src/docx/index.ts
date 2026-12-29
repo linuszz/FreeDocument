@@ -19,6 +19,11 @@
 export { parseDocx } from './parser';
 export { repackDocx, createDocx, updateMultipleFiles } from './rezip';
 export { attemptSelectiveSave } from './selectiveSave';
+export {
+  injectReplyCommentRangeMarkers,
+  normalizeCommentMarkers,
+  isSyntheticEmptyComment,
+} from './commentRangeUtils';
 export { buildPatchedDocumentXml, validatePatchSafety } from './selectiveXmlPatch';
 
 // Image / drawing

@@ -95,6 +95,24 @@ function stripCommentMarkers(blocks: BlockContent[]): void {
   }
 }
 
+function commentMarkerCounts(
+  xml: string
+): Map<number, { start: number; end: number; reference: number }> {
+  const counts = new Map<number, { start: number; end: number; reference: number }>();
+  for (const match of xml.matchAll(
+    /<w:comment(RangeStart|RangeEnd|Reference)\b[^>]*\bw:id="(-?\d+)"/g
+  )) {
+    const kind = match[1] as 'RangeStart' | 'RangeEnd' | 'Reference';
+    const id = parseInt(match[2]!, 10);
+    const entry = counts.get(id) ?? { start: 0, end: 0, reference: 0 };
+    if (kind === 'RangeStart') entry.start++;
+    else if (kind === 'RangeEnd') entry.end++;
+    else entry.reference++;
+    counts.set(id, entry);
+  }
+  return counts;
+}
+
 function markerIdsFromXml(xml: string): Set<number> {
   const ids = new Set<number>();
   for (const match of xml.matchAll(
@@ -324,7 +342,7 @@ describe('repackDocx comments packaging', () => {
     expect(recovered ? commentText(recovered) : '').toBe('可恢复批注');
   });
 
-  test('unrecoverable marker id gets a placeholder definition instead of orphan anchors', async () => {
+  test('unrecoverable marker id has its orphan anchors removed (no Unknown placeholder)', async () => {
     const clean = await loadFixture('example-with-image.docx');
     const doc = await parseDocx(clean, { preloadFonts: false });
     const paragraph = findParagraphWithText(doc.package.document.content);
@@ -334,12 +352,77 @@ describe('repackDocx comments packaging', () => {
 
     const out = await repackDocx(doc, { updateModifiedDate: false });
     const info = await inspectZip(out);
-    expect(markerIdsFromXml(info.docXml)).toEqual(new Set([99]));
-    expect(info.commentsXml).not.toBeNull();
-    expect(info.commentsXml!).toContain('<w:comment w:id="99"');
+    expect(markerIdsFromXml(info.docXml)).toEqual(new Set());
+    expect(info.docXml).not.toContain('<w:commentRangeStart');
+    expect(info.docXml).not.toContain('<w:commentRangeEnd');
+    expect(info.docXml).not.toContain('<w:commentReference');
+    expect(info.commentsXml).toBeNull();
+    expect(commentMarkerCounts(info.docXml).size).toBe(0);
 
     const parsed = await parseDocx(out, { preloadFonts: false });
-    expect((parsed.package.document.comments ?? []).map((c) => c.id)).toEqual([99]);
+    expect(parsed.package.document.comments ?? []).toEqual([]);
+  });
+
+  test('duplicate ranges + synthetic Unknown placeholder self-heal on save', async () => {
+    const clean = await loadFixture('example-with-image.docx');
+    const doc = await parseDocx(clean, { preloadFonts: false });
+    const paragraphs = doc.package.document.content.filter(
+      (block): block is Paragraph => block.type === 'paragraph' && block.paraId != null
+    );
+    expect(paragraphs.length).toBeGreaterThan(1);
+
+    // id=1: valid real comment, but duplicated S/E/REF markers (old corruption).
+    const p1 = paragraphs[0]!;
+    p1.content = [
+      { type: 'commentRangeStart', id: 1 },
+      { type: 'commentRangeStart', id: 1 },
+      ...p1.content,
+      { type: 'commentRangeEnd', id: 1 },
+      { type: 'commentRangeEnd', id: 1 },
+    ];
+    // id=2: markers wrapping text, definition is the old synthesized
+    // author="Unknown" empty placeholder.
+    const p2 = paragraphs[1]!;
+    wrapParagraphWithComment(p2, 2);
+    doc.package.document.comments = [
+      makeComment(1, '真实批注', '合同助手'),
+      { id: 2, author: 'Unknown', content: [] },
+    ];
+
+    const out = await repackDocx(doc, { updateModifiedDate: false });
+    const info = await inspectZip(out);
+    expect(markerIdsFromXml(info.docXml)).toEqual(new Set([1]));
+    expect(commentMarkerCounts(info.docXml).get(1)).toEqual({
+      start: 1,
+      end: 1,
+      reference: 1,
+    });
+    expect(info.commentsXml).not.toBeNull();
+    expect(info.commentsXml!).toContain('<w:comment w:id="1"');
+    expect(info.commentsXml!).not.toContain('<w:comment w:id="2"');
+    expect(info.commentsXml!).not.toContain('w:author="Unknown"');
+
+    const parsed = await parseDocx(out, { preloadFonts: false });
+    const comments = parsed.package.document.comments ?? [];
+    expect(comments.map((c) => c.id)).toEqual([1]);
+    expect(commentText(comments[0]!)).toBe('真实批注');
+  });
+
+  test('real empty comment from a named author is preserved', async () => {
+    const clean = await loadFixture('example-with-image.docx');
+    const doc = await parseDocx(clean, { preloadFonts: false });
+    const paragraph = findParagraphWithText(doc.package.document.content);
+    expect(paragraph).not.toBeNull();
+    wrapParagraphWithComment(paragraph!, 8);
+    doc.package.document.comments = [{ id: 8, author: 'Alice', content: [] }];
+
+    const out = await repackDocx(doc, { updateModifiedDate: false });
+    const info = await inspectZip(out);
+    expect(markerIdsFromXml(info.docXml)).toEqual(new Set([8]));
+    expect(info.commentsXml).not.toBeNull();
+    expect(info.commentsXml!).toContain('<w:comment w:id="8"');
+    const parsed = await parseDocx(out, { preloadFonts: false });
+    expect((parsed.package.document.comments ?? []).map((c) => c.id)).toEqual([8]);
   });
 
   test('selective save refuses output with anchor but missing definition (falls back to full save)', async () => {

@@ -103,6 +103,11 @@ export async function attemptSelectiveSave(
     const zip = await JSZip.loadAsync(originalBuffer);
     const updates = new Map<string, string>();
 
+    // Recover/normalize comment definitions and body markers before
+    // serialization so patched document.xml never carries duplicate or orphan
+    // markers (and never synthesizes empty placeholder comments).
+    await reconcileCommentDefinitions(doc, zip);
+
     // Patch document.xml if paragraphs changed
     if (changedParaIds.size > 0) {
       const docXmlFile = zip.file('word/document.xml');
@@ -134,9 +139,8 @@ export async function attemptSelectiveSave(
       );
     }
 
-    // Recover missing comment definitions from the original package, then
-    // rewrite/remove all comment parts and sync Content_Types + rels.
-    await reconcileCommentDefinitions(doc, zip);
+    // Rewrite/remove all comment parts and sync Content_Types + rels using the
+    // reconciled comment state.
     await syncCommentPartsToZip(doc, zip, 6);
 
     // Never emit document.xml anchors/references without matching comments.xml
