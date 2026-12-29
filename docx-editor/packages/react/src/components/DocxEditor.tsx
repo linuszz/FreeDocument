@@ -441,6 +441,8 @@ import {
   type InsertableFieldType,
 } from '@eigenpal/docx-core/prosemirror';
 import {
+  addCommentReplacingOverlaps,
+  collectOverlappingCommentIds,
   acceptChange,
   rejectChange,
   acceptAllChanges,
@@ -1601,6 +1603,26 @@ function findSelectionYPosition(
   return null;
 }
 
+/**
+ * Drop replaced comment definitions and any reply descendants whose parent was
+ * replaced by a new annotation on the same range.
+ */
+function withoutReplacedComments(comments: Comment[], replacedIds: Set<number>): Comment[] {
+  if (replacedIds.size === 0) return comments;
+  const removed = new Set(replacedIds);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const comment of comments) {
+      if (comment.parentId != null && removed.has(comment.parentId) && !removed.has(comment.id)) {
+        removed.add(comment.id);
+        changed = true;
+      }
+    }
+  }
+  return comments.filter((comment) => !removed.has(comment.id));
+}
+
 function createComment(text: string, authorName: string, parentId?: number): Comment {
   return {
     id: nextCommentId++,
@@ -2166,6 +2188,8 @@ const DocxEditorInner = function DocxEditorInner({
   const [commentSelectionRange, setCommentSelectionRange] = useState<{
     from: number;
     to: number;
+    /** Comments whose mark was covered by the pending mark before submit. */
+    replacedCommentIds?: number[];
   } | null>(null);
   const [addCommentYPosition, setAddCommentYPosition] = useState<number | null>(null);
   // `documentMode` (SuperDoc vocabulary, sheet-SDK parity) is the preferred
@@ -2245,6 +2269,11 @@ const DocxEditorInner = function DocxEditorInner({
   // Tracks top-level comments created in this editor session so silent orphan
   // cleanup only drops session-created comments whose anchor disappeared.
   const sessionCreatedCommentIdsRef = useRef<Set<number>>(new Set());
+  // Comment IDs whose `parentId` was auto-assigned to an overlapping tracked
+  // change by the threading effect below. Tracked separately from real replies
+  // so we can clear it again once the revision is gone (and so save-time reply
+  // marker injection / orphan cleanup don't confuse it with a user reply).
+  const autoThreadedCommentIdsRef = useRef<Set<number>>(new Set());
   const isAddingCommentRef = useRef(isAddingComment);
   isAddingCommentRef.current = isAddingComment;
 
@@ -2287,20 +2316,38 @@ const DocxEditorInner = function DocxEditorInner({
 
   // Thread comments under their overlapping tracked change (parentId = revisionId).
   // The overlap map is computed in the same doc walk as `extractTrackedChanges`
-  // so we don't pay for a second descendants() pass per transaction.
+  // so we don't pay for a second descendants() pass per transaction. Comments
+  // we auto-threaded are tracked in a ref and restored to top-level when the
+  // revision disappears (accept/reject) instead of staying hidden forever.
   useEffect(() => {
-    if (commentToRevision.size === 0) return;
+    const autoThreaded = autoThreadedCommentIdsRef.current;
+    if (commentToRevision.size === 0 && autoThreaded.size === 0) return;
     setComments((prev) => {
       let changed = false;
-      const updated = prev.map((c) => {
-        if (c.parentId != null) return c; // already threaded
+      const currentIds = new Set(prev.map((c) => c.id));
+      const updated: Comment[] = [];
+      for (const c of prev) {
         const rid = commentToRevision.get(c.id);
-        if (rid != null) {
+        if (c.parentId != null) {
+          if (autoThreaded.has(c.id) && rid == null) {
+            const { parentId: _dropped, ...rest } = c;
+            autoThreaded.delete(c.id);
+            changed = true;
+            updated.push(rest as Comment);
+          } else {
+            updated.push(c);
+          }
+        } else if (rid != null) {
+          autoThreaded.add(c.id);
           changed = true;
-          return { ...c, parentId: rid };
+          updated.push({ ...c, parentId: rid });
+        } else {
+          updated.push(c);
         }
-        return c;
-      });
+      }
+      for (const id of [...autoThreaded]) {
+        if (!currentIds.has(id)) autoThreaded.delete(id);
+      }
       return changed ? updated : prev;
     });
   }, [commentToRevision, setComments]);
@@ -2337,8 +2384,10 @@ const DocxEditorInner = function DocxEditorInner({
     const sessionCreated = sessionCreatedCommentIdsRef.current;
     const currentComments = commentsRef.current;
     const orphanedIds = new Set<number>();
+    const autoThreaded = autoThreadedCommentIdsRef.current;
     for (const c of currentComments) {
-      if (c.parentId == null && sessionCreated.has(c.id) && !liveIds.has(c.id)) {
+      const isTopLevel = c.parentId == null || autoThreaded.has(c.id);
+      if (isTopLevel && sessionCreated.has(c.id) && !liveIds.has(c.id)) {
         orphanedIds.add(c.id);
       }
     }
@@ -4379,7 +4428,11 @@ const DocxEditorInner = function DocxEditorInner({
     const { from, to } = view.state.selection;
     if (from === to) return;
     const yPos = findSelectionYPosition(scrollContainerRef.current, editorContentRef.current, from);
-    setCommentSelectionRange({ from, to });
+    setCommentSelectionRange({
+      from,
+      to,
+      replacedCommentIds: [...collectOverlappingCommentIds(view.state, from, to)],
+    });
     const pendingMark = view.state.schema.marks.comment.create({
       commentId: PENDING_COMMENT_ID,
     });
@@ -6786,7 +6839,11 @@ const DocxEditorInner = function DocxEditorInner({
             editorContentRef.current,
             from
           );
-          setCommentSelectionRange({ from, to });
+          setCommentSelectionRange({
+            from,
+            to,
+            replacedCommentIds: [...collectOverlappingCommentIds(view.state, from, to)],
+          });
           const pendingMark = view.state.schema.marks.comment.create({
             commentId: PENDING_COMMENT_ID,
           });
@@ -8073,10 +8130,12 @@ const DocxEditorInner = function DocxEditorInner({
         }
 
         const comment = createComment(options.text, options.author);
+        const result = addCommentReplacingOverlaps(view.state, from, to, comment.id);
+        if (!result) return null;
+        view.dispatch(result.tr);
+        for (const id of result.replacedIds) sessionCreatedCommentIdsRef.current.delete(id);
         sessionCreatedCommentIdsRef.current.add(comment.id);
-        const commentMark = schema.marks.comment.create({ commentId: comment.id });
-        view.dispatch(view.state.tr.addMark(from, to, commentMark));
-        setComments((prev) => [...prev, comment]);
+        setComments((prev) => [...withoutReplacedComments(prev, result.replacedIds), comment]);
         setShowCommentsSidebar(true);
         return comment.id;
       },
@@ -9281,18 +9340,36 @@ const DocxEditorInner = function DocxEditorInner({
     },
     onCommentDelete: (id) => {
       const target = comments.find((c) => c.id === id);
-      setComments((prev) => prev.filter((c) => c.id !== id && c.parentId !== id));
-      // Remove the comment mark AND explicit range anchor nodes from PM.
+      const removedIds = new Set<number>([id]);
+      let expanded = true;
+      while (expanded) {
+        expanded = false;
+        for (const c of comments) {
+          if (c.parentId != null && removedIds.has(c.parentId) && !removedIds.has(c.id)) {
+            removedIds.add(c.id);
+            expanded = true;
+          }
+        }
+      }
+      setComments((prev) => prev.filter((c) => !removedIds.has(c.id)));
+      // Remove the comment marks AND explicit range anchor nodes from PM for
+      // the deleted comment and all its reply descendants.
       const view = pagedEditorRef.current?.getView();
       if (view) {
-        const mark = view.state.schema.marks.comment?.create({ commentId: id });
+        const commentType = view.state.schema.marks.comment;
         const tr = view.state.tr;
-        if (mark) {
-          tr.removeMark(0, view.state.doc.content.size, mark);
+        if (commentType) {
+          for (const removedId of removedIds) {
+            tr.removeMark(
+              0,
+              view.state.doc.content.size,
+              commentType.create({ commentId: removedId })
+            );
+          }
         }
         const anchorPositions: number[] = [];
         view.state.doc.descendants((node, pos) => {
-          if (node.type.name === 'commentAnchor' && Number(node.attrs.id) === id) {
+          if (node.type.name === 'commentAnchor' && removedIds.has(Number(node.attrs.id))) {
             anchorPositions.push(pos);
           }
         });
@@ -9305,20 +9382,26 @@ const DocxEditorInner = function DocxEditorInner({
     },
     onAddComment: (addText) => {
       const comment = createComment(addText, author);
-      sessionCreatedCommentIdsRef.current.add(comment.id);
       const view = pagedEditorRef.current?.getView();
+      let replacedIds = new Set<number>();
       if (view && commentSelectionRange) {
         const { from, to } = commentSelectionRange;
-        const pendingMark = view.state.schema.marks.comment.create({
-          commentId: PENDING_COMMENT_ID,
-        });
-        const realMark = view.state.schema.marks.comment.create({
-          commentId: comment.id,
-        });
-        const tr = view.state.tr.removeMark(from, to, pendingMark).addMark(from, to, realMark);
-        view.dispatch(tr);
+        const result = addCommentReplacingOverlaps(
+          view.state,
+          from,
+          to,
+          comment.id,
+          PENDING_COMMENT_ID,
+          commentSelectionRange.replacedCommentIds ?? []
+        );
+        if (result) {
+          view.dispatch(result.tr);
+          replacedIds = result.replacedIds;
+          for (const id of replacedIds) sessionCreatedCommentIdsRef.current.delete(id);
+        }
       }
-      setComments((prev) => [...prev, comment]);
+      sessionCreatedCommentIdsRef.current.add(comment.id);
+      setComments((prev) => [...withoutReplacedComments(prev, replacedIds), comment]);
       setIsAddingComment(false);
       setCommentSelectionRange(null);
       setAddCommentYPosition(null);
@@ -10465,7 +10548,13 @@ const DocxEditorInner = function DocxEditorInner({
                                     if (view) {
                                       const { from, to } = view.state.selection;
                                       if (from !== to) {
-                                        setCommentSelectionRange({ from, to });
+                                        setCommentSelectionRange({
+                                          from,
+                                          to,
+                                          replacedCommentIds: [
+                                            ...collectOverlappingCommentIds(view.state, from, to),
+                                          ],
+                                        });
                                         const pendingMark = view.state.schema.marks.comment.create({
                                           commentId: PENDING_COMMENT_ID,
                                         });

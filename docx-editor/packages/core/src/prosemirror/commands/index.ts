@@ -149,7 +149,9 @@ export { generateTOC } from './paragraph';
 
 // Comments and Track Changes
 export {
+  addCommentReplacingOverlaps,
   addCommentMark,
+  collectOverlappingCommentIds,
   removeCommentMark,
   acceptChange,
   rejectChange,

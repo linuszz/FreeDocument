@@ -39,6 +39,7 @@ import type { BlockContent, Comment, HeaderFooter, Image, Hyperlink } from '../t
 import { serializeDocument } from './serializer/documentSerializer';
 import { serializeHeaderFooter } from './serializer/headerFooterSerializer';
 import { replaceFootnotesInXml, replaceEndnotesInXml } from './serializer/footnoteSerializer';
+import { isSyntheticEmptyComment, normalizeCommentMarkers } from './commentRangeUtils';
 import {
   serializeCommentsWithInfo,
   serializeCommentsExtended,
@@ -224,58 +225,88 @@ function collectCommentMarkerIdsFromContent(blocks: BlockContent[]): Set<number>
 }
 
 /**
- * Ensure every comment-range ID present in the document body has a definition
- * in `doc.package.document.comments`. If a caller hands us an inconsistent
- * document (body anchors but missing comment array entries), recover from the
- * original package's comments.xml by ID first; only synthesize an empty
- * placeholder if the original has no definition either, so saves never emit
- * document.xml markers whose w:id is absent from comments.xml.
+ * Keep body comment markers and definitions consistent before serialization.
+ *
+ * - Recovers definitions for body marker IDs that are missing from the
+ *   document model from the original package's `comments.xml` when possible.
+ * - Removes placeholder definitions (`author: 'Unknown'`, no date, empty
+ *   content) that older versions synthesized for orphan markers, together
+ *   with their reply children.
+ * - Normalizes body markers: at most one range start/end per comment ID across
+ *   the document, and no markers for IDs that still have no definition (orphan
+ *   anchors are cleaned instead of creating visible empty comments).
  */
 export async function reconcileCommentDefinitions(
   doc: Document,
   originalZip?: JSZip | null
 ): Promise<void> {
-  const markerIds = collectCommentMarkerIdsFromContent(doc.package.document.content);
-  if (markerIds.size === 0) return;
-
-  const existingComments = doc.package.document.comments ?? [];
-  const existingIds = new Set(existingComments.map((c) => c.id));
-  const missingIds = [...markerIds].filter((id) => !existingIds.has(id));
-  if (missingIds.length === 0) return;
-
-  const recoveredById = new Map<number, Comment>();
-  if (originalZip) {
-    const commentsFile = originalZip.file('word/comments.xml');
-    if (commentsFile) {
-      try {
-        const commentsXml = await commentsFile.async('text');
-        const extendedFile = originalZip.file('word/commentsExtended.xml');
-        const extensibleFile = originalZip.file('word/commentsExtensible.xml');
-        const parsed = parseComments(
-          commentsXml,
-          null,
-          doc.package.theme ?? null,
-          doc.package.relationships ?? new Map(),
-          doc.package.media ?? new Map(),
-          extensibleFile ? await extensibleFile.async('text') : null,
-          extendedFile ? await extendedFile.async('text') : null
-        );
-        for (const comment of parsed) recoveredById.set(comment.id, comment);
-      } catch {
-        // Ignore malformed original comments.xml and fall back to placeholders.
+  const originalComments = doc.package.document.comments ?? [];
+  let comments = originalComments;
+  const syntheticIds = new Set<number>();
+  for (const comment of originalComments) {
+    if (isSyntheticEmptyComment(comment)) syntheticIds.add(comment.id);
+  }
+  if (syntheticIds.size > 0) {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const comment of originalComments) {
+        if (
+          comment.parentId != null &&
+          syntheticIds.has(comment.parentId) &&
+          !syntheticIds.has(comment.id)
+        ) {
+          syntheticIds.add(comment.id);
+          changed = true;
+        }
       }
+    }
+    comments = originalComments.filter((comment) => !syntheticIds.has(comment.id));
+    doc.package.document.comments = comments;
+  }
+
+  const markerIds = collectCommentMarkerIdsFromContent(doc.package.document.content);
+  const existingIds = new Set(comments.map((c) => c.id));
+  const missingIds = [...markerIds].filter((id) => !existingIds.has(id));
+
+  if (missingIds.length > 0) {
+    const recoveredById = new Map<number, Comment>();
+    if (originalZip) {
+      const commentsFile = originalZip.file('word/comments.xml');
+      if (commentsFile) {
+        try {
+          const commentsXml = await commentsFile.async('text');
+          const extendedFile = originalZip.file('word/commentsExtended.xml');
+          const extensibleFile = originalZip.file('word/commentsExtensible.xml');
+          const parsed = parseComments(
+            commentsXml,
+            null,
+            doc.package.theme ?? null,
+            doc.package.relationships ?? new Map(),
+            doc.package.media ?? new Map(),
+            extensibleFile ? await extensibleFile.async('text') : null,
+            extendedFile ? await extendedFile.async('text') : null
+          );
+          for (const comment of parsed) recoveredById.set(comment.id, comment);
+        } catch {
+          // Ignore malformed original comments.xml; surviving markers become orphans.
+        }
+      }
+    }
+
+    const additions: Comment[] = [];
+    for (const id of missingIds) {
+      const recovered = recoveredById.get(id);
+      if (recovered && !isSyntheticEmptyComment(recovered)) additions.push(recovered);
+    }
+    if (additions.length > 0) {
+      comments = [...comments, ...additions];
+      doc.package.document.comments = comments;
     }
   }
 
-  const additions: Comment[] = missingIds.map(
-    (id) =>
-      recoveredById.get(id) ?? {
-        id,
-        author: 'Unknown',
-        content: [],
-      }
-  );
-  doc.package.document.comments = [...existingComments, ...additions];
+  const definedIds = new Set(comments.map((c) => c.id));
+  normalizeCommentMarkers(doc.package.document.content, definedIds);
 }
 
 /**

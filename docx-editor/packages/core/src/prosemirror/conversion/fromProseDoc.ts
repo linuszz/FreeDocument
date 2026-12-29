@@ -17,6 +17,7 @@
 import type { Node as PMNode, Mark } from 'prosemirror-model';
 import { pixelsToEmu } from '../../docx/imageParser';
 import { mathmlToOmml } from '../../docx/mathmlToOmml';
+import { normalizeCommentMarkers } from '../../docx/commentRangeUtils';
 import type {
   Document,
   DocumentBody,
@@ -68,6 +69,9 @@ import type {
  */
 export function fromProseDoc(pmDoc: PMNode, baseDocument?: Document): Document {
   const blocks = extractBlocks(pmDoc);
+  // Deduplicate comment range boundaries per ID (e.g. repeated anchors from
+  // older saves or a comment mark spanning multiple paragraphs).
+  normalizeCommentMarkers(blocks);
 
   // Preserve section properties (margins, headers, footers) from base document
   const documentBody: DocumentBody = {

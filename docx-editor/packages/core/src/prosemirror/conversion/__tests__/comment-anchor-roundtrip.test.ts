@@ -209,4 +209,41 @@ describe('comment range anchor round-trip', () => {
     const xml = serializeParagraph(rebuilt.package.document.content[0] as Paragraph);
     expect(xml).toContain('<w:commentReference w:id="99"/>');
   });
+
+  test('duplicate boundary markers in corrupted input are deduped on load and save', () => {
+    const source = docWith([
+      {
+        type: 'paragraph',
+        content: [start(12), start(12), run('dup'), end(12), end(12)],
+      },
+    ]);
+    const pmDoc = toProseDoc(source);
+    let starts = 0;
+    let ends = 0;
+    pmDoc.descendants((node) => {
+      if (node.type.name !== 'commentAnchor') return;
+      if (node.attrs.kind === 'start') starts++;
+      else ends++;
+    });
+    expect(starts).toBe(1);
+    expect(ends).toBe(1);
+
+    const rebuilt = fromProseDoc(pmDoc, source);
+    expect(markerSeq(paragraphContent(rebuilt, 0))).toEqual(['S:12', 'E:12']);
+    const xml = serializeParagraph(rebuilt.package.document.content[0] as Paragraph);
+    expect((xml.match(/<w:commentRangeStart w:id="12"\/>/g) ?? []).length).toBe(1);
+    expect((xml.match(/<w:commentRangeEnd w:id="12"\/>/g) ?? []).length).toBe(1);
+    expect((xml.match(/<w:commentReference w:id="12"\/>/g) ?? []).length).toBe(1);
+  });
+
+  test('comment mark spanning multiple paragraphs serializes as one continuous range', () => {
+    const mark = schema.marks.comment.create({ commentId: 99 });
+    const pmDoc = schema.node('doc', null, [
+      schema.node('paragraph', null, [schema.text('alpha', [mark])]),
+      schema.node('paragraph', null, [schema.text('beta', [mark])]),
+    ]);
+    const rebuilt = fromProseDoc(pmDoc);
+    expect(markerSeq(paragraphContent(rebuilt, 0))).toEqual(['S:99']);
+    expect(markerSeq(paragraphContent(rebuilt, 1))).toEqual(['E:99']);
+  });
 });
