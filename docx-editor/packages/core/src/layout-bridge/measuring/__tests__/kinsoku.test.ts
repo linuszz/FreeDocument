@@ -60,4 +60,16 @@ describe('adjustKinsokuBreak', () => {
     const adjusted = adjustKinsokuBreak(text, 0, 3);
     expect(adjusted).toBeGreaterThan(0);
   });
+
+  test('doNotWrapTextWithPunct pulls punctuation and preceding char down (oikomi)', () => {
+    const text = '甲乙丙。丁';
+    // Naive fit ends before '。' (index 3). Default mode extends to include '。'.
+    expect(adjustKinsokuBreak(text, 0, 3)).toBe(4);
+    // Disallowing hanging punctuation instead pulls '丙' down with '。', so
+    // the next line starts with ordinary text ('丙') and is followed by '。'.
+    const adjusted = adjustKinsokuBreak(text, 0, 3, true);
+    expect(adjusted).toBe(2);
+    expect(text.slice(adjusted)).toBe('丙。丁');
+    expect(text.slice(0, adjusted)).toBe('甲乙');
+  });
 });

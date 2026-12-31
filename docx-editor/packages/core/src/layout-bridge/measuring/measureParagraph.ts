@@ -33,7 +33,7 @@ import {
 } from './measureContainer';
 
 import { DEFAULT_SINGLE_LINE_RATIO } from '../../utils/fontResolver';
-import { adjustKinsokuBreak, isLineStartForbidden } from './kinsoku';
+import { adjustKinsokuBreak, isLineEndForbidden, isLineStartForbidden } from './kinsoku';
 import { markerNeedsOwnLine } from '../../layout-engine/listMarker';
 
 // Default values - match OOXML spec defaults
@@ -579,6 +579,7 @@ export function measureParagraph(
   // paragraph by toFlowBlocks): let full-width CJK punctuation squeeze to half
   // advance when a line is about to wrap (Word/WPS behaviour).
   const compressPunctuation = attrs?.compressPunctuation === true;
+  const doNotWrapTextWithPunct = attrs?.doNotWrapTextWithPunct === true;
 
   // Floating image support
   const floatingZones = options?.floatingZones;
@@ -1241,6 +1242,36 @@ export function measureParagraph(
             let forcedMinimum = false;
             if (bestEnd === 0) {
               if (currentLine.width > 0) {
+                // `w:doNotWrapTextWithPunct`: the next character is closing
+                // punctuation that won't fit on this line. Rather than starting
+                // the next line with it, pull its preceding character(s) down
+                // from the current line (oikomi 追い込み).
+                if (
+                  doNotWrapTextWithPunct &&
+                  isLineStartForbidden(remaining[0]!) &&
+                  currentLine.toRun === runIndex &&
+                  currentLine.toChar > 0
+                ) {
+                  const absRemainingStart = charIndex + chunkStart;
+                  let target = absRemainingStart - 1;
+                  while (target > 0 && isLineStartForbidden(text[target]!)) target--;
+                  while (target > 1 && isLineEndForbidden(text[target - 1]!)) target--;
+                  if (target < currentLine.toChar) {
+                    let removedWidth = 0;
+                    for (let i = target; i < currentLine.toChar; i++) {
+                      removedWidth += measureTextWidth(text[i]!, style);
+                    }
+                    currentLine.width = Math.max(0, currentLine.width - removedWidth);
+                    currentLine.toChar = target;
+                    const relChunkStart = target - charIndex;
+                    if (relChunkStart >= 0 && relChunkStart < word.length) {
+                      chunkStart = relChunkStart;
+                      startNewLine(runIndex, target);
+                      updateMaxFont(style);
+                      continue;
+                    }
+                  }
+                }
                 // `w:overflowPunct`: a punctuation mark that may not start a
                 // line (。，、）…) hangs past the right margin instead of
                 // wrapping alone or dragging the previous character down.
@@ -1269,7 +1300,7 @@ export function measureParagraph(
             // without going negative).
             const chunkEnd = forcedMinimum
               ? chunkStart + bestEnd
-              : adjustKinsokuBreak(word, chunkStart, chunkStart + bestEnd);
+              : adjustKinsokuBreak(word, chunkStart, chunkStart + bestEnd, doNotWrapTextWithPunct);
             const chunk = word.slice(chunkStart, chunkEnd);
             const chunkWidth = measureTextWidth(chunk, style);
 

@@ -135,8 +135,34 @@ export function isLineEndForbidden(char: string): boolean {
  *
  * Never shrinks the chunk below one character.
  */
-export function adjustKinsokuBreak(text: string, start: number, end: number): number {
+export function adjustKinsokuBreak(
+  text: string,
+  start: number,
+  end: number,
+  disallowHanging = false
+): number {
   if (end >= text.length) return end; // last chunk — no following line to protect
+  if (disallowHanging) {
+    // `w:doNotWrapTextWithPunct`: forbid hanging punctuation past the text
+    // boundary. Pull the punctuation AND the preceding character(s) down to
+    // the next line (oikomi 追い込み) so the next line starts with ordinary
+    // text rather than a forbidden closing mark, e.g. "…行|事。" → "…行|事。".
+    if (isLineStartForbidden(text[end]!)) {
+      let pulled = end - 1;
+      while (
+        pulled > start + 1 &&
+        (isLineStartForbidden(text[pulled]!) || isLineEndForbidden(text[pulled - 1]!))
+      ) {
+        pulled--;
+      }
+      return Math.max(start + 1, pulled);
+    }
+    let adjusted = end;
+    while (adjusted > start + 1 && isLineEndForbidden(text[adjusted - 1]!)) {
+      adjusted--;
+    }
+    return adjusted;
+  }
   let adjusted = end;
   while (adjusted < text.length && isLineStartForbidden(text[adjusted])) {
     adjusted++;

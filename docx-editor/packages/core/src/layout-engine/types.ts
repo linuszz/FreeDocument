@@ -303,6 +303,8 @@ export type ParagraphAttrs = {
    * punctuation to half advance when a line would otherwise wrap.
    */
   compressPunctuation?: boolean;
+  /** `w:doNotWrapTextWithPunct`: pull hanging punctuation back instead of extending. */
+  doNotWrapTextWithPunct?: boolean;
   keepNext?: boolean;
   keepLines?: boolean;
   /**
@@ -1026,6 +1028,12 @@ export type LayoutOptions = {
   footnoteReservedHeights?: Map<number, number>;
   /** Section break type for the body-level (final) section (for section transition logic). */
   bodyBreakType?: 'continuous' | 'nextPage' | 'evenPage' | 'oddPage';
+  /**
+   * Collapse adjacent paragraph spacing to max(prev.after, next.before) instead
+   * of summing. Word/WPS default (`w:doNotUseHTMLParagraphAutoSpacing` absent)
+   * uses this HTML-auto-spacing behavior.
+   */
+  collapseParagraphSpacing?: boolean;
 };
 
 // =============================================================================

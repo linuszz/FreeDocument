@@ -118,6 +118,15 @@ export type ToFlowBlocksOptions = {
    * squeezed to half advance when a line is about to wrap.
    */
   compressPunctuation?: boolean;
+  /** `w:doNotWrapTextWithPunct` — disallow hanging punctuation past right margin. */
+  doNotWrapTextWithPunct?: boolean;
+  /**
+   * Hide runs marked as tracked deletions from layout flow (Word/WPS "Final"
+   * / No Markup view). Deleted text still exists in the PM document and is
+   * serialized on save; only measurement/painting excludes it so page breaks
+   * match the clean document.
+   */
+  hideTrackedDeletions?: boolean;
 };
 
 const DEFAULT_FONT = 'Calibri';
@@ -742,6 +751,12 @@ function paragraphToRuns(node: PMNode, startPos: number, _options: ToFlowBlocksO
 
   node.forEach((child, childOffset) => {
     const childPos = offset + childOffset;
+    if (
+      _options.hideTrackedDeletions &&
+      child.marks.some((mark) => mark.type.name === 'deletion')
+    ) {
+      return;
+    }
 
     if (child.isText && child.text) {
       // Text node — create text run. Run-level marks override paragraph
@@ -997,9 +1012,11 @@ function convertParagraphAttrs(
   pmAttrs: PMParagraphAttrs,
   theme?: Theme | null,
   listCounters?: Map<number, number[]>,
-  listSeenNumIds?: Set<string>
+  listSeenNumIds?: Set<string>,
+  doNotWrapTextWithPunct?: boolean
 ): ParagraphAttrs {
   const attrs: ParagraphAttrs = {};
+  if (doNotWrapTextWithPunct) attrs.doNotWrapTextWithPunct = true;
 
   // Alignment - map DOCX values to CSS-compatible values
   // DOCX uses 'both' for justify, 'distribute' for distributed justify
@@ -1271,7 +1288,8 @@ function convertParagraph(
     pmAttrs,
     options.theme,
     options.listCounters,
-    options.listSeenNumIds
+    options.listSeenNumIds,
+    options.doNotWrapTextWithPunct
   );
   if (options.defaultTabStop && options.defaultTabStop > 0) {
     attrs.defaultTabStop = options.defaultTabStop;

@@ -301,6 +301,12 @@ export interface PagedEditorProps {
    * CSS-only — adds `paged-editor--show-marks` to the pages container so
    * `editor.css` can render `¶`, `→`, `↵` via `::before` / `::after`. */
   showFormattingMarks?: boolean;
+  /**
+   * Tracked-change display mode. `markup` (default) lays out deleted text
+   * inline with strikethrough; `final` excludes deletions from layout flow so
+   * pagination matches the clean document (Word/WPS "No Markup").
+   */
+  revisionView?: 'markup' | 'final';
   /** Callback when document changes. */
   onDocumentChange?: (document: Document) => void;
   /** Callback when selection changes. */
@@ -1642,6 +1648,7 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
       zoom = 1,
       wordCompat = false,
       showFormattingMarks = false,
+      revisionView = 'markup',
       onDocumentChange,
       onSelectionChange,
       externalPlugins = EMPTY_PLUGINS,
@@ -2033,7 +2040,12 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
           // Step 1: Convert PM doc to flow blocks
           let stepStart = performance.now();
           const pageContentHeight = pageSize.h - margins.top - margins.bottom;
-          const newBlocks = toFlowBlocks(state.doc, { theme: _theme, pageContentHeight });
+          const newBlocks = toFlowBlocks(state.doc, {
+            theme: _theme,
+            pageContentHeight,
+            hideTrackedDeletions: revisionView === 'final',
+            doNotWrapTextWithPunct: document?.settings?.doNotWrapTextWithPunct === true,
+          });
           let stepTime = performance.now() - stepStart;
           const tFlow = stepTime;
           if (stepTime > 500) {
@@ -2255,6 +2267,10 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
             finalHeaderFooterRefs: finalHfRefs,
             titlePage: hasTitlePg,
             finalTitlePage: finalTitlePg,
+            // Word/WPS compat mode with HTML auto spacing enabled
+            // (`w:compat` present and `doNotUseHTMLParagraphAutoSpacing` absent)
+            // collapses adjacent paragraph spacing to max(after, before).
+            collapseParagraphSpacing: document?.settings?.htmlAutoParagraphSpacing === true,
           };
 
           if (hasFootnotes) {
@@ -2539,6 +2555,7 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
         onRenderedDomContextReady,
         document,
         resolvedCommentIds,
+        revisionView,
         getScrollContainer,
       ]
     );
@@ -5268,7 +5285,7 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
           {/* Pages container */}
           <div
             ref={pagesContainerRef}
-            className={`paged-editor__pages${readOnly ? ' paged-editor--readonly' : ''}${hfEditMode ? ` paged-editor--hf-editing paged-editor--editing-${hfEditMode}` : ''}${showFormattingMarks ? ' paged-editor--show-marks' : ''}`}
+            className={`paged-editor__pages${readOnly ? ' paged-editor--readonly' : ''}${hfEditMode ? ` paged-editor--hf-editing paged-editor--editing-${hfEditMode}` : ''}${showFormattingMarks ? ' paged-editor--show-marks' : ''}${revisionView === 'final' ? ' paged-editor--revision-final' : ''}`}
             style={pagesContainerStyles}
             onMouseDown={handlePagesMouseDown}
             onMouseMove={handlePagesMouseMove}
