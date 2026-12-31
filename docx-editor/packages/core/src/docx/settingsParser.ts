@@ -53,6 +53,10 @@ export function parseSettings(xml: string | null | undefined): DocumentSettings 
     }
   }
 
+  if (/<w:compat\b[^>]*(?:\/>|>)/.test(xml) && !out.doNotUseHTMLParagraphAutoSpacing) {
+    out.htmlAutoParagraphSpacing = true;
+  }
+
   const dnwtp = /<w:doNotWrapTextWithPunct\b([^>]*)\/?>/.exec(xml);
   if (dnwtp) {
     const attrs = dnwtp[1] ?? '';

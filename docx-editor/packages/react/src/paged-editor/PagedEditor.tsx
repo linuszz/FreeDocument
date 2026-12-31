@@ -2267,9 +2267,10 @@ const PagedEditorComponent = forwardRef<PagedEditorRef, PagedEditorProps>(
             finalHeaderFooterRefs: finalHfRefs,
             titlePage: hasTitlePg,
             finalTitlePage: finalTitlePg,
-            // Word/WPS default (w:doNotUseHTMLParagraphAutoSpacing absent)
+            // Word/WPS compat mode with HTML auto spacing enabled
+            // (`w:compat` present and `doNotUseHTMLParagraphAutoSpacing` absent)
             // collapses adjacent paragraph spacing to max(after, before).
-            collapseParagraphSpacing: document?.settings?.doNotUseHTMLParagraphAutoSpacing !== true,
+            collapseParagraphSpacing: document?.settings?.htmlAutoParagraphSpacing === true,
           };
 
           if (hasFootnotes) {

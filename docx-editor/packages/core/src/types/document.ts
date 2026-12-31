@@ -191,6 +191,12 @@ export interface DocumentSettings {
    */
   doNotUseHTMLParagraphAutoSpacing?: boolean;
   /**
+   * Derived layout flag: `settings.xml` declares a `w:compat` section and does
+   * not opt out via `w:doNotUseHTMLParagraphAutoSpacing`. Word/WPS collapse
+   * adjacent paragraph spacing in this mode.
+   */
+  htmlAutoParagraphSpacing?: boolean;
+  /**
    * `w:doNotWrapTextWithPunct` compatibility flag: disallow hanging punctuation
    * past the right margin — pull the punctuation and its preceding character
    * down to the next line (追い込み) rather than extending the line (追い出し).

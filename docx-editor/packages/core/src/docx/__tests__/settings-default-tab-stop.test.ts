@@ -87,7 +87,13 @@ describe('parseSettings', () => {
       parseSettings(
         '<w:settings><w:compat><w:doNotWrapTextWithPunct w:val="0"/><w:doNotUseHTMLParagraphAutoSpacing w:val="false"/></w:compat></w:settings>'
       )
-    ).toEqual({});
+    ).toEqual({ htmlAutoParagraphSpacing: true });
+
+    expect(
+      parseSettings(
+        '<w:settings><w:compat><w:doNotUseHTMLParagraphAutoSpacing/></w:compat></w:settings>'
+      )
+    ).toEqual({ doNotUseHTMLParagraphAutoSpacing: true });
   });
 });
 
