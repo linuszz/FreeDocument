@@ -200,13 +200,32 @@ const FONT_MAPPINGS: Record<string, FontMapping> = {
     googleFont: 'Noto Sans SC',
     category: 'sans-serif',
     fallbackStack: ['SimHei', 'Noto Sans SC', 'sans-serif'],
-    singleLineRatio: DEFAULT_SINGLE_LINE_RATIO,
+    // Word/WPS single-line height for 黑体/SimHei at 12pt = 15.6pt (1.30×),
+    // measured from Word/WPS PDFs: w:line="240" auto -> 15.6pt line pitch,
+    // w:line="276" auto -> 17.9pt. The generic 1.15 default made CJK
+    // auto-spaced contracts drift shorter than Word/WPS page-for-page.
+    singleLineRatio: 1.3,
   },
   simsun: {
     googleFont: 'Noto Serif SC',
     category: 'serif',
     fallbackStack: ['SimSun', 'Noto Serif SC', 'serif'],
-    singleLineRatio: DEFAULT_SINGLE_LINE_RATIO,
+    // Same 1.30 single-line ratio as 黑体 in Word/WPS (12pt -> 15.6pt at
+    // line=240; 17.9pt at line=276). Needed for auto-spaced CJK body text.
+    singleLineRatio: 1.3,
+  },
+  // Chinese localized font names emitted by WPS/Word CJK templates.
+  宋体: {
+    googleFont: 'Noto Serif SC',
+    category: 'serif',
+    fallbackStack: ['SimSun', 'Noto Serif SC', 'serif'],
+    singleLineRatio: 1.3,
+  },
+  黑体: {
+    googleFont: 'Noto Sans SC',
+    category: 'sans-serif',
+    fallbackStack: ['SimHei', 'Noto Sans SC', 'sans-serif'],
+    singleLineRatio: 1.3,
   },
   'malgun gothic': {
     googleFont: 'Noto Sans KR',
