@@ -183,6 +183,19 @@ export interface DocumentSettings {
    * squeezed to half advance when a line is about to wrap.
    */
   compressPunctuation?: boolean;
+  /**
+   * `w:doNotUseHTMLParagraphAutoSpacing` compatibility flag. When absent/false
+   * (the Word/WPS default) adjacent paragraph `spaceAfter` + next `spaceBefore`
+   * collapse to the larger side, matching HTML auto spacing. When true they
+   * are summed.
+   */
+  doNotUseHTMLParagraphAutoSpacing?: boolean;
+  /**
+   * `w:doNotWrapTextWithPunct` compatibility flag: disallow hanging punctuation
+   * past the right margin — pull the punctuation and its preceding character
+   * down to the next line (追い込み) rather than extending the line (追い出し).
+   */
+  doNotWrapTextWithPunct?: boolean;
 }
 
 /**

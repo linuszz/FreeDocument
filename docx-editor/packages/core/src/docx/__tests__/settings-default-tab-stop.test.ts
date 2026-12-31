@@ -75,6 +75,20 @@ describe('parseSettings', () => {
       parseSettings('<w:settings><w:characterSpacingControl w:val="doNotCompress"/></w:settings>')
     ).toEqual({});
   });
+
+  test('reads doNotWrapTextWithPunct and doNotUseHTMLParagraphAutoSpacing toggles', () => {
+    expect(
+      parseSettings(
+        '<w:settings><w:compat><w:doNotWrapTextWithPunct/><w:doNotUseHTMLParagraphAutoSpacing/></w:compat></w:settings>'
+      )
+    ).toEqual({ doNotWrapTextWithPunct: true, doNotUseHTMLParagraphAutoSpacing: true });
+
+    expect(
+      parseSettings(
+        '<w:settings><w:compat><w:doNotWrapTextWithPunct w:val="0"/><w:doNotUseHTMLParagraphAutoSpacing w:val="false"/></w:compat></w:settings>'
+      )
+    ).toEqual({});
+  });
 });
 
 describe('parseDocGridLinePitch', () => {
@@ -137,5 +151,19 @@ describe('compressPunctuation plumbing', () => {
     expect(
       paragraph && paragraph.kind === 'paragraph' ? paragraph.attrs?.compressPunctuation : null
     ).toBeUndefined();
+  });
+
+  test('toFlowBlocks passes doNotWrapTextWithPunct and hideTrackedDeletions options', () => {
+    const pmDoc = toProseDoc(docWith());
+    const blocks = toFlowBlocks(pmDoc, {
+      doNotWrapTextWithPunct: true,
+      hideTrackedDeletions: true,
+    });
+    const paragraph = blocks.find((b) => b.kind === 'paragraph');
+    expect(
+      paragraph && paragraph.kind === 'paragraph'
+        ? paragraph.attrs?.doNotWrapTextWithPunct
+        : undefined
+    ).toBe(true);
   });
 });

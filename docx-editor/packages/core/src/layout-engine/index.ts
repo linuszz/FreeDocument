@@ -245,6 +245,31 @@ function applyContextualSpacing(blocks: FlowBlock[]): void {
 }
 
 /**
+ * Word/WPS default HTML auto paragraph spacing: between consecutive paragraph
+ * blocks with both a positive after and before, keep only the larger gap
+ * (matching `w:doNotUseHTMLParagraphAutoSpacing` absent/false), instead of
+ * summing them. The larger side is kept on its original paragraph so page-break
+ * handling continues to see the spacing on the correct side.
+ */
+function applyHtmlAutoParagraphSpacing(blocks: FlowBlock[]): void {
+  for (let i = 0; i < blocks.length - 1; i++) {
+    const curr = blocks[i];
+    const next = blocks[i + 1];
+    if (curr.kind !== 'paragraph' || next.kind !== 'paragraph') continue;
+    const currAfter = getSpacingAfter(curr);
+    const nextBefore = getSpacingBefore(next);
+    if (currAfter <= 0 || nextBefore <= 0) continue;
+    if (currAfter >= nextBefore) {
+      if (next.attrs?.spacing) {
+        next.attrs.spacing = { ...next.attrs.spacing, before: 0 };
+      }
+    } else if (curr.attrs?.spacing) {
+      curr.attrs.spacing = { ...curr.attrs.spacing, after: 0 };
+    }
+  }
+}
+
+/**
  * Layout a document: convert blocks + measures into pages with positioned fragments.
  *
  * Algorithm:
@@ -338,6 +363,7 @@ export function layoutDocument(
   // consecutive paragraphs that both have contextualSpacing=true and share
   // the same styleId (OOXML spec 17.3.1.9 / ECMA-376 §17.3.1.9).
   applyContextualSpacing(blocks);
+  if (options.collapseParagraphSpacing) applyHtmlAutoParagraphSpacing(blocks);
 
   // Pre-compute keepNext chains for pagination decisions
   const keepNextChains = computeKeepNextChains(blocks);

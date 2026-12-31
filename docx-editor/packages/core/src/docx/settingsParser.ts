@@ -41,6 +41,27 @@ export function parseSettings(xml: string | null | undefined): DocumentSettings 
     }
   }
 
+  // `w:doNotUseHTMLParagraphAutoSpacing`: absent/false means Word/WPS collapse
+  // adjacent paragraph spaceAfter + spaceBefore to max(after, before).
+  // Present with val=0/false/off (or val=1/true/on, or bare element) opts out.
+  const noHtmlAuto = /<w:doNotUseHTMLParagraphAutoSpacing\b([^>]*)\/?>/.exec(xml);
+  if (noHtmlAuto) {
+    const attrs = noHtmlAuto[1] ?? '';
+    const val = /\bw:val=["']([^"']+)["']/.exec(attrs)?.[1]?.toLowerCase();
+    if (!val || !['0', 'false', 'off'].includes(val)) {
+      out.doNotUseHTMLParagraphAutoSpacing = true;
+    }
+  }
+
+  const dnwtp = /<w:doNotWrapTextWithPunct\b([^>]*)\/?>/.exec(xml);
+  if (dnwtp) {
+    const attrs = dnwtp[1] ?? '';
+    const val = /\bw:val=["']([^"']+)["']/.exec(attrs)?.[1]?.toLowerCase();
+    if (!val || !['0', 'false', 'off'].includes(val)) {
+      out.doNotWrapTextWithPunct = true;
+    }
+  }
+
   return out;
 }
 

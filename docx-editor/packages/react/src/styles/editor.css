@@ -1204,3 +1204,16 @@
 .ep-root::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* Final / No Markup revision view: insertions render like normal text and
+   deletions (already excluded from layout flow by `hideTrackedDeletions`) are
+   hidden if any stale painted span remains. */
+.paged-editor--revision-final .docx-deletion {
+  display: none !important;
+}
+.paged-editor--revision-final .docx-insertion {
+  color: inherit !important;
+  background-color: transparent !important;
+  text-decoration: none !important;
+  border-bottom: none !important;
+}

@@ -915,6 +915,15 @@ export interface DocxEditorProps {
    */
   wordCompat?: boolean;
   /**
+   * Tracked-change display mode.
+   * - `'markup'` (default): deleted text stays inline (strikethrough) and
+   *   insertions are highlighted.
+   * - `'final'`: deleted text is excluded from layout flow so page breaks match
+   *   the clean/final document (Word/WPS "No Markup"); edits and save still
+   *   preserve the underlying tracked changes.
+   */
+  revisionView?: 'markup' | 'final';
+  /**
    * DocOps AI transport. Controls how LLM calls are routed when the
    * DocOps panel is enabled (`window.__casualFeatures__.docops`):
    *   - Omit / `undefined` → auto-selected via `createDocOpsTransport`
@@ -1873,6 +1882,7 @@ const DocxEditorInner = function DocxEditorInner({
   documentLang,
   agentPanel,
   wordCompat = false,
+  revisionView = 'markup',
   docopsTransport,
   docopsMaxToolRounds,
   ai,
@@ -10183,6 +10193,7 @@ const DocxEditorInner = function DocxEditorInner({
                               zoom={state.zoom}
                               marginDraggingRef={marginDraggingRef}
                               wordCompat={wordCompat}
+                              revisionView={revisionView}
                               showFormattingMarks={showFormattingMarks}
                               readOnly={readOnly}
                               suppressSelectionBar={menuOpen}
@@ -10506,6 +10517,7 @@ const DocxEditorInner = function DocxEditorInner({
                                         firstPageFooterContent={firstPageFooterContent}
                                         zoom={state.zoom}
                                         wordCompat={wordCompat}
+                                        revisionView={revisionView}
                                         readOnly
                                         extensionManager={extensionManager}
                                         contentLabel={t(
